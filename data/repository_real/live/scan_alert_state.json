@@ -84,7 +84,6 @@
     "weg:GRASSUSD:B_PLUS": "2026-11-29T11:22:25.046462+00:00",
     "weg:HYPEUSD:B_PLUS": "2026-11-29T01:11:46.129210+00:00",
     "weg:LINKUSD:B_PLUS": "2026-11-28T16:14:27.646292+00:00",
-    "weg:LTCUSD:B": "2026-11-27T17:23:23.779337+00:00",
     "weg:MA:B": "2026-11-27T18:38:47.754195+00:00",
     "weg:MELANIAUSD:B": "2026-11-27T18:46:00.892260+00:00",
     "weg:PAXGUSD:B": "2026-11-27T17:34:03.555126+00:00",
@@ -100,9 +99,9 @@
   },
   "instrumente": {
     "2ZUSD": {
-      "richtung": "long",
-      "score": 52.6,
-      "urteil": "WATCH"
+      "richtung": null,
+      "score": 0.0,
+      "urteil": "NO_TRADE"
     },
     "AAPL": {
       "richtung": "long",
@@ -140,8 +139,8 @@
       "urteil": "NO_TRADE"
     },
     "AKEUSD": {
-      "richtung": "short",
-      "score": 34.8,
+      "richtung": null,
+      "score": 0.2,
       "urteil": "NO_TRADE"
     },
     "AKTUSD": {
@@ -205,13 +204,13 @@
       "urteil": "WATCH"
     },
     "ASTERUSD": {
-      "richtung": null,
-      "score": 7.3,
-      "urteil": "NO_TRADE"
+      "richtung": "long",
+      "score": 42.3,
+      "urteil": "WATCH"
     },
     "ATOMUSD": {
       "richtung": "short",
-      "score": 46.1,
+      "score": 47.1,
       "urteil": "WATCH"
     },
     "AUTUSD": {
@@ -359,11 +358,6 @@
       "score": 3.7,
       "urteil": "NO_TRADE"
     },
-    "CSPRUSD": {
-      "richtung": null,
-      "score": 3.8,
-      "urteil": "NO_TRADE"
-    },
     "CTUSD": {
       "richtung": "long",
       "score": 39.8,
@@ -446,7 +440,7 @@
     },
     "EVAAUSD": {
       "richtung": "long",
-      "score": 52.2,
+      "score": 34.5,
       "urteil": "WATCH"
     },
     "FARTCOINUSD": {
@@ -463,6 +457,11 @@
       "richtung": "short",
       "score": 50.2,
       "urteil": "WATCH"
+    },
+    "FIGHTUSD": {
+      "richtung": "long",
+      "score": 11.5,
+      "urteil": "NO_TRADE"
     },
     "FILUSD": {
       "richtung": null,
@@ -506,7 +505,7 @@
     },
     "HBARUSD": {
       "richtung": "short",
-      "score": 40.2,
+      "score": 40.4,
       "urteil": "WATCH"
     },
     "HD": {
@@ -541,7 +540,7 @@
     },
     "INJUSD": {
       "richtung": "short",
-      "score": 43.5,
+      "score": 43.6,
       "urteil": "WATCH"
     },
     "INTC": {
@@ -691,7 +690,7 @@
     },
     "MONUSD": {
       "richtung": "short",
-      "score": 38.4,
+      "score": 37.5,
       "urteil": "WATCH"
     },
     "MORPHOUSD": {
@@ -776,7 +775,7 @@
     },
     "ONDOUSD": {
       "richtung": "long",
-      "score": 38.8,
+      "score": 40.1,
       "urteil": "WATCH"
     },
     "OPUSD": {
@@ -831,7 +830,7 @@
     },
     "PIEVERSEUSD": {
       "richtung": "long",
-      "score": 52.1,
+      "score": 52.9,
       "urteil": "WATCH"
     },
     "PLTR": {
@@ -848,6 +847,11 @@
       "richtung": null,
       "score": 0.0,
       "urteil": "NO_TRADE"
+    },
+    "PONSUSD": {
+      "richtung": "short",
+      "score": 49.2,
+      "urteil": "WATCH"
     },
     "PORTALUSD": {
       "richtung": null,
@@ -886,7 +890,12 @@
     },
     "RENDERUSD": {
       "richtung": "short",
-      "score": 46.0,
+      "score": 46.7,
+      "urteil": "WATCH"
+    },
+    "ROBOUSD": {
+      "richtung": "short",
+      "score": 52.8,
       "urteil": "WATCH"
     },
     "RTX": {
@@ -906,7 +915,7 @@
     },
     "SEIUSD": {
       "richtung": "short",
-      "score": 33.5,
+      "score": 31.5,
       "urteil": "NO_TRADE"
     },
     "SENTUSD": {
@@ -951,7 +960,7 @@
     },
     "SPACEUSD": {
       "richtung": "long",
-      "score": 46.2,
+      "score": 44.4,
       "urteil": "WATCH"
     },
     "SPOT": {
@@ -1041,7 +1050,7 @@
     },
     "TRXUSD": {
       "richtung": "short",
-      "score": 45.6,
+      "score": 45.4,
       "urteil": "WATCH"
     },
     "TSLA": {
@@ -1151,7 +1160,7 @@
     },
     "XLMUSD": {
       "richtung": "short",
-      "score": 44.8,
+      "score": 43.2,
       "urteil": "WATCH"
     },
     "XMRUSD": {
@@ -1481,6 +1490,7 @@
     "FHEUSD": "krypto",
     "FIDAUSDT": "krypto",
     "FIDDUSD": "krypto",
+    "FIGHTUSD": "krypto",
     "FILEUR": "krypto",
     "FILUSD": "krypto",
     "FILUSDT": "krypto",
@@ -1793,6 +1803,7 @@
     "RIVERUSD": "krypto",
     "RLCUSD": "krypto",
     "RLUSDUSDT": "krypto",
+    "ROBOUSD": "krypto",
     "ROBOUSDT": "krypto",
     "ROSEUSDT": "krypto",
     "RSCUSD": "krypto",
@@ -2041,6 +2052,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "NVDA",
-  "stand": "2026-11-29T17:17:38.489733+00:00",
+  "stand": "2026-11-29T17:27:41.242263+00:00",
   "stumme_klassen": []
 }
