@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-01T04:09:33.020315+00:00",
+  "stand": "2026-12-01T04:17:52.379006+00:00",
   "wachen": {
     "AAPL": {
       "aufgenommen": "2026-11-03T16:41:06.265186+00:00",
@@ -62,62 +62,58 @@
       "zustand": "aktiv"
     },
     "AAVEUSD": {
-      "aufgenommen": "2026-11-27T15:35:23.174488+00:00",
+      "aufgenommen": "2026-12-01T04:17:20.466943+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 1.74,
+      "bestes_r": 0.0,
       "broker": "Bybit (USDT) oder Kraken (USD)",
-      "einstieg": 94.53,
-      "einstieg_art": "Ruecklauf in FVG M15",
-      "einstiegskurs": 94.35,
-      "erreicht": [
-        "TP1"
-      ],
-      "erwartet_pct": 10.01,
-      "eurusd": 1.097,
+      "einstieg": 97.72,
+      "einstieg_art": "sofort",
+      "einstiegskurs": null,
+      "erreicht": [],
+      "erwartet_pct": 7.22,
+      "eurusd": 1.0933,
       "gemeldet": "",
       "instrument": "AAVEUSD",
       "klasse": "krypto",
       "kontext": {
         "angst_gier": 12.0,
-        "atr_pct": 8.917,
-        "bewegung_atr": 0.53,
-        "bewegung_pct": 1.44,
-        "btc_funding_jahr_pct": -0.76,
-        "confidence": 0.526,
-        "makro_regime": "risk_off",
-        "n_warnungen": 1,
-        "qualitaet": "brauchbar",
-        "r21": -26.5857,
-        "r63": -35.7644,
+        "atr_pct": 7.961,
+        "bewegung_atr": 0.75,
+        "bewegung_pct": 1.73,
+        "btc_funding_jahr_pct": 14.37,
+        "confidence": 0.327,
+        "makro_regime": "neutral",
+        "n_warnungen": 5,
+        "qualitaet": "unsauber",
+        "r21": -27.225,
+        "r63": -36.0474,
         "sektor_rang": null,
         "sektor_von": null,
         "termin_sperre": false,
         "zahlen_in_tagen": null
       },
       "name": "Aave",
-      "note": "A",
-      "raus": true,
-      "raus_erreicht": [
-        "TP1"
-      ],
-      "raus_kurs": 94.35,
+      "note": "A−",
+      "raus": false,
+      "raus_erreicht": null,
+      "raus_kurs": null,
       "richtung": "short",
-      "rr": 3.04,
-      "rs": 33.6,
-      "schlechtestes_r": -1.11,
-      "schutz": 94.35,
-      "score": 72.5,
-      "setup": "Ruecksetzer im Trend",
-      "stop": 97.64,
-      "these": "Abwaertstrend steht, der Kurs macht Pause. Gehandelt wird die Pause, nicht der Ausbruch — deshalb liegt der Stop hinter dem letzten Strukturpunkt und nicht knapp unter dem Kurs.",
-      "tor_grund": "„Ruecksetzer im Trend“ bei Coins: 35 Trades, 14× Ziel 1, zusammen -1,3 R (Ø -0,04 R) — bisher Verlust, klingelt nicht, bis die Bilanz dreht",
-      "tp1": 91.42,
+      "rr": 2.79,
+      "rs": 30.3,
+      "schlechtestes_r": 0.0,
+      "schutz": null,
+      "score": 66.4,
+      "setup": "Rueckeroberung nach Liquiditaetsgriff",
+      "stop": 102.24659014737145,
+      "these": "Dort lagen die Stops. Sie wurden geholt, und der Kurs kam sofort zurueck — das ist die Stelle, an der eine Bewegung oft beginnt, weil die Gegenseite gerade ausgestoppt wurde.",
+      "tor_grund": "",
+      "tp1": 90.66,
       "tp2": 85.07,
-      "tp3": 82.65,
-      "trigger": "Einstieg erst, wenn der Kurs in der Zone dreht — eine 4-Stunden-Kerze, die unter ihrer Vorgaengerin schliesst.",
-      "umsatz_24h": 1247161.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
-      "zustand": "stop"
+      "tp3": 81.87693448419992,
+      "trigger": "Der Kurs muss unter 97,75 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
+      "umsatz_24h": 1324435.0,
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
+      "zustand": "wartet_auf_einstieg"
     },
     "ABBV": {
       "aufgenommen": "2026-11-27T16:37:49.253699+00:00",
@@ -556,7 +552,7 @@
       "tp3": 0.5400450000000002,
       "trigger": "Der Kurs muss ueber 0,48473 bleiben. Faellt er wieder darunter, ist die Idee erledigt.",
       "umsatz_24h": 611208.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "AUSD": {
@@ -616,7 +612,7 @@
       "tp3": 0.0588,
       "trigger": "Der Kurs muss unter 0,06890 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 145128.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "AUTUSD": {
@@ -838,7 +834,7 @@
       "tp3": 0.047195,
       "trigger": "Der Kurs muss ueber 0,03596 bleiben. Faellt er wieder darunter, ist die Idee erledigt.",
       "umsatz_24h": 100108.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "BATUSD": {
@@ -953,7 +949,7 @@
       "tp3": 241.25499999999994,
       "trigger": "",
       "umsatz_24h": 914869.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "BCNUSD": {
@@ -1340,7 +1336,7 @@
       "tp3": 0.18372500000000003,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss ueber 0,17176 — nicht beim Antippen.",
       "umsatz_24h": 165468.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "BTCUSD": {
@@ -1394,7 +1390,7 @@
       "tp3": 53044.15000000001,
       "trigger": "",
       "umsatz_24h": 294906195.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "CAT": {
@@ -1501,8 +1497,8 @@
       "tp2": 0.08405,
       "tp3": 0.08643,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss ueber 0,07688 — nicht beim Antippen.",
-      "umsatz_24h": 536992.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "umsatz_24h": 537612.0,
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "CMCSA": {
@@ -1722,7 +1718,7 @@
       "tp3": 0.0070010772079934355,
       "trigger": "Der Kurs muss unter 0,00864000 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 126132.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "CVX": {
@@ -1890,7 +1886,7 @@
       "tp3": 9.886499999999998,
       "trigger": "Der Kurs muss unter 10,69 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 108000.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "DHR": {
@@ -2330,7 +2326,7 @@
       "tp3": 1415.1900000000005,
       "trigger": "",
       "umsatz_24h": 26851084.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "FARTCOINUSD": {
@@ -2894,7 +2890,7 @@
       "tp3": 76.09,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss ueber 67,72 — nicht beim Antippen.",
       "umsatz_24h": 15913846.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "IBM": {
@@ -3002,7 +2998,7 @@
       "tp3": 2.228999999999999,
       "trigger": "Der Kurs muss ueber 1,9100 bleiben. Faellt er wieder darunter, ist die Idee erledigt.",
       "umsatz_24h": 567450.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "INJUSD": {
@@ -3509,7 +3505,7 @@
       "tp3": 0.001443909404490482,
       "trigger": "Der Kurs muss unter 0,00172000 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 131371.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "LINKUSD": {
@@ -3563,7 +3559,7 @@
       "tp3": 10.401289999999998,
       "trigger": "Der Kurs muss ueber 8,9899 bleiben. Faellt er wieder darunter, ist die Idee erledigt.",
       "umsatz_24h": 3936570.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "LLY": {
@@ -4447,7 +4443,7 @@
       "tp3": 3424.1912721478875,
       "trigger": "Der Kurs muss unter 3.664,88 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": null,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "PENDLEUSD": {
@@ -4789,7 +4785,7 @@
       "tp3": 0.009509999999999998,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,01155 — nicht beim Antippen.",
       "umsatz_24h": 145729.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "PYPL": {
@@ -5009,7 +5005,7 @@
       "tp3": 0.80427,
       "trigger": "Der Kurs muss ueber 0,59993 bleiben. Faellt er wieder darunter, ist die Idee erledigt.",
       "umsatz_24h": 136770.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "RENDERUSD": {
@@ -5283,7 +5279,7 @@
       "tp3": 0.002857,
       "trigger": "Der Kurs muss unter 0,00383800 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 190400.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "SLB": {
@@ -5451,7 +5447,7 @@
       "tp3": 84.69999999999999,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss ueber 73,83 — nicht beim Antippen.",
       "umsatz_24h": 18053319.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "SPOT": {
@@ -5559,7 +5555,7 @@
       "tp3": 0.024965,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,02922 — nicht beim Antippen.",
       "umsatz_24h": 175049.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "STXUSD": {
@@ -5671,7 +5667,7 @@
       "tp3": 0.12335000000000002,
       "trigger": "Der Kurs muss unter 0,15970 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 184094.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     },
     "TAOUSD": {
@@ -6876,7 +6872,7 @@
       "tp3": 0.01693199572568001,
       "trigger": "Der Kurs muss unter 0,02101 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 128187.0,
-      "zuletzt": "2026-12-01T04:09:01.070300+00:00",
+      "zuletzt": "2026-12-01T04:17:20.466943+00:00",
       "zustand": "aktiv"
     }
   }
