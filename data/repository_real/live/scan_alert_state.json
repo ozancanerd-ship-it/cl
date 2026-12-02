@@ -4,13 +4,11 @@
     "rang1:DDOG": "2026-12-01T15:08:40.463573+00:00",
     "rang1:GS": "2026-12-02T15:38:03.057700+00:00",
     "rang1:PLTR": "2026-12-01T19:35:53.831221+00:00",
-    "rang1:TSM": "2026-11-30T15:39:07.357387+00:00",
     "rang1:ZECUSD": "2026-12-01T22:13:29.299318+00:00",
     "schub:ABBV:6": "2026-12-01T18:35:28.868843+00:00",
     "schub:AMZN:6": "2026-12-01T15:08:40.463573+00:00",
     "schub:ANET:7": "2026-11-30T18:38:19.734993+00:00",
     "schub:ARM:5": "2026-12-01T18:08:30.483871+00:00",
-    "schub:ARM:6": "2026-11-30T15:39:07.357387+00:00",
     "schub:AUTUSD:6": "2026-12-02T03:07:43.076500+00:00",
     "schub:AVGO:6": "2026-12-01T20:38:10.243499+00:00",
     "schub:AXON:5": "2026-12-01T21:04:16.591236+00:00",
@@ -19,7 +17,6 @@
     "schub:BNBUSD:6": "2026-12-01T10:09:07.337335+00:00",
     "schub:BTCUSD:5": "2026-12-01T10:52:54.705262+00:00",
     "schub:CAPUSD:5": "2026-12-01T23:23:23.578115+00:00",
-    "schub:CSCO:5": "2026-11-30T15:39:07.357387+00:00",
     "schub:DASHUSD:5": "2026-12-01T15:25:27.938885+00:00",
     "schub:ETHUSD:5": "2026-12-02T12:28:02.174505+00:00",
     "schub:EVAAUSD:5": "2026-12-02T02:23:01.013036+00:00",
@@ -40,7 +37,6 @@
     "schub:NET:5": "2026-12-01T18:08:30.483871+00:00",
     "schub:NKE:6": "2026-12-01T16:41:14.054025+00:00",
     "schub:NOW:5": "2026-12-01T15:08:40.463573+00:00",
-    "schub:QCOM:6": "2026-11-30T15:39:07.357387+00:00",
     "schub:QNTUSD:7": "2026-12-01T00:10:25.895286+00:00",
     "schub:SLB:7": "2026-11-30T19:05:53.758010+00:00",
     "schub:TGT:5": "2026-12-01T14:41:39.949821+00:00",
@@ -62,15 +58,11 @@
     "setup:ASTERUSD:B:long": "2026-12-01T02:48:43.519600+00:00",
     "setup:AUTUSD:B:long": "2026-12-02T11:28:06.498642+00:00",
     "setup:AUTUSD:B_PLUS:long": "2026-12-02T13:45:41.152003+00:00",
-    "setup:AXP:B:long": "2026-11-30T15:39:07.357387+00:00",
     "setup:BA:B:long": "2026-12-01T15:08:40.463573+00:00",
-    "setup:BASEDUSD:B_PLUS:long": "2026-11-30T15:47:27.055153+00:00",
     "setup:BCHUSD:B_PLUS:long": "2026-12-01T14:30:05.771302+00:00",
-    "setup:BLK:B_PLUS:long": "2026-11-30T15:39:07.357387+00:00",
     "setup:BNBUSD:B_PLUS:long": "2026-12-02T00:07:34.943114+00:00",
     "setup:BTCUSD:B_PLUS:short": "2026-12-02T01:42:01.423072+00:00",
     "setup:CAPUSD:B_PLUS:long": "2026-12-02T00:07:34.943114+00:00",
-    "setup:CAT:B:short": "2026-11-30T15:39:07.357387+00:00",
     "setup:CCUSD:B:long": "2026-12-01T04:09:00.988202+00:00",
     "setup:CCUSD:B:short": "2026-12-02T04:28:15.212013+00:00",
     "setup:COP:A_MINUS:long": "2026-12-01T14:41:39.949821+00:00",
@@ -92,9 +84,7 @@
     "setup:EOG:B_PLUS:long": "2026-12-02T15:10:31.434847+00:00",
     "setup:ETHUSD:B_PLUS:long": "2026-12-01T10:09:07.337335+00:00",
     "setup:FLRUSD:B_PLUS:short": "2026-12-02T12:11:09.352999+00:00",
-    "setup:GE:B_PLUS:long": "2026-11-30T15:39:07.357387+00:00",
     "setup:GHSTUSD:B_PLUS:long": "2026-12-02T14:37:15.523642+00:00",
-    "setup:GOOGL:B_PLUS:short": "2026-11-30T15:39:07.357387+00:00",
     "setup:GRASSUSD:B:long": "2026-12-01T18:59:10.605047+00:00",
     "setup:HBARUSD:B:short": "2026-11-30T16:39:56.468161+00:00",
     "setup:HD:B_PLUS:long": "2026-11-30T16:39:56.468161+00:00",
@@ -277,6 +267,11 @@
     "weg:ZROUSD:B": "2026-12-01T22:58:13.301970+00:00"
   },
   "instrumente": {
+    "2ZUSD": {
+      "richtung": null,
+      "score": 0.8,
+      "urteil": "NO_TRADE"
+    },
     "AAPL": {
       "richtung": "long",
       "score": 45.8,
@@ -382,11 +377,6 @@
       "score": 2.9,
       "urteil": "NO_TRADE"
     },
-    "AUSDUSD": {
-      "richtung": null,
-      "score": 4.1,
-      "urteil": "NO_TRADE"
-    },
     "AUTUSD": {
       "richtung": null,
       "score": 4.8,
@@ -463,9 +453,9 @@
       "urteil": "NO_TRADE"
     },
     "BLUAIUSD": {
-      "richtung": "short",
-      "score": 43.9,
-      "urteil": "WATCH"
+      "richtung": null,
+      "score": 4.2,
+      "urteil": "NO_TRADE"
     },
     "BMY": {
       "richtung": null,
@@ -629,12 +619,12 @@
     },
     "EULUSD": {
       "richtung": "short",
-      "score": 24.8,
+      "score": 24.6,
       "urteil": "WATCH"
     },
     "EUSUSD": {
       "richtung": "short",
-      "score": 50.9,
+      "score": 48.6,
       "urteil": "WATCH"
     },
     "EVAAUSD": {
@@ -737,14 +727,9 @@
       "score": 2.3,
       "urteil": "NO_TRADE"
     },
-    "INITUSD": {
-      "richtung": null,
-      "score": 6.9,
-      "urteil": "NO_TRADE"
-    },
     "INJUSD": {
       "richtung": "short",
-      "score": 51.6,
+      "score": 52.1,
       "urteil": "WATCH"
     },
     "INTC": {
@@ -884,7 +869,7 @@
     },
     "MONUSD": {
       "richtung": "short",
-      "score": 44.2,
+      "score": 45.0,
       "urteil": "WATCH"
     },
     "MORPHOUSD": {
@@ -1049,7 +1034,7 @@
     },
     "PUMPUSD": {
       "richtung": "long",
-      "score": 47.6,
+      "score": 47.2,
       "urteil": "WATCH"
     },
     "PYPL": {
@@ -1094,7 +1079,7 @@
     },
     "RIVERUSD": {
       "richtung": "short",
-      "score": 42.2,
+      "score": 37.7,
       "urteil": "WATCH"
     },
     "RTX": {
@@ -1129,7 +1114,7 @@
     },
     "SHIBUSD": {
       "richtung": "long",
-      "score": 35.2,
+      "score": 35.7,
       "urteil": "WATCH"
     },
     "SHOP": {
@@ -1184,7 +1169,7 @@
     },
     "STRKUSD": {
       "richtung": "short",
-      "score": 45.1,
+      "score": 44.8,
       "urteil": "WATCH"
     },
     "STXUSD": {
@@ -1244,7 +1229,7 @@
     },
     "TREADUSD": {
       "richtung": "long",
-      "score": 41.2,
+      "score": 40.7,
       "urteil": "WATCH"
     },
     "TRUMPUSD": {
@@ -1259,7 +1244,7 @@
     },
     "TRXUSD": {
       "richtung": "short",
-      "score": 46.4,
+      "score": 48.9,
       "urteil": "WATCH"
     },
     "TSLA": {
@@ -1370,7 +1355,7 @@
     "XDCUSD": {
       "richtung": "short",
       "score": 50.8,
-      "urteil": "WATCH"
+      "urteil": "B_PLUS"
     },
     "XLMUSD": {
       "richtung": null,
@@ -2268,6 +2253,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "GS",
-  "stand": "2026-12-02T15:38:03.057700+00:00",
+  "stand": "2026-12-02T15:51:12.170717+00:00",
   "stumme_klassen": []
 }
