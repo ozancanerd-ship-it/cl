@@ -6,6 +6,7 @@
     "schub:AAVEUSD:5": "2026-12-14T11:13:53.497042+00:00",
     "schub:AUTUSD:6": "2026-12-14T18:06:33.189857+00:00",
     "schub:AVGO:5": "2026-12-14T15:05:33.088528+00:00",
+    "schub:DASHUSD:5": "2026-12-14T19:22:26.220264+00:00",
     "schub:ETCUSD:5": "2026-12-14T03:42:26.952047+00:00",
     "schub:FARTCOINUSD:5": "2026-12-13T14:22:08.541384+00:00",
     "schub:FLRUSD:5": "2026-12-13T14:38:07.382901+00:00",
@@ -89,6 +90,7 @@
     "setup:XLMUSD:B:long": "2026-12-13T08:17:23.582242+00:00",
     "setup:XMRUSD:B:long": "2026-12-14T08:11:48.979759+00:00",
     "setup:XMRUSD:B_PLUS:long": "2026-12-14T19:15:25.518818+00:00",
+    "setup:ZECUSD:B_PLUS:short": "2026-12-14T19:22:26.220264+00:00",
     "weg:AAVEUSD:B_PLUS": "2026-12-14T16:06:28.308092+00:00",
     "weg:ABBV:B": "2026-12-14T17:37:39.993942+00:00",
     "weg:ABNB:B_PLUS": "2026-12-14T15:36:17.673132+00:00",
@@ -136,7 +138,8 @@
     "weg:TRXUSD:B": "2026-12-14T16:36:09.880285+00:00",
     "weg:VRTX:B_PLUS": "2026-12-14T18:37:33.121528+00:00",
     "weg:XLMUSD:B": "2026-12-13T09:11:27.268580+00:00",
-    "weg:XMRUSD:B": "2026-12-14T08:35:25.980231+00:00"
+    "weg:XMRUSD:B": "2026-12-14T08:35:25.980231+00:00",
+    "weg:XMRUSD:B_PLUS": "2026-12-14T19:22:26.220264+00:00"
   },
   "instrumente": {
     "AAPL": {
@@ -145,9 +148,9 @@
       "urteil": "WATCH"
     },
     "AAVEUSD": {
-      "richtung": "short",
-      "score": 52.6,
-      "urteil": "WATCH"
+      "richtung": null,
+      "score": 0.0,
+      "urteil": "NO_TRADE"
     },
     "ABBV": {
       "richtung": "long",
@@ -281,7 +284,7 @@
     },
     "BATUSD": {
       "richtung": "short",
-      "score": 57.0,
+      "score": 56.8,
       "urteil": "WATCH"
     },
     "BCHUSD": {
@@ -390,9 +393,9 @@
       "urteil": "NO_TRADE"
     },
     "DASHUSD": {
-      "richtung": null,
-      "score": 0.0,
-      "urteil": "NO_TRADE"
+      "richtung": "short",
+      "score": 53.4,
+      "urteil": "WATCH"
     },
     "DDOG": {
       "richtung": null,
@@ -431,7 +434,7 @@
     },
     "DOTUSD": {
       "richtung": "short",
-      "score": 55.6,
+      "score": 55.1,
       "urteil": "WATCH"
     },
     "ENAUSD": {
@@ -457,7 +460,7 @@
     "EULUSD": {
       "richtung": "short",
       "score": 30.7,
-      "urteil": "WATCH"
+      "urteil": "NO_TRADE"
     },
     "FARTCOINUSD": {
       "richtung": null,
@@ -491,7 +494,7 @@
     },
     "FLRUSD": {
       "richtung": "short",
-      "score": 35.1,
+      "score": 35.3,
       "urteil": "WATCH"
     },
     "GE": {
@@ -551,7 +554,7 @@
     },
     "ICPUSD": {
       "richtung": "short",
-      "score": 51.4,
+      "score": 49.2,
       "urteil": "WATCH"
     },
     "INITUSD": {
@@ -561,7 +564,7 @@
     },
     "INJUSD": {
       "richtung": "short",
-      "score": 39.2,
+      "score": 38.9,
       "urteil": "B"
     },
     "INTC": {
@@ -841,7 +844,7 @@
     },
     "POLUSD": {
       "richtung": "short",
-      "score": 41.4,
+      "score": 41.8,
       "urteil": "B"
     },
     "PORTALUSD": {
@@ -886,12 +889,12 @@
     },
     "RUNEUSD": {
       "richtung": "short",
-      "score": 33.7,
-      "urteil": "WATCH"
+      "score": 41.3,
+      "urteil": "B"
     },
     "SAPIENUSD": {
       "richtung": "long",
-      "score": 39.4,
+      "score": 39.9,
       "urteil": "WATCH"
     },
     "SBUX": {
@@ -1079,11 +1082,6 @@
       "score": 5.9,
       "urteil": "NO_TRADE"
     },
-    "VELOUSD": {
-      "richtung": "long",
-      "score": 43.6,
-      "urteil": "WATCH"
-    },
     "VRTX": {
       "richtung": "long",
       "score": 60.7,
@@ -1136,8 +1134,8 @@
     },
     "XMRUSD": {
       "richtung": "long",
-      "score": 61.0,
-      "urteil": "B_PLUS"
+      "score": 66.6,
+      "urteil": "WATCH"
     },
     "XOM": {
       "richtung": "short",
@@ -1162,7 +1160,7 @@
     "ZECUSD": {
       "richtung": "short",
       "score": 50.9,
-      "urteil": "WATCH"
+      "urteil": "B_PLUS"
     },
     "ZROUSD": {
       "richtung": "short",
@@ -2043,6 +2041,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "UNH",
-  "stand": "2026-12-14T19:15:25.518818+00:00",
+  "stand": "2026-12-14T19:22:26.220264+00:00",
   "stumme_klassen": []
 }
