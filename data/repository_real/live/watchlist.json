@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-14T22:44:45.615379+00:00",
+  "stand": "2026-12-14T22:51:25.471546+00:00",
   "wachen": {
     "AAPL": {
       "aufgenommen": "2026-11-03T16:41:06.265186+00:00",
@@ -112,7 +112,7 @@
       "tp3": 74.23500000000001,
       "trigger": "",
       "umsatz_24h": 1133174.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "ABBV": {
@@ -229,7 +229,7 @@
     "ADAUSD": {
       "aufgenommen": "2026-12-14T22:20:40.464097+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.01,
+      "bestes_r": 0.36,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.119087,
       "einstieg_art": "sofort",
@@ -277,7 +277,7 @@
       "tp3": 0.10021499999999997,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,12222 — nicht beim Antippen.",
       "umsatz_24h": 2081118.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "ADBE": {
@@ -611,7 +611,7 @@
     "APTUSD": {
       "aufgenommen": "2026-12-14T20:10:25.751144+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.35,
+      "bestes_r": 0.63,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.3276,
       "einstieg_art": "sofort",
@@ -659,13 +659,13 @@
       "tp3": 0.27265000000000006,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,32950 — nicht beim Antippen.",
       "umsatz_24h": 50447.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "ATOMUSD": {
       "aufgenommen": "2026-12-14T21:06:11.256496+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.1,
+      "bestes_r": 0.42,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.9564,
       "einstieg_art": "sofort",
@@ -713,7 +713,7 @@
       "tp3": 0.8139500000000002,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,97190 — nicht beim Antippen.",
       "umsatz_24h": 166314.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "AUSD": {
@@ -951,7 +951,7 @@
     "BATUSD": {
       "aufgenommen": "2026-12-14T21:06:11.256496+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.0,
+      "bestes_r": 0.2,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.05845,
       "einstieg_art": "sofort",
@@ -999,7 +999,7 @@
       "tp3": 0.049770000000000016,
       "trigger": "Der Kurs muss unter 0,05923 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 298009.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "BKNG": {
@@ -1167,12 +1167,14 @@
     "BNBUSD": {
       "aufgenommen": "2026-12-13T13:41:15.167935+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.91,
+      "bestes_r": 1.12,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 451.9,
       "einstieg_art": "Ruecklauf in FVG M15",
       "einstiegskurs": 451.06,
-      "erreicht": [],
+      "erreicht": [
+        "TP1"
+      ],
       "erwartet_pct": 10.62,
       "eurusd": 1.0762,
       "gemeldet": "",
@@ -1204,7 +1206,7 @@
       "rr": 2.92,
       "rs": 43.2,
       "schlechtestes_r": -0.07,
-      "schutz": null,
+      "schutz": 451.06,
       "score": 59.1,
       "setup": "",
       "stop": 468.32,
@@ -1215,7 +1217,7 @@
       "tp3": 394.42999999999995,
       "trigger": "",
       "umsatz_24h": 1798334.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "BTCUSD": {
@@ -1680,7 +1682,7 @@
     "CROUSD": {
       "aufgenommen": "2026-12-14T21:19:57.709563+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.0,
+      "bestes_r": 0.21,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.03637,
       "einstieg_art": "sofort",
@@ -1728,7 +1730,7 @@
       "tp3": 0.029160000000000002,
       "trigger": "Der Kurs muss unter 0,03772 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 452086.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "CVX": {
@@ -2073,7 +2075,7 @@
     "DOTUSD": {
       "aufgenommen": "2026-12-13T18:36:13.249606+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.96,
+      "bestes_r": 1.08,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.555,
       "einstieg_art": "sofort",
@@ -2121,7 +2123,7 @@
       "tp3": 0.46605637659464777,
       "trigger": "Der Kurs muss unter 0,56000 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 253226.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "EOG": {
@@ -2404,7 +2406,7 @@
     "FLRUSD": {
       "aufgenommen": "2026-12-14T15:12:53.143856+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.55,
+      "bestes_r": 0.8,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.004158,
       "einstieg_art": "sofort",
@@ -2452,7 +2454,7 @@
       "tp3": 0.003591000000000001,
       "trigger": "Der Kurs muss unter 0,00438200 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 136042.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "GALAUSD": {
@@ -2840,13 +2842,13 @@
       "tp3": 68.73500000000001,
       "trigger": "",
       "umsatz_24h": 8014521.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "ICPUSD": {
       "aufgenommen": "2026-12-13T22:35:12.763290+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 1.22,
+      "bestes_r": 1.57,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 1.482,
       "einstieg_art": "sofort",
@@ -2894,13 +2896,13 @@
       "tp3": 1.3209999999999997,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 1,4800 — nicht beim Antippen.",
       "umsatz_24h": 499090.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "INJUSD": {
       "aufgenommen": "2026-12-14T17:20:14.025231+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.5,
+      "bestes_r": 0.63,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 4.757,
       "einstieg_art": "sofort",
@@ -2948,7 +2950,7 @@
       "tp3": 3.96,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 4,7760 — nicht beim Antippen.",
       "umsatz_24h": 484435.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "INTU": {
@@ -3495,7 +3497,7 @@
       "richtung": "long",
       "rr": 2.83,
       "rs": 77.3,
-      "schlechtestes_r": -0.67,
+      "schlechtestes_r": -0.81,
       "schutz": null,
       "score": 63.6,
       "setup": "Ausbruch aus der Basis",
@@ -3507,7 +3509,7 @@
       "tp3": 44.97999999999999,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss ueber 40,75 — nicht beim Antippen.",
       "umsatz_24h": 3426984.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "MA": {
@@ -3895,12 +3897,14 @@
     "NEARUSD": {
       "aufgenommen": "2026-12-12T23:51:19.315458+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 1.14,
+      "bestes_r": 1.56,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 2.4691,
       "einstieg_art": "sofort",
       "einstiegskurs": 2.4564,
-      "erreicht": [],
+      "erreicht": [
+        "TP1"
+      ],
       "erwartet_pct": 10.32,
       "eurusd": 1.0762,
       "gemeldet": "",
@@ -3932,7 +3936,7 @@
       "rr": 2.47,
       "rs": 50.3,
       "schlechtestes_r": -0.37,
-      "schutz": null,
+      "schutz": 2.4564,
       "score": 46.2,
       "setup": "Ausbruch aus der Basis",
       "stop": 2.5993,
@@ -3943,7 +3947,7 @@
       "tp3": 2.0134000000000007,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 2,4979 — nicht beim Antippen.",
       "umsatz_24h": 5933429.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "NEE": {
@@ -4223,7 +4227,7 @@
     "OPUSD": {
       "aufgenommen": "2026-12-14T21:13:16.062440+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.17,
+      "bestes_r": 0.54,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.06054,
       "einstieg_art": "sofort",
@@ -4271,7 +4275,7 @@
       "tp3": 0.051125000000000004,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,05990 — nicht beim Antippen.",
       "umsatz_24h": 164791.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "ORCL": {
@@ -4379,7 +4383,7 @@
       "tp3": 3576.615,
       "trigger": "",
       "umsatz_24h": null,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "PENDLEUSD": {
@@ -4776,7 +4780,7 @@
     "PNUTUSD": {
       "aufgenommen": "2026-12-14T12:11:49.459686+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.68,
+      "bestes_r": 0.93,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.02231,
       "einstieg_art": "sofort",
@@ -4824,13 +4828,13 @@
       "tp3": 0.019159999999999996,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,02213 — nicht beim Antippen.",
       "umsatz_24h": 139325.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "POLUSD": {
       "aufgenommen": "2026-12-14T16:49:45.125635+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 1.37,
+      "bestes_r": 1.79,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.06088,
       "einstieg_art": "sofort",
@@ -4880,7 +4884,7 @@
       "tp3": 0.05532,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,06042 — nicht beim Antippen.",
       "umsatz_24h": 163158.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "PYPL": {
@@ -4990,7 +4994,7 @@
       "tp3": 111.44,
       "trigger": "Der Kurs muss unter 124,91 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 1003574.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "RENDERUSD": {
@@ -5056,7 +5060,7 @@
     "RUNEUSD": {
       "aufgenommen": "2026-12-14T17:51:00.086729+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.29,
+      "bestes_r": 0.31,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.4311,
       "einstieg_art": "sofort",
@@ -5104,7 +5108,7 @@
       "tp3": 0.3649,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,42980 — nicht beim Antippen.",
       "umsatz_24h": 206577.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "SBUX": {
@@ -5784,7 +5788,7 @@
     "STXUSD": {
       "aufgenommen": "2026-12-13T16:47:59.774772+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.88,
+      "bestes_r": 1.27,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 0.1956,
       "einstieg_art": "sofort",
@@ -5832,7 +5836,7 @@
       "tp3": 0.16445000000000004,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 0,19300 — nicht beim Antippen.",
       "umsatz_24h": 100211.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "SUIUSD": {
@@ -6060,8 +6064,8 @@
       "tp2": 131.6001,
       "tp3": 129.36055,
       "trigger": "Der Kurs muss unter 153,81 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
-      "umsatz_24h": 6666992.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "umsatz_24h": 6675284.0,
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "TGT": {
@@ -6265,7 +6269,7 @@
       "richtung": "long",
       "rr": 3.41,
       "rs": 72.5,
-      "schlechtestes_r": -0.37,
+      "schlechtestes_r": -0.39,
       "schutz": null,
       "score": 39.6,
       "setup": "Ausbruch aus der Basis",
@@ -6277,7 +6281,7 @@
       "tp3": 0.28900800000000004,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss ueber 0,27762 — nicht beim Antippen.",
       "umsatz_24h": 901566.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "UBER": {
@@ -6771,7 +6775,7 @@
       "tp3": 393.54,
       "trigger": "",
       "umsatz_24h": 4321224.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "aktiv"
     },
     "XOM": {
@@ -6933,7 +6937,7 @@
       "tp3": 614.3000000000002,
       "trigger": "Einstieg erst bei einem 4-Stunden-Schluss unter 688,04 — nicht beim Antippen.",
       "umsatz_24h": 10789602.0,
-      "zuletzt": "2026-12-14T22:44:10.180521+00:00",
+      "zuletzt": "2026-12-14T22:50:50.134578+00:00",
       "zustand": "wartet_auf_einstieg"
     },
     "ZEREBROUSD": {
