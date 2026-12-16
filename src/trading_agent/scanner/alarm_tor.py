@@ -428,6 +428,10 @@ class Tor:
     guete: float = 0.0
     #: Die Bilanz der Setup-Art in einem Satz — gehoert in den Alarmtext.
     bilanz_satz: str = ""
+    #: Zahlen der Setup-Art (16.12.) — die App schlaegt daraus die Risikostufe vor.
+    art_anzahl: int = 0
+    art_netto_schnitt: float | None = None
+    bewaehrt: bool = False
 
     @property
     def grund(self) -> str:
@@ -443,6 +447,9 @@ class Tor:
             punkte=(*self.punkte, punkt),
             guete=self.guete,
             bilanz_satz=self.bilanz_satz,
+            art_anzahl=self.art_anzahl,
+            art_netto_schnitt=self.art_netto_schnitt,
+            bewaehrt=self.bewaehrt,
         )
 
     def as_dict(self) -> dict[str, Any]:
@@ -452,6 +459,13 @@ class Tor:
             "guete": round(self.guete, 2),
             "bilanz": self.bilanz_satz,
             "punkte": [p.as_dict() for p in self.punkte],
+            "art": {
+                "anzahl": self.art_anzahl,
+                "netto_schnitt_r": (
+                    None if self.art_netto_schnitt is None else round(self.art_netto_schnitt, 3)
+                ),
+                "bewaehrt": self.bewaehrt,
+            },
         }
 
 
@@ -602,7 +616,15 @@ def pruefe(
         + 5.0 * max(-1.0, min(2.0, schnitt or 0.0))
         + min(float(crv or 0.0), 5.0)
     )
-    return Tor(ja=ja, punkte=tuple(punkte), guete=guete, bilanz_satz=bilanz_satz)
+    return Tor(
+        ja=ja,
+        punkte=tuple(punkte),
+        guete=guete,
+        bilanz_satz=bilanz_satz,
+        art_anzahl=art.anzahl if art is not None else 0,
+        art_netto_schnitt=(art.netto_r / art.anzahl) if (art is not None and art.anzahl) else None,
+        bewaehrt=bewaehrt,
+    )
 
 
 def ziel1_prozent(einstieg: float | None, tp1: float | None) -> float | None:

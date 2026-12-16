@@ -803,6 +803,14 @@ a{color:var(--accent); text-underline-offset:3px}
 .wk-fb button.on{border-color:var(--accent);color:var(--accent)}
 .fort small{color:var(--ink-3);font-size:11.5px}
 .kv-hinweis{font-size:12px;color:var(--ink-3);line-height:1.5;margin:12px 0 0}
+.kalk{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+.kalk th{text-align:left;font-weight:400;color:var(--ink-3);padding:4px 6px 4px 0;vertical-align:top;white-space:nowrap}
+.kalk td{padding:4px 5px;text-align:right;white-space:nowrap;vertical-align:top;border-left:1px solid var(--line,rgba(127,127,127,.18))}
+.kalk td.kopf{font-weight:600}
+.kalk td.vs{background:rgba(80,200,140,.08)}
+.kalkbox .fg b{font-size:12.5px}
+.kalkbox .fg ul{margin:3px 0 6px 18px;padding:0;font-size:12px}
+.kalkbox .lnk{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 </style>
 </head>
 <body>
@@ -909,6 +917,7 @@ a{color:var(--accent); text-underline-offset:3px}
 </div>
 
 <script id="payload" type="application/json">__DATA__</script>
+<script>__KALKULATOR__</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -8311,6 +8320,108 @@ function erwartungsKasten(o){
   </div>`;
 }
 
+/* ============================================ TRADE-KALKULATION (16.12.)
+
+   Für jeden Coin-Trade über Bybit EU drei Stufen nebeneinander — Vorsichtig, Normal,
+   Aggressiv — mit dem echten Eurobetrag: Einsatz, Hebel, Liquidation, Verlust am Stop und
+   Gewinn netto je Ziel. Die Rechnung steht in site/kalkulator.js (getestet) und ist
+   dieselbe, die später die Ausführung benutzt.
+
+   Der Vorschlag hängt an der gemessenen Bilanz der Setup-Art, nicht am Score (der sagte
+   den Ausgang bisher nicht voraus). Wählen darf Ozan jede Stufe. */
+const BYBIT_KAPITAL_KEY = 'bybit_kapital';
+const STUFEN_KEY = 'risiko_stufen';
+function bybitKapital(){
+  try { const v = parseFloat(localStorage.getItem(BYBIT_KAPITAL_KEY)); return v > 0 ? v : 311; }
+  catch(e){ return 311; }
+}
+function stufenProzent(){
+  try {
+    const a = JSON.parse(localStorage.getItem(STUFEN_KEY) || 'null');
+    if (Array.isArray(a) && a.length === 3 && a.every(v => v > 0 && v <= 20)) return a;
+  } catch(e){}
+  return Kalkulator.STUFEN.map(s => s.risikoPct);
+}
+function istBybitWert(o){ return !!o && o.klasse === 'krypto'; }
+function kalkPaket(x){
+  const w = x.w, o = x.o || {};
+  if (!(w.einstieg > 0) || !(w.stop > 0)) return null;
+  const kapital = bybitKapital();
+  const dd = dauerFuer(w.note, o.klasse);
+  const tage = dd ? Math.max(0.25, dd.median_h / 24) : 2;
+  const prozente = stufenProzent();
+  const stufen = Kalkulator.STUFEN.map((s, i) => Object.assign({}, s, {
+    risikoPct: prozente[i],
+    k: Kalkulator.rechne({ kapital, risikoPct: prozente[i], einstieg: w.einstieg, stop: w.stop,
+      richtung: x.lang ? 'long' : 'short', ziele: [w.tp1, w.tp2, w.tp3], haltedauerTage: tage }),
+  }));
+  const t = alarmTor(x);
+  const art = (t && t.art) || {};
+  const vs = Kalkulator.vorschlag({ note: w.note, n: art.anzahl, mittelR: art.netto_schnitt_r,
+    bewaehrt: !!art.bewaehrt });
+  const wahl = (stufen.find(s => s.id === vs.id) || stufen[0]).k;
+  const kurs = o.eurusd && w.einstieg ? w.einstieg / o.eurusd : null;  // Preis in €
+  const stueck = kurs ? +(wahl.positionEur / kurs).toPrecision(4) : null;
+  return { x, kapital, stufen, vs, wahl, stueck, tage, t };
+}
+function kalkKasten(KB){
+  const eur = v => v == null ? '—' : num(v, Math.abs(v) < 100 ? 2 : 0) + ' €';
+  const sp = KB.stufen;
+  const zeile = (lab, f) => `<tr><th>${lab}</th>${sp.map(s => `<td class="${s.id===KB.vs.id?'vs':''}">${f(s.k, s)}</td>`).join('')}</tr>`;
+  const zielZeilen = [0,1,2].filter(i => sp[0].k.ziele && sp[0].k.ziele[i]).map(i =>
+    zeile(`Gewinn netto ${sp[0].k.ziele[i].name}`, k => k.ziele && k.ziele[i]
+      ? `<b class="${k.ziele[i].nettoEur>=0?'up':'dn'}">${k.ziele[i].nettoEur>=0?'+':''}${eur(k.ziele[i].nettoEur)}</b>` : '—')).join('');
+  const liq = k => k.liquidationKurs == null ? 'keine'
+    : `<span class="${k.liquidationUrteil==='weit'?'':'dn'}">${num(k.liquidationKurs, digits(k.liquidationKurs))} (${num(k.liquidationAbstandPct,1)} %)</span>`;
+  const tab = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="kalk">
+    <tr><th></th>${sp.map(s => `<td class="kopf ${s.id===KB.vs.id?'vs':''}">${esc(s.name)}<br><small>${num(s.risikoPct,1)} % Risiko</small>${s.id===KB.vs.id?'<br><small class="up">Vorschlag</small>':''}</td>`).join('')}</tr>
+    ${zeile('Einsatz (Position)', k => eur(k.positionEur))}
+    ${zeile('Hebel', k => k.geliehenEur > 0 ? `${num(k.hebel,1)}x` : 'ohne')}
+    ${zeile('Liquidation', liq)}
+    ${zeile('Verlust am Stop', k => `<b class="dn">−${eur(k.verlustStopEur)}</b><br><small>${num(k.verlustStopPctKapital,1)} % vom Konto</small>`)}
+    ${zielZeilen}
+    ${zeile('Kosten (Gebühren, Zins)', k => `${eur((k.ziele[0]||{}).kostenEur)}<br><small>${Math.round(k.kostenAnteilR*100)} % vom Risiko</small>`)}
+    ${zeile('Handelbar', k => k.ok ? '<span class="up">ja</span>' : `<span class="dn">nein</span><br><small>${esc(k.fehler[0]||'')}</small>`)}
+  </table></div>`;
+  const punkte = (KB.t && KB.t.punkte) || [];
+  const dafuer = punkte.filter(p => p.ok).map(p => p.satz);
+  const dagegen = punkte.filter(p => !p.ok).map(p => p.satz);
+  const o = KB.x.o || {};
+  (o.warnungen || []).forEach(v => dagegen.push(v));
+  const w = KB.wahl;
+  if (w.kostenAnteilR > 0.2) dagegen.push(`Kosten fressen ${Math.round(w.kostenAnteilR*100)} % des Risikos — der Stop liegt eng für dieses Kapital`);
+  if (w.liquidationUrteil === 'nah') dagegen.push(`Liquidation nur ${num(w.liquidationAbstandPct,1)} % entfernt`);
+  const art = (KB.t && KB.t.art) || {};
+  if (art.anzahl) (art.netto_schnitt_r > 0 ? dafuer : dagegen).push(
+    `Diese Setup-Art bisher: ${art.anzahl} Trades, im Schnitt ${art.netto_schnitt_r>0?'+':''}${num(art.netto_schnitt_r,2)} R nach Kosten`);
+  const liste = (titel, a, kl) => a.length ? `<div class="fg"><b class="${kl}">${titel}</b><ul>${a.map(v => `<li>${esc(v)}</li>`).join('')}</ul></div>` : '';
+  const A = w.annahmen;
+  return `<div class="erw kalkbox">
+    <span class="nt">Trade-Kalkulation · Bybit EU · Konto ${num(KB.kapital,0)} € <button class="lnk" data-kapital>ändern</button></span>
+    ${tab}
+    <p style="font-size:12px;color:var(--ink-2)">${KB.wahl.richtung==='short'
+      ? 'Short heißt bei Bybit EU: den Coin leihen und verkaufen, später günstiger zurückkaufen. Dafür fallen Leihzinsen an.'
+      : (KB.stufen.some(s=>s.k.geliehenEur>0) ? 'Wo ein Hebel steht, leiht Bybit dir den Rest (Spot-Margin) — dafür fallen Leihzinsen an.' : 'Alle Stufen passen ohne Leihen ins Konto — kein Hebel, keine Liquidation.')}</p>
+    <p><b>Vorschlag ${esc((sp.find(s=>s.id===KB.vs.id)||{}).name||'')}:</b> ${esc(KB.vs.grund)}
+      Du entscheidest — jede Stufe ist wählbar, solange sie handelbar ist.</p>
+    ${w.teilverkauf?`<p><b>Ausstieg:</b> ${esc(w.teilverkauf.text)}</p>`:''}
+    ${liste('Dafür', dafuer, 'up')}${liste('Dagegen', dagegen, 'dn')}
+    <p style="color:var(--ink-3);font-size:11px">Annahmen bis zur Bybit-Anbindung: Gebühr ${num(A.gebuehrPct,2)} % je Seite,
+      Slippage ${num(A.slippagePct,2)} %, Leihzins ${num(A.zinsPctTag,2)} % pro Tag, Haltedauer ${num(A.haltedauerTage,1)} Tage.
+      Liquidation ist geschätzt. Nichts davon ist sicher — der Verlust am Stop kann bei Kurssprüngen größer ausfallen.</p>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-kapital]');
+  if (!b) return;
+  const v = prompt('Wie viel Geld liegt auf deinem Bybit-Konto (in €)?', String(bybitKapital()));
+  if (v == null) return;
+  const z = parseFloat(String(v).replace(',', '.'));
+  if (!(z > 0)) return;
+  try { localStorage.setItem(BYBIT_KAPITAL_KEY, String(z)); } catch(_){}
+  try { zeichneAlarme(); } catch(_){ location.reload(); }
+});
+
 function signalKarte(x){
   const w = x.w, o = x.o || {}, d = digits(w.einstieg);
   const lang = x.lang;
@@ -8340,8 +8451,10 @@ function signalKarte(x){
   const ausRisiko = x.risiko > 0 ? equity * 0.005 / x.risiko : 0;
   const ausKapital = w.einstieg > 0 ? equity * MAX_ANTEIL / w.einstieg : 0;
   const gedeckelt = ausRisiko > ausKapital;
-  const stueck = Math.floor(Math.min(ausRisiko, ausKapital));
-  const euro = Math.round(stueck * w.einstieg);
+  const KB = istBybitWert(o) ? kalkPaket(x) : null;
+  const stueckAlt = Math.floor(Math.min(ausRisiko, ausKapital));
+  const stueck = KB && KB.stueck != null ? KB.stueck : stueckAlt;
+  const euro = KB ? Math.round(KB.wahl.positionEur) : Math.round(stueckAlt * w.einstieg);
   const ziele = [w.tp1, w.tp2, w.tp3].filter(v=>v!=null);
 
   const st = o.setup || null;
@@ -8385,19 +8498,19 @@ function signalKarte(x){
       ${x.r!=null&&(x.stufe==='im_trade'||x.stufe==='stop')?`<span>Stand <b class="${x.r>=0?'up':'dn'}">${x.r>=0?'+':''}${x.r.toFixed(2)}R</b></span>`:''}
       ${(w.erreicht||[]).length?`<span>erreicht <b>${w.erreicht.join(', ')}</b></span>`:''}
     </div>
-    ${stueck>0?`<p style="color:var(--ink-2);font-size:12.5px">Bei 0,5 % Risiko auf
+    ${KB ? kalkKasten(KB) : (stueck>0 ? `<p style="color:var(--ink-2);font-size:12.5px">Bei 0,5 % Risiko auf
       ${num(equity,0)} €: rund <strong>${stueck}</strong> Stück ≈ ${num(euro,0)} € Einsatz,
       Verlust bei Stop rund ${num(Math.round(stueck*x.risiko),0)} €.${
       gedeckelt?` <span style="color:var(--warn)">Auf ${Math.round(MAX_ANTEIL*100)} % vom
       Kapital begrenzt — der Stop liegt so eng, dass 0,5 % Risiko mehr Geld bräuchte,
-      als du hast.</span>`:''}</p>`:''}
+      als du hast.</span>`:''}</p>` : '')}
     ${st&&st.trigger?`<p style="color:var(--ink-2);font-size:12px;margin-top:7px">
       <span style="color:var(--accent)">Auslöser:</span> ${esc(st.trigger)}</p>`:''}
     <div class="kpi" style="margin-top:8px">
       <span>${o.richtung==='short'?'Short über':'Kaufen bei'} <b>${esc(o.broker||'—')}</b></span>
       ${eurHinweis(o)?`<span>${eurHinweis(o)}</span>`:''}
     </div>
-    ${euro>0?`<p style="font-size:11.5px;color:var(--ink-3);margin-top:6px">${gebuehrSatz(o, euro)}</p>`:''}
+    ${euro>0&&!KB?`<p style="font-size:11.5px;color:var(--ink-3);margin-top:6px">${gebuehrSatz(o, euro)}</p>`:''}
     ${erwartungsKasten(o)}
     ${chatgptZeile(w.instrument)}
     <p style="margin:10px 0 0"><button class="btn" data-kauf="${esc(w.instrument)}"

@@ -259,7 +259,16 @@ def main() -> int:
     # Der oeffentliche VAPID-Schluessel wird beim Bauen eingesetzt statt fest im
     # Template zu stehen — so gibt es genau eine Quelle dafuer (den Code), und ein
     # Schluesselwechsel muss nicht an zwei Stellen nachgezogen werden.
-    seite = tpl.replace("__DATA__", blob).replace("__VAPID__", VAPID_PUBLIC)
+    # Der Trade-Kalkulator (16.12.) liegt als eigene, getestete Datei daneben — dieselbe
+    # Rechnung soll spaeter die Ausfuehrung benutzen, deshalb keine Kopie im Template.
+    kalk = (repo / "site" / "kalkulator.js").read_text(encoding="utf-8")
+    if "</script" in kalk.lower():
+        raise SystemExit("kalkulator.js darf kein </script> enthalten")
+    seite = (
+        tpl.replace("__DATA__", blob)
+        .replace("__VAPID__", VAPID_PUBLIC)
+        .replace("__KALKULATOR__", kalk)
+    )
 
     # Eine Kennung der AUSGELIEFERTEN Seite — und zwar nur aus der Vorlage, nicht aus
     # den Scandaten. Sie aendert sich also genau dann, wenn sich der Programmcode
