@@ -34,7 +34,7 @@ jobs:
       - name: Abhaengigkeiten
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt numpy
+          pip install -e . numpy
       - name: Kerzen-Cache
         uses: actions/cache@v4
         with:
