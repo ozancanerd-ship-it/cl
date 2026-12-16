@@ -4,3 +4,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 HERKUNFT = "https://ozancanerd-ship-it.github.io"
+
+# Keine Protokolle: Request-Daten sollen nicht in Cloudflare-Logs landen.
+[observability]
+enabled = false

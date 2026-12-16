@@ -4,7 +4,7 @@ name: JS-Tests
 on:
   push:
     branches: [main]
-    paths: ["site/kalkulator.js", "tests/js/**", "worker/**", ".github/workflows/tests-js.yml"]
+    paths: ["site/kalkulator.js", "tests/js/**", "worker/**", "scripts/worker_bundle.py", ".github/workflows/tests-js.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,4 +28,8 @@ jobs:
           PYTHONPATH: src
         run: |
           export PY_SIGN=$(python -c "from trading_agent.data.providers.bybit_account import sign_v5; print(sign_v5('1700000000000','KEY','5000','accountType=UNIFIED','geheim'))")
-          node --test tests/js/kalkulator.test.mjs worker/test/bybit.test.mjs
+          node --test tests/js/kalkulator.test.mjs worker/test/bybit.test.mjs worker/test/index.test.mjs
+      - name: Einzeldatei fuer Cloudflare aktuell?
+        run: |
+          python scripts/worker_bundle.py
+          git diff --exit-code worker/dist/worker.js
