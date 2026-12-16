@@ -125,6 +125,8 @@ class Kosten:
     leih_pct_tag: float = 0.05
     #: Einstieg per Limit (Retest): nur Gebuehr, keine Slippage
     limit_pct: float | None = None
+    #: Futures: Funding pro Tag als Kosten fuer Long UND Short (V5, konservativ)
+    funding_pct_tag: float = 0.0
 
 
 # ------------------------------------------------------------------ Richtung (4H)
@@ -180,6 +182,8 @@ def signale(
             stark = koerper > 0.5 * a
             lang &= stark & ((h - c) / spanne <= 0.3)
             kurz &= stark & ((c - low) / spanne <= 0.3)
+        if p.get("nur_long"):  # V4 H-A
+            kurz &= False
         if p.get("tagestrend") and tag_ri is not None:  # V3 B2
             lang &= tag_ri == 1
             kurz &= tag_ri == -1
@@ -399,7 +403,8 @@ def simuliere(
         std = (raus_t - schluss) / H
         aus_wert = anteil_teil * (teil_preis or ein) / ein + (1 - anteil_teil) * raus_preis / ein
         k_pct = ein_kosten + kosten.seite_pct * aus_wert
-        leih = kosten.leih_pct_tag * (raus_t - start_t) / H / 24 if s == -1 else 0.0
+        tage_drin = (raus_t - start_t) / H / 24
+        leih = (kosten.leih_pct_tag * tage_drin if s == -1 else 0.0) + kosten.funding_pct_tag * tage_drin
         netto = brutto - k_pct - leih
         tr.ausstieg, tr.ausstieg_t, tr.grund = raus_preis, raus_t, grund
         tr.brutto_pct, tr.stunden = brutto, std

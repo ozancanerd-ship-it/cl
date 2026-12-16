@@ -44,12 +44,15 @@ KANDIDATEN = {
     "v3": {"name": "V3 B4-X2 · 4H-Ausbruch mit starker Kerze und Tagestrend, nachgezogener Stop",
            "einstieg": "E1", "p": {"fenster": 12, "bestaetigung": True, "tagestrend": True},
            "ausstieg": "X2",
-           "backtest": "Prüfung 2024–2026: +0,02 R je Trade nach Kosten (nicht bestanden, zu unsicher)"},
+           "backtest": ("Prüfung 2024–2026: +0,02 R je Trade mit Bybit-EU-Spotkosten; "
+                        "+0,14 R mit Futures-Kosten (Kraken). Beides nicht bestanden")},
 }
 KANDIDAT = KANDIDATEN["v2"]
 COINS = {"BTC": "XBTUSD", "ETH": "ETHUSD", "SOL": "SOLUSD"}
 KOSTEN = Kosten(0.30, 0.05)
 KOSTEN_NIEDRIG = Kosten(0.15, 0.05)  # Vergleich: 0,1 % Gebuehr + 0,05 % Slippage
+# Futures (Kraken EU, Stufe 1): 0,05 % Taker + 0,05 % Slippage je Seite, Funding 0,03 %/Tag (V5)
+KOSTEN_FUTURES = Kosten(0.10, 0.0, funding_pct_tag=0.03)
 HINWEIS = ("TEST — Paper-Phase. Keine Kaufempfehlung. Der Kandidat hat den Backtest nach "
            "Kosten nicht bestanden und wird hier auf neuen Daten gemessen.")
 
@@ -79,11 +82,12 @@ def zu_reihe(roh: list[list[Any]], kerze_ms: int, jetzt_ms: int) -> Reihe:
     return Reihe(a[:, 0].astype(np.int64), a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5])
 
 
-def _trade_dict(t: Any, k_niedrig: float) -> dict[str, Any]:
+def _trade_dict(t: Any, k_niedrig: float, k_futures: float = float("nan")) -> dict[str, Any]:
     return {"coin": t.coin, "einstieg_t": t.einstieg_t, "seite": t.seite,
             "einstieg": t.einstieg, "stop": t.stop, "ausstieg_t": t.ausstieg_t,
             "ausstieg": t.ausstieg, "grund": t.grund, "r": round(t.r, 3),
-            "r_kosten_niedrig": round(k_niedrig, 3), "brutto_pct": round(t.brutto_pct, 3),
+            "r_kosten_niedrig": round(k_niedrig, 3), "r_futures": round(k_futures, 3),
+            "brutto_pct": round(t.brutto_pct, 3),
             "risiko_pct": round(t.risiko_pct, 3), "stunden": round(t.stunden, 1)}
 
 
@@ -119,10 +123,13 @@ def schritt(
         neu = simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN, von, jetzt_ms, H4, offene, rd=rd)
         neu_n = {(t.einstieg_t, t.seite): t for t in
                  simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN_NIEDRIG, von, jetzt_ms, H4, rd=rd)}
+        neu_f = {(t.einstieg_t, t.seite): t for t in
+                 simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN_FUTURES, von, jetzt_ms, H4, rd=rd)}
         for t in neu:
             if (coin, t.einstieg_t) not in bekannt:
                 tn = neu_n.get((t.einstieg_t, t.seite))
-                stand["trades"].append(_trade_dict(t, tn.r if tn else float("nan")))
+                tf_ = neu_f.get((t.einstieg_t, t.seite))
+                stand["trades"].append(_trade_dict(t, tn.r if tn else float("nan"), tf_.r if tf_ else float("nan")))
         offen_alle.extend(offene)
         ri = richtung_4h(r4)
         a4 = atr(r4)
@@ -153,6 +160,10 @@ def schritt(
         "treffer": round(sum(1 for x in rs if x > 0) / len(rs), 3) if rs else None,
         "aussage": "zu wenige Trades fuer eine Aussage (unter 30)" if len(rs) < 30 else "",
     }
+    rf = [t.get("r_futures") for t in stand["trades"] if isinstance(t.get("r_futures"), (int, float))
+          and t.get("r_futures") == t.get("r_futures")]
+    stand["bilanz_futures"] = {"n": len(rf), "summe_r": round(sum(rf), 2),
+                               "mittel_r": round(sum(rf) / len(rf), 3) if rf else None}
     return stand
 
 

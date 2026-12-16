@@ -57,7 +57,11 @@ VERSIONEN: dict[int, tuple[str, int, dict[str, dict[str, float]]]] = {
         "B4": {"fenster": 12, "bestaetigung": True, "tagestrend": True},
     }),
 }
-AUSSTIEGE_JE_VERSION = {1: ("X1", "X2"), 2: ("X1", "X2"), 3: ("X2", "X3", "X4", "X5")}
+VERSIONEN[5] = ("4h", H4, {
+    "B4": {"fenster": 12, "bestaetigung": True, "tagestrend": True},
+    "B0": {"fenster": 12},
+})
+AUSSTIEGE_JE_VERSION = {1: ("X1", "X2"), 2: ("X1", "X2"), 3: ("X2", "X3", "X4", "X5"), 5: ("X2",)}
 VERSION = 1
 
 
@@ -93,7 +97,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--npz", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--version", type=int, default=1, choices=sorted(VERSIONEN))
+    ap.add_argument("--version", type=int, default=1, choices=[1, 2, 3, 5])
     args = ap.parse_args()
     global VERSION
     VERSION = args.version
@@ -103,6 +107,11 @@ def main() -> int:
     # Bybit EU: 0,25 % je Seite (Maker = Taker), + 0,05 % Slippage bei Marktorder;
     # Limit-Einstieg (Retest) nur Gebuehr. Vergleich: 0,1 % Gebuehr.
     k6, k3 = Kosten(0.30, 0.05, limit_pct=0.25), Kosten(0.15, 0.05, limit_pct=0.10)
+    if VERSION == 5:
+        # V5: Futures-Kosten (Kraken Stufe 1): 0,05 % Taker + 0,05 % Slippage je Seite,
+        # Funding 0,03 %/Tag fuer beide Seiten; kein Leihzins. Vergleich: Bybit-EU-Spot.
+        k6 = Kosten(0.10, 0.0, funding_pct_tag=0.03)
+        k3 = Kosten(0.30, 0.05)
 
     def regime(trs: list[dict[str, Any]]) -> None:
         for z in trs:
@@ -115,7 +124,7 @@ def main() -> int:
     for art, p in VERSIONEN[VERSION][2].items():
         for x in AUSSTIEGE_JE_VERSION[VERSION]:
             name = f"{art}-{x}"
-            e = Einstieg("E1" if VERSION == 3 else art, p)
+            e = Einstieg("E1" if VERSION in (3, 5) else art, p)
             trs = lauf(daten, e, x, k6)
             regime(trs)
             is_ = [z for z in trs if z["t"] < OOS]
@@ -207,7 +216,8 @@ def main() -> int:
         "version": VERSION,
         "registrierung": {1: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-2026-12.md",
                           2: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V2-2026-12.md",
-                          3: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V3-2026-12.md"}[VERSION],
+                          3: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V3-2026-12.md",
+                          5: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V5-2026-12.md"}[VERSION],
         "varianten": ergebnisse,
         **zusatz,
         "bestanden": bestanden,

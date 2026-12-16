@@ -8894,7 +8894,7 @@ function kurzfristKarte(KP){
   const GR = {stop:'Stop', einstand:'Einstand', zeit:'4 Tage um', ungueltig:'Setup ungültig', ziel:'Ziel'};
   const fertig = (KP.trades || []).slice(-10).reverse().map(t =>
     `<li>${new Date(t.einstieg_t).toLocaleDateString('de-DE')} · ${NAMEN[t.coin]||t.coin} ${t.seite===1?'Long':'Short'} · ${GR[t.grund]||t.grund} nach ${num(t.stunden,0)} h ·
-      <b class="${t.r>=0?'up':'dn'}">${t.r>=0?'+':''}${num(t.r,2)} R</b> <small>(bei 0,1 % Gebühr ${t.r_kosten_niedrig>=0?'+':''}${num(t.r_kosten_niedrig,2)} R)</small></li>`).join('');
+      <b class="${t.r>=0?'up':'dn'}">${t.r>=0?'+':''}${num(t.r,2)} R</b> <small>(mit Futures-Kosten ${t.r_futures==null?'—':(t.r_futures>=0?'+':'')+num(t.r_futures,2)+' R'})</small></li>`).join('');
   const b = KP.bilanz || {};
   return `<div class="erw kalkbox" style="border:2px dashed var(--ink-3);margin-bottom:14px">
     <span class="nt">🧪 TEST · Paper-Phase · keine Kaufempfehlung</span>
@@ -8902,7 +8902,7 @@ function kurzfristKarte(KP){
       ${esc(KP.hinweis||'')}${KP.backtest?` Backtest: ${esc(KP.backtest)}.`:''}</p>
     <div style="overflow-x:auto"><table class="kalk"><tr><th></th><td class="kopf">Kurs</td><td class="kopf">Richtung (4H)</td><td class="kopf" style="text-align:left">Test-Auslöser</td></tr>${zeilen}</table></div>
     <p><b>Offene Test-Positionen:</b> ${offen ? `<ul>${offen}</ul>` : 'keine.'}</p>
-    <p><b>Bilanz seit 17.12.:</b> ${b.n||0} abgeschlossene Test-Trades${b.n?`, Summe ${num(b.summe_r,2)} R, im Schnitt ${num(b.mittel_r,2)} R nach Kosten`:''}. ${esc(b.aussage||'')}</p>
+    <p><b>Bilanz seit 17.12.:</b> ${b.n||0} abgeschlossene Test-Trades${b.n?`, Summe ${num(b.summe_r,2)} R, im Schnitt ${num(b.mittel_r,2)} R nach Bybit-EU-Spotkosten`:''}${(KP.bilanz_futures||{}).n?`; mit Futures-Kosten ${num(KP.bilanz_futures.mittel_r,2)} R`:''}. ${esc(b.aussage||'')}</p>
     ${fertig?`<ul>${fertig}</ul>`:''}
     <p style="color:var(--ink-3);font-size:11px">Stand ${KP.stand?new Date(KP.stand).toLocaleString('de-DE'):'—'} · ${esc(KP.quelle||'')}${(KP.fehler||[]).length?' · Fehler: '+esc(KP.fehler.join('; ')):''}</p>
   </div>`;
