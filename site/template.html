@@ -3332,7 +3332,20 @@ function oppZeile(o, rang){
 }
 
 function zeichneRadar(){
-  const g = gefiltert();
+  /* 16.12.2026: Aktives Trading nur noch Bitcoin, Ethereum, Solana. Alles andere kommt aus
+     dem Scan als „beobachtung" (keine Signale). Davon zeigt der Markt nur, was im Depot
+     liegt — als eigener Abschnitt, damit nichts davon wie ein Kaufkandidat aussieht. */
+  const gehalten = new Set();
+  try { for (const p of ladePositionen()){ const r = p && p.sym ? scanRow(p.sym) : null; if (r) gehalten.add(r.instrument); } } catch(e){}
+  const g0 = gefiltert();
+  const g = g0.filter(o => !o.beobachtung);
+  // Unabhaengig vom Filter oben: gehaltene Werte stehen immer da.
+  const beob = (S?.gesamt || []).filter(o => o.beobachtung && gehalten.has(o.instrument));
+  const beobBlock = beob.length ? `<h2 style="margin-top:18px">Deine weiteren Werte
+    <span class="mono" style="font-size:12px;color:var(--ink-3)">nur Beobachtung · keine Signale</span></h2>
+    <p class="leer" style="text-align:left">Diese Werte liegen in deinem Depot und werden weiter analysiert
+    (Trend, Struktur, Stops, Warnungen unter Depot). Gehandelt wird aktiv nur Bitcoin, Ethereum und Solana.</p>`
+    + beob.map((o, i) => oppZeile(o, i + 1)).join('') : '';
   // Ozan hat gefragt, ob er hier oder unter Alarme kauft. Die Frage gehoert einmal
   // beantwortet, und zwar da, wo sie entsteht — nicht in einem Hilfetext irgendwo.
   /* Derselbe Zaehler, dieselbe Quelle wie unter Alarme. Vorher rechnete diese Zeile
@@ -3366,7 +3379,7 @@ function zeichneRadar(){
     <p style="color:var(--ink-3)">Bei <em>noch X %</em> gehört eine <strong>Limit-Order</strong>
     hin: du legst sie zum Einstiegskurs, und wenn der Kurs kommt, wird sie ausgeführt —
     ohne dass du dabei sein musst, und bei Kraken zum günstigeren Gebührensatz.</p></div>`;
-  if (!g.length){ $('radar').innerHTML = kopf + `<p class="leer">Kein Wert in dieser Auswahl.</p>`; return; }
+  if (!g.length){ $('radar').innerHTML = kopf + `<p class="leer">Kein Wert in dieser Auswahl.</p>` + beobBlock; return; }
   /* Die Liste wird bei 60 Zeilen abgeschnitten, sonst scrollt man ewig. Ein Wert, der
      GERADE einsteigbar ist, darf aber nie unter diesen Schnitt fallen — sonst steht er
      unter Alarme und im Markt nicht, und wir haetten die Ungereimtheit nur umgedreht. */
@@ -3383,7 +3396,7 @@ function zeichneRadar(){
     (rest?`<p class="leer">… und ${rest} weitere${nachgezogen > 0
       ? `. ${nachgezogen} Wert${nachgezogen===1?' steht':'e stehen'} weiter hinten in der
          Rangliste, ${nachgezogen===1?'ist':'sind'} aber gerade einsteigbar —
-         ${nachgezogen===1?'er ist':'sie sind'} deshalb oben mit aufgeführt` : ''}.</p>`:'');
+         ${nachgezogen===1?'er ist':'sie sind'} deshalb oben mit aufgeführt` : ''}.</p>`:'') + beobBlock;
   $('radar').querySelectorAll('.opp').forEach(el=>
     el.addEventListener('click',ev=>{
       // Aufklappen der Details ist kein Wechsel in den Chart.

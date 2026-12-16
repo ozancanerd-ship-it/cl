@@ -262,6 +262,36 @@ KERN_COINS: tuple[str, ...] = (
 #: sie begruendet. ``--universum breit`` stellt das alte Verhalten wieder her.
 FOKUS_COINS: tuple[str, ...] = ("BTC", "ETH", "SOL")
 
+#: Text fuer Werte ausserhalb des aktiven Trading-Universums (16.12.2026, Ozan: "beobachte
+#: weiterhin saemtliche Werte, die ich tatsaechlich halte ... nur Beobachtung und Warnungen,
+#: keine aktiven Handelssignale").
+NUR_BEOBACHTUNG = "nur Beobachtung — nicht im aktiven Trading-Universum (Bitcoin, Ethereum, Solana)"
+
+
+def im_fokus(r: dict[str, Any], fokus: tuple[str, ...] = FOKUS_COINS) -> bool:
+    """Gehoert die Zeile zum aktiven Trading-Universum? Nur Krypto, nur die Fokus-Coins."""
+    if str(r.get("klasse") or "") != "krypto":
+        return False
+    inst = str(r.get("instrument") or "").upper()
+    return any(inst == f"{c}{q}" for c in fokus for q in ("USD", "USDT", "USDC", "EUR"))
+
+
+def signale_begrenzen(zeilen: list[dict[str, Any]], fokus: tuple[str, ...] = FOKUS_COINS) -> int:
+    """Alles ausserhalb des Fokus wird zur reinen Beobachtung: Analyse bleibt (fuers Depot:
+    Trend, Struktur, Stops), aber ``handelbar`` faellt — damit entsteht weder ein Paper-Trade
+    noch ein Kaufalarm noch ein Nachkauf-Hinweis. Gibt die Zahl der begrenzten Zeilen zurueck."""
+    n = 0
+    for r in zeilen:
+        if im_fokus(r, fokus):
+            r.pop("beobachtung", None)
+            continue
+        r["beobachtung"] = True
+        if r.get("handelbar"):
+            n += 1
+        r["handelbar"] = False
+        r["signal_grund"] = NUR_BEOBACHTUNG
+    return n
+
 #: Fenster fuer Yahoo: kein natives H4, also muss M5 lang genug sein, damit die
 #: MTF-Schicht H4 daraus bilden kann (55 Tage M5 ≈ 330 H4-Kerzen).
 FENSTER_YAHOO = {
@@ -994,10 +1024,19 @@ async def main() -> int:
     ap.add_argument(
         "--universum",
         choices=["fokus", "breit"],
+        default="breit",
+        help=(
+            "breit (Standard): alle Werte analysieren — gebraucht fuer die Depot-Ueberwachung. "
+            "fokus: nur BTC, ETH, SOL scannen."
+        ),
+    )
+    ap.add_argument(
+        "--signale",
+        choices=["fokus", "alle"],
         default="fokus",
         help=(
-            "fokus (Standard seit 16.12.): nur BTC, ETH, SOL — keine Altcoins, kein Gold, "
-            "keine Aktien. breit: das alte Universum."
+            "fokus (Standard seit 16.12.2026): Handelssignale nur fuer BTC, ETH, SOL; alle "
+            "anderen Werte nur Beobachtung. alle: das alte Verhalten."
         ),
     )
     args = ap.parse_args()
@@ -1285,6 +1324,9 @@ async def main() -> int:
     # der App unter „Jetzt einsteigen" genau das, was auch aufs Handy geht, und bei allem
     # anderen der Grund, warum nicht. Zwei Rechnungen fuer dieselbe Frage hatten wir
     # schon einmal (16.09.), mit einem echten Verkauf als Folge.
+    if args.signale == "fokus":
+        n_begrenzt = signale_begrenzen(kompakt_neu + kompakt_alt)
+        print(f"  Signale nur fuer {', '.join(FOKUS_COINS)} — {n_begrenzt} Setup(s) ausserhalb nur beobachtet")
     alarm_stand = _alarm_stand()
     for r in kompakt_neu + kompakt_alt:
         if r.get("handelbar") and r.get("einstieg") is not None:

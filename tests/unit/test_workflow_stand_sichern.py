@@ -54,4 +54,5 @@ def test_fokus_ohne_tageshandel_und_gold() -> None:
     assert "Tageshandel-Alarme" not in namen
     assert "Gold-Tageshandel-Stand" not in namen
     scan = next(s for s in _schritte() if s.get("name") == "Markt scannen")
-    assert "--universum fokus" in scan["run"]
+    assert "--signale fokus" in scan["run"]
+    assert "--universum fokus" not in scan["run"]  # Depot-Ueberwachung braucht den breiten Scan
