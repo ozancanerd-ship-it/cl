@@ -63,3 +63,36 @@ def test_stop_vor_ziel_und_kosten() -> None:
     assert t.r < -1.0
     kosten_r = (0.3 + 0.3 * t.ausstieg / t.einstieg) / t.risiko_pct
     assert abs(t.r - (-1.0 - kosten_r)) < 1e-6
+
+
+def _zufallsmarkt(seed: int = 5, n15: int = 16000):
+    rng = np.random.default_rng(seed)
+    c = 100 * np.exp(np.cumsum(rng.normal(0.0001, 0.004, n15)))
+    o = np.concatenate([[100.0], c[:-1]])
+    h = np.maximum(o, c) * (1 + rng.uniform(0, 0.002, n15))
+    low = np.minimum(o, c) * (1 - rng.uniform(0, 0.002, n15))
+    v = rng.uniform(1, 3, n15) * np.where(rng.uniform(size=n15) < 0.03, 6, 1)
+    t = 1_700_006_400_000 + np.arange(n15, dtype=np.int64) * M15
+    r15 = Reihe(t, o, h, low, c, v)
+    k = 16
+    m = len(t) // k
+    r4 = Reihe(t[: m * k : k], o[: m * k : k], h[: m * k].reshape(m, k).max(1),
+               low[: m * k].reshape(m, k).min(1), c[k - 1 : m * k : k], v[: m * k].reshape(m, k).sum(1))
+    return r4, r15
+
+
+def test_v3_retest_und_teilverkauf() -> None:
+    r4, r15 = _zufallsmarkt()
+    von, bis = int(r4.t[100]), int(r4.t[-1])
+    basis = simuliere("T", r4, r4, r15, Einstieg("E1", {"fenster": 12}), "X2", Kosten(0.3, 0.05, 0.25), von, bis, H4)
+    retest = simuliere("T", r4, r4, r15, Einstieg("E1", {"fenster": 12, "retest": True}), "X2",
+                       Kosten(0.3, 0.05, 0.25), von, bis, H4)
+    assert basis and retest
+    # Retest-Einstieg liegt nie schlechter als der Basis-Einstieg desselben Signals
+    b = {t.einstieg_t: t for t in basis}
+    for t in retest:
+        if t.einstieg_t in b:
+            assert t.seite * (b[t.einstieg_t].einstieg - t.einstieg) >= -1e-9
+    # Teilverkauf aendert nur das Ergebnis, nicht die Einstiege
+    x3 = simuliere("T", r4, r4, r15, Einstieg("E1", {"fenster": 12}), "X3", Kosten(0.3, 0.05), von, bis, H4)
+    assert [t.einstieg_t for t in x3] == [t.einstieg_t for t in basis]

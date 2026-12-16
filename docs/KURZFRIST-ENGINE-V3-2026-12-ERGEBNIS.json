@@ -1,0 +1,5799 @@
+{
+ "erzeugt": "2026-12-16T22:40:17.488388+00:00",
+ "version": 3,
+ "registrierung": "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V3-2026-12.md",
+ "varianten": {
+  "B0-X2": {
+   "is": {
+    "n": 513,
+    "summe_r": 31.98,
+    "mittel_r": 0.062,
+    "ci95": 0.14,
+    "unten": -0.078,
+    "treffer": 0.318,
+    "pf": 1.12,
+    "max_dd_r": -32.1,
+    "verluste_in_folge": 14,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 549,
+    "summe_r": -30.26,
+    "mittel_r": -0.055,
+    "ci95": 0.153,
+    "unten": -0.208,
+    "treffer": 0.264,
+    "pf": 0.91,
+    "max_dd_r": -65.27,
+    "verluste_in_folge": 25,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 1062,
+    "summe_r": 1.71,
+    "mittel_r": 0.002,
+    "ci95": 0.104,
+    "unten": -0.102,
+    "treffer": 0.29,
+    "pf": 1.0,
+    "max_dd_r": -65.27,
+    "verluste_in_folge": 25,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 549,
+    "summe_r": 20.8,
+    "mittel_r": 0.038,
+    "ci95": 0.153,
+    "unten": -0.115,
+    "treffer": 0.282,
+    "pf": 1.07,
+    "max_dd_r": -48.6,
+    "verluste_in_folge": 19,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 266,
+    "summe_r": 16.23,
+    "mittel_r": 0.061,
+    "ci95": 0.26,
+    "unten": -0.199,
+    "treffer": 0.286,
+    "pf": 1.1,
+    "max_dd_r": -40.36,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 283,
+    "summe_r": -46.49,
+    "mittel_r": -0.164,
+    "ci95": 0.167,
+    "unten": -0.331,
+    "treffer": 0.244,
+    "pf": 0.73,
+    "max_dd_r": -51.28,
+    "verluste_in_folge": 29,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 505,
+     "summe_r": 4.87,
+     "mittel_r": 0.01,
+     "ci95": 0.142,
+     "unten": -0.132,
+     "treffer": 0.297,
+     "pf": 1.02,
+     "max_dd_r": -45.24,
+     "verluste_in_folge": 19,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 324,
+     "summe_r": 9.46,
+     "mittel_r": 0.029,
+     "ci95": 0.23,
+     "unten": -0.2,
+     "treffer": 0.29,
+     "pf": 1.05,
+     "max_dd_r": -56.9,
+     "verluste_in_folge": 25,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 184,
+     "summe_r": -13.72,
+     "mittel_r": -0.075,
+     "ci95": 0.191,
+     "unten": -0.266,
+     "treffer": 0.266,
+     "pf": 0.86,
+     "max_dd_r": -32.47,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 602,
+     "summe_r": 66.11,
+     "mittel_r": 0.11,
+     "ci95": 0.157,
+     "unten": -0.047,
+     "treffer": 0.317,
+     "pf": 1.2,
+     "max_dd_r": -32.96,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 238,
+     "summe_r": -19.97,
+     "mittel_r": -0.084,
+     "ci95": 0.189,
+     "unten": -0.273,
+     "treffer": 0.256,
+     "pf": 0.85,
+     "max_dd_r": -29.2,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 91,
+     "summe_r": -47.46,
+     "mittel_r": -0.522,
+     "ci95": 0.161,
+     "unten": -0.683,
+     "treffer": 0.165,
+     "pf": 0.22,
+     "max_dd_r": -47.87,
+     "verluste_in_folge": 28,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 352,
+     "summe_r": -14.34,
+     "mittel_r": -0.041,
+     "ci95": 0.194,
+     "unten": -0.235,
+     "treffer": 0.267,
+     "pf": 0.93,
+     "max_dd_r": -28.9,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 353,
+     "summe_r": 14.9,
+     "mittel_r": 0.042,
+     "ci95": 0.191,
+     "unten": -0.149,
+     "treffer": 0.289,
+     "pf": 1.08,
+     "max_dd_r": -19.57,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 357,
+     "summe_r": 1.16,
+     "mittel_r": 0.003,
+     "ci95": 0.153,
+     "unten": -0.15,
+     "treffer": 0.314,
+     "pf": 1.01,
+     "max_dd_r": -32.06,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 174,
+     "summe_r": -10.35,
+     "mittel_r": -0.059,
+     "ci95": 0.185,
+     "unten": -0.244,
+     "treffer": 0.287,
+     "pf": 0.88,
+     "max_dd_r": -18.47,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 162,
+     "summe_r": 21.31,
+     "mittel_r": 0.132,
+     "ci95": 0.219,
+     "unten": -0.087,
+     "treffer": 0.37,
+     "pf": 1.3,
+     "max_dd_r": -15.88,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 177,
+     "summe_r": 21.01,
+     "mittel_r": 0.119,
+     "ci95": 0.304,
+     "unten": -0.185,
+     "treffer": 0.299,
+     "pf": 1.2,
+     "max_dd_r": -32.1,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 187,
+     "summe_r": -18.51,
+     "mittel_r": -0.099,
+     "ci95": 0.203,
+     "unten": -0.302,
+     "treffer": 0.273,
+     "pf": 0.82,
+     "max_dd_r": -31.92,
+     "verluste_in_folge": 19,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 175,
+     "summe_r": 4.46,
+     "mittel_r": 0.025,
+     "ci95": 0.242,
+     "unten": -0.216,
+     "treffer": 0.274,
+     "pf": 1.05,
+     "max_dd_r": -20.29,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 187,
+     "summe_r": -16.21,
+     "mittel_r": -0.087,
+     "ci95": 0.33,
+     "unten": -0.417,
+     "treffer": 0.246,
+     "pf": 0.87,
+     "max_dd_r": -46.38,
+     "verluste_in_folge": 25,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 208,
+    "stop": 448,
+    "ungueltig": 104,
+    "zeit": 302
+   },
+   "stunden_median": 48.6,
+   "mc_dd_oos_1pct": {
+    "p50": 47.0,
+    "p95": 58.2
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": true,
+    "4_coins": true,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B0-X3": {
+   "is": {
+    "n": 513,
+    "summe_r": 12.86,
+    "mittel_r": 0.025,
+    "ci95": 0.114,
+    "unten": -0.089,
+    "treffer": 0.341,
+    "pf": 1.05,
+    "max_dd_r": -30.67,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 549,
+    "summe_r": -59.12,
+    "mittel_r": -0.108,
+    "ci95": 0.116,
+    "unten": -0.223,
+    "treffer": 0.286,
+    "pf": 0.82,
+    "max_dd_r": -72.67,
+    "verluste_in_folge": 23,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 1062,
+    "summe_r": -46.26,
+    "mittel_r": -0.044,
+    "ci95": 0.081,
+    "unten": -0.125,
+    "treffer": 0.313,
+    "pf": 0.92,
+    "max_dd_r": -77.76,
+    "verluste_in_folge": 23,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 549,
+    "summe_r": -8.09,
+    "mittel_r": -0.015,
+    "ci95": 0.116,
+    "unten": -0.131,
+    "treffer": 0.301,
+    "pf": 0.97,
+    "max_dd_r": -44.78,
+    "verluste_in_folge": 16,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 266,
+    "summe_r": -11.11,
+    "mittel_r": -0.042,
+    "ci95": 0.184,
+    "unten": -0.226,
+    "treffer": 0.301,
+    "pf": 0.93,
+    "max_dd_r": -37.47,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 283,
+    "summe_r": -48.01,
+    "mittel_r": -0.17,
+    "ci95": 0.143,
+    "unten": -0.312,
+    "treffer": 0.272,
+    "pf": 0.71,
+    "max_dd_r": -52.3,
+    "verluste_in_folge": 27,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 505,
+     "summe_r": -14.73,
+     "mittel_r": -0.029,
+     "ci95": 0.117,
+     "unten": -0.146,
+     "treffer": 0.323,
+     "pf": 0.95,
+     "max_dd_r": -41.97,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 324,
+     "summe_r": -17.37,
+     "mittel_r": -0.054,
+     "ci95": 0.162,
+     "unten": -0.215,
+     "treffer": 0.312,
+     "pf": 0.9,
+     "max_dd_r": -56.73,
+     "verluste_in_folge": 23,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 184,
+     "summe_r": -15.39,
+     "mittel_r": -0.084,
+     "ci95": 0.172,
+     "unten": -0.256,
+     "treffer": 0.283,
+     "pf": 0.84,
+     "max_dd_r": -31.14,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 602,
+     "summe_r": 20.24,
+     "mittel_r": 0.034,
+     "ci95": 0.118,
+     "unten": -0.084,
+     "treffer": 0.346,
+     "pf": 1.06,
+     "max_dd_r": -34.74,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 238,
+     "summe_r": -29.15,
+     "mittel_r": -0.122,
+     "ci95": 0.157,
+     "unten": -0.28,
+     "treffer": 0.265,
+     "pf": 0.78,
+     "max_dd_r": -33.06,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 91,
+     "summe_r": -41.14,
+     "mittel_r": -0.452,
+     "ci95": 0.18,
+     "unten": -0.632,
+     "treffer": 0.209,
+     "pf": 0.32,
+     "max_dd_r": -42.71,
+     "verluste_in_folge": 20,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 352,
+     "summe_r": -36.86,
+     "mittel_r": -0.105,
+     "ci95": 0.146,
+     "unten": -0.25,
+     "treffer": 0.287,
+     "pf": 0.82,
+     "max_dd_r": -39.26,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 353,
+     "summe_r": -6.21,
+     "mittel_r": -0.018,
+     "ci95": 0.147,
+     "unten": -0.164,
+     "treffer": 0.314,
+     "pf": 0.97,
+     "max_dd_r": -26.16,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 357,
+     "summe_r": -3.19,
+     "mittel_r": -0.009,
+     "ci95": 0.13,
+     "unten": -0.139,
+     "treffer": 0.336,
+     "pf": 0.98,
+     "max_dd_r": -28.63,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 174,
+     "summe_r": -8.18,
+     "mittel_r": -0.047,
+     "ci95": 0.171,
+     "unten": -0.218,
+     "treffer": 0.299,
+     "pf": 0.9,
+     "max_dd_r": -15.38,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 162,
+     "summe_r": 19.62,
+     "mittel_r": 0.121,
+     "ci95": 0.19,
+     "unten": -0.069,
+     "treffer": 0.395,
+     "pf": 1.28,
+     "max_dd_r": -12.42,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 177,
+     "summe_r": 1.42,
+     "mittel_r": 0.008,
+     "ci95": 0.224,
+     "unten": -0.216,
+     "treffer": 0.333,
+     "pf": 1.01,
+     "max_dd_r": -30.67,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 187,
+     "summe_r": -17.82,
+     "mittel_r": -0.095,
+     "ci95": 0.175,
+     "unten": -0.27,
+     "treffer": 0.305,
+     "pf": 0.82,
+     "max_dd_r": -29.91,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 175,
+     "summe_r": -5.45,
+     "mittel_r": -0.031,
+     "ci95": 0.198,
+     "unten": -0.229,
+     "treffer": 0.286,
+     "pf": 0.94,
+     "max_dd_r": -19.46,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 187,
+     "summe_r": -35.86,
+     "mittel_r": -0.192,
+     "ci95": 0.226,
+     "unten": -0.417,
+     "treffer": 0.267,
+     "pf": 0.71,
+     "max_dd_r": -49.12,
+     "verluste_in_folge": 23,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 208,
+    "stop": 448,
+    "ungueltig": 104,
+    "zeit": 302
+   },
+   "stunden_median": 48.6,
+   "mc_dd_oos_1pct": {
+    "p50": 53.0,
+    "p95": 60.2
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B0-X4": {
+   "is": {
+    "n": 533,
+    "summe_r": 16.74,
+    "mittel_r": 0.031,
+    "ci95": 0.121,
+    "unten": -0.089,
+    "treffer": 0.351,
+    "pf": 1.06,
+    "max_dd_r": -41.75,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 560,
+    "summe_r": -74.39,
+    "mittel_r": -0.133,
+    "ci95": 0.113,
+    "unten": -0.246,
+    "treffer": 0.296,
+    "pf": 0.79,
+    "max_dd_r": -86.75,
+    "verluste_in_folge": 25,
+    "aussage": "signifikant < 0"
+   },
+   "gesamt": {
+    "n": 1093,
+    "summe_r": -57.65,
+    "mittel_r": -0.053,
+    "ci95": 0.083,
+    "unten": -0.135,
+    "treffer": 0.323,
+    "pf": 0.91,
+    "max_dd_r": -108.88,
+    "verluste_in_folge": 25,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 560,
+    "summe_r": -22.56,
+    "mittel_r": -0.04,
+    "ci95": 0.113,
+    "unten": -0.153,
+    "treffer": 0.305,
+    "pf": 0.93,
+    "max_dd_r": -44.8,
+    "verluste_in_folge": 25,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 276,
+    "summe_r": -27.82,
+    "mittel_r": -0.101,
+    "ci95": 0.16,
+    "unten": -0.261,
+    "treffer": 0.312,
+    "pf": 0.84,
+    "max_dd_r": -46.44,
+    "verluste_in_folge": 16,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 284,
+    "summe_r": -46.57,
+    "mittel_r": -0.164,
+    "ci95": 0.159,
+    "unten": -0.323,
+    "treffer": 0.282,
+    "pf": 0.75,
+    "max_dd_r": -50.51,
+    "verluste_in_folge": 20,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 522,
+     "summe_r": -22.45,
+     "mittel_r": -0.043,
+     "ci95": 0.122,
+     "unten": -0.165,
+     "treffer": 0.318,
+     "pf": 0.93,
+     "max_dd_r": -54.59,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 330,
+     "summe_r": -37.64,
+     "mittel_r": -0.114,
+     "ci95": 0.144,
+     "unten": -0.258,
+     "treffer": 0.315,
+     "pf": 0.81,
+     "max_dd_r": -56.72,
+     "verluste_in_folge": 25,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 194,
+     "summe_r": -11.87,
+     "mittel_r": -0.061,
+     "ci95": 0.193,
+     "unten": -0.254,
+     "treffer": 0.33,
+     "pf": 0.9,
+     "max_dd_r": -41.89,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 628,
+     "summe_r": -6.5,
+     "mittel_r": -0.01,
+     "ci95": 0.113,
+     "unten": -0.123,
+     "treffer": 0.341,
+     "pf": 0.98,
+     "max_dd_r": -50.35,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 247,
+     "summe_r": -34.56,
+     "mittel_r": -0.14,
+     "ci95": 0.159,
+     "unten": -0.299,
+     "treffer": 0.287,
+     "pf": 0.77,
+     "max_dd_r": -40.95,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 89,
+     "summe_r": -44.96,
+     "mittel_r": -0.505,
+     "ci95": 0.194,
+     "unten": -0.7,
+     "treffer": 0.202,
+     "pf": 0.29,
+     "max_dd_r": -46.94,
+     "verluste_in_folge": 20,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 357,
+     "summe_r": -33.1,
+     "mittel_r": -0.093,
+     "ci95": 0.147,
+     "unten": -0.24,
+     "treffer": 0.314,
+     "pf": 0.86,
+     "max_dd_r": -39.66,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 366,
+     "summe_r": -24.43,
+     "mittel_r": -0.067,
+     "ci95": 0.142,
+     "unten": -0.209,
+     "treffer": 0.311,
+     "pf": 0.89,
+     "max_dd_r": -48.17,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 370,
+     "summe_r": -0.12,
+     "mittel_r": -0.0,
+     "ci95": 0.14,
+     "unten": -0.14,
+     "treffer": 0.343,
+     "pf": 1.0,
+     "max_dd_r": -33.23,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 171,
+     "summe_r": 19.2,
+     "mittel_r": 0.112,
+     "ci95": 0.219,
+     "unten": -0.106,
+     "treffer": 0.357,
+     "pf": 1.21,
+     "max_dd_r": -14.35,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 172,
+     "summe_r": 15.19,
+     "mittel_r": 0.088,
+     "ci95": 0.204,
+     "unten": -0.115,
+     "treffer": 0.372,
+     "pf": 1.17,
+     "max_dd_r": -15.45,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 190,
+     "summe_r": -17.65,
+     "mittel_r": -0.093,
+     "ci95": 0.204,
+     "unten": -0.297,
+     "treffer": 0.326,
+     "pf": 0.86,
+     "max_dd_r": -41.75,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 190,
+     "summe_r": -22.19,
+     "mittel_r": -0.117,
+     "ci95": 0.185,
+     "unten": -0.302,
+     "treffer": 0.305,
+     "pf": 0.81,
+     "max_dd_r": -37.1,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 179,
+     "summe_r": -9.39,
+     "mittel_r": -0.052,
+     "ci95": 0.208,
+     "unten": -0.26,
+     "treffer": 0.307,
+     "pf": 0.92,
+     "max_dd_r": -22.23,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 191,
+     "summe_r": -42.81,
+     "mittel_r": -0.224,
+     "ci95": 0.195,
+     "unten": -0.419,
+     "treffer": 0.277,
+     "pf": 0.68,
+     "max_dd_r": -58.85,
+     "verluste_in_folge": 25,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "ausstiege": {
+    "einstand": 97,
+    "stop": 431,
+    "ungueltig": 141,
+    "zeit": 277,
+    "ziel": 147
+   },
+   "stunden_median": 49.0,
+   "mc_dd_oos_1pct": {
+    "p50": 58.8,
+    "p95": 64.5
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B0-X5": {
+   "is": {
+    "n": 526,
+    "summe_r": 4.54,
+    "mittel_r": 0.009,
+    "ci95": 0.117,
+    "unten": -0.108,
+    "treffer": 0.342,
+    "pf": 1.02,
+    "max_dd_r": -35.95,
+    "verluste_in_folge": 14,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 573,
+    "summe_r": -58.26,
+    "mittel_r": -0.102,
+    "ci95": 0.131,
+    "unten": -0.232,
+    "treffer": 0.297,
+    "pf": 0.82,
+    "max_dd_r": -72.77,
+    "verluste_in_folge": 26,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 1099,
+    "summe_r": -53.72,
+    "mittel_r": -0.049,
+    "ci95": 0.088,
+    "unten": -0.137,
+    "treffer": 0.318,
+    "pf": 0.91,
+    "max_dd_r": -76.54,
+    "verluste_in_folge": 26,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 573,
+    "summe_r": -5.06,
+    "mittel_r": -0.009,
+    "ci95": 0.131,
+    "unten": -0.14,
+    "treffer": 0.314,
+    "pf": 0.98,
+    "max_dd_r": -52.8,
+    "verluste_in_folge": 26,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 283,
+    "summe_r": -11.7,
+    "mittel_r": -0.041,
+    "ci95": 0.205,
+    "unten": -0.247,
+    "treffer": 0.307,
+    "pf": 0.92,
+    "max_dd_r": -45.17,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 290,
+    "summe_r": -46.56,
+    "mittel_r": -0.161,
+    "ci95": 0.163,
+    "unten": -0.323,
+    "treffer": 0.286,
+    "pf": 0.73,
+    "max_dd_r": -53.51,
+    "verluste_in_folge": 29,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 524,
+     "summe_r": -4.48,
+     "mittel_r": -0.009,
+     "ci95": 0.127,
+     "unten": -0.136,
+     "treffer": 0.34,
+     "pf": 0.98,
+     "max_dd_r": -45.35,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 337,
+     "summe_r": -20.34,
+     "mittel_r": -0.06,
+     "ci95": 0.182,
+     "unten": -0.243,
+     "treffer": 0.291,
+     "pf": 0.89,
+     "max_dd_r": -62.84,
+     "verluste_in_folge": 26,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 189,
+     "summe_r": -28.49,
+     "mittel_r": -0.151,
+     "ci95": 0.16,
+     "unten": -0.311,
+     "treffer": 0.302,
+     "pf": 0.7,
+     "max_dd_r": -39.83,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 622,
+     "summe_r": 33.15,
+     "mittel_r": 0.053,
+     "ci95": 0.132,
+     "unten": -0.079,
+     "treffer": 0.359,
+     "pf": 1.1,
+     "max_dd_r": -34.86,
+     "verluste_in_folge": 22,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 249,
+     "summe_r": -38.64,
+     "mittel_r": -0.155,
+     "ci95": 0.162,
+     "unten": -0.317,
+     "treffer": 0.257,
+     "pf": 0.71,
+     "max_dd_r": -42.61,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 92,
+     "summe_r": -39.35,
+     "mittel_r": -0.428,
+     "ci95": 0.17,
+     "unten": -0.598,
+     "treffer": 0.217,
+     "pf": 0.31,
+     "max_dd_r": -41.52,
+     "verluste_in_folge": 20,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 368,
+     "summe_r": -35.77,
+     "mittel_r": -0.097,
+     "ci95": 0.166,
+     "unten": -0.263,
+     "treffer": 0.28,
+     "pf": 0.83,
+     "max_dd_r": -44.31,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 363,
+     "summe_r": -9.98,
+     "mittel_r": -0.028,
+     "ci95": 0.151,
+     "unten": -0.179,
+     "treffer": 0.339,
+     "pf": 0.95,
+     "max_dd_r": -25.83,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 368,
+     "summe_r": -7.97,
+     "mittel_r": -0.022,
+     "ci95": 0.14,
+     "unten": -0.161,
+     "treffer": 0.337,
+     "pf": 0.96,
+     "max_dd_r": -27.7,
+     "verluste_in_folge": 20,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 179,
+     "summe_r": -17.03,
+     "mittel_r": -0.095,
+     "ci95": 0.165,
+     "unten": -0.26,
+     "treffer": 0.307,
+     "pf": 0.8,
+     "max_dd_r": -22.29,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 168,
+     "summe_r": 17.1,
+     "mittel_r": 0.102,
+     "ci95": 0.199,
+     "unten": -0.098,
+     "treffer": 0.381,
+     "pf": 1.23,
+     "max_dd_r": -16.16,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 179,
+     "summe_r": 4.47,
+     "mittel_r": 0.025,
+     "ci95": 0.237,
+     "unten": -0.212,
+     "treffer": 0.341,
+     "pf": 1.04,
+     "max_dd_r": -35.95,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 197,
+     "summe_r": -27.44,
+     "mittel_r": -0.139,
+     "ci95": 0.169,
+     "unten": -0.308,
+     "treffer": 0.315,
+     "pf": 0.73,
+     "max_dd_r": -33.91,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 179,
+     "summe_r": 7.74,
+     "mittel_r": 0.043,
+     "ci95": 0.224,
+     "unten": -0.181,
+     "treffer": 0.363,
+     "pf": 1.08,
+     "max_dd_r": -19.2,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 197,
+     "summe_r": -38.55,
+     "mittel_r": -0.196,
+     "ci95": 0.272,
+     "unten": -0.468,
+     "treffer": 0.218,
+     "pf": 0.71,
+     "max_dd_r": -57.03,
+     "verluste_in_folge": 26,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "stop": 916,
+    "ungueltig": 42,
+    "zeit": 141
+   },
+   "stunden_median": 40.5,
+   "mc_dd_oos_1pct": {
+    "p50": 54.9,
+    "p95": 63.1
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B1-X2": {
+   "is": {
+    "n": 415,
+    "summe_r": 32.45,
+    "mittel_r": 0.078,
+    "ci95": 0.159,
+    "unten": -0.08,
+    "treffer": 0.304,
+    "pf": 1.16,
+    "max_dd_r": -28.25,
+    "verluste_in_folge": 14,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 431,
+    "summe_r": 9.72,
+    "mittel_r": 0.023,
+    "ci95": 0.18,
+    "unten": -0.158,
+    "treffer": 0.288,
+    "pf": 1.04,
+    "max_dd_r": -45.76,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 846,
+    "summe_r": 42.17,
+    "mittel_r": 0.05,
+    "ci95": 0.12,
+    "unten": -0.07,
+    "treffer": 0.296,
+    "pf": 1.09,
+    "max_dd_r": -45.76,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 431,
+    "summe_r": 49.59,
+    "mittel_r": 0.115,
+    "ci95": 0.181,
+    "unten": -0.066,
+    "treffer": 0.302,
+    "pf": 1.22,
+    "max_dd_r": -36.83,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 224,
+    "summe_r": 31.94,
+    "mittel_r": 0.143,
+    "ci95": 0.293,
+    "unten": -0.151,
+    "treffer": 0.317,
+    "pf": 1.24,
+    "max_dd_r": -28.35,
+    "verluste_in_folge": 16,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 207,
+    "summe_r": -22.22,
+    "mittel_r": -0.107,
+    "ci95": 0.199,
+    "unten": -0.306,
+    "treffer": 0.256,
+    "pf": 0.81,
+    "max_dd_r": -29.57,
+    "verluste_in_folge": 24,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 392,
+     "summe_r": 17.53,
+     "mittel_r": 0.045,
+     "ci95": 0.162,
+     "unten": -0.117,
+     "treffer": 0.304,
+     "pf": 1.08,
+     "max_dd_r": -40.86,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 264,
+     "summe_r": 18.41,
+     "mittel_r": 0.07,
+     "ci95": 0.266,
+     "unten": -0.196,
+     "treffer": 0.28,
+     "pf": 1.12,
+     "max_dd_r": -42.85,
+     "verluste_in_folge": 21,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 149,
+     "summe_r": 0.65,
+     "mittel_r": 0.004,
+     "ci95": 0.22,
+     "unten": -0.216,
+     "treffer": 0.295,
+     "pf": 1.01,
+     "max_dd_r": -22.17,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 477,
+     "summe_r": 77.59,
+     "mittel_r": 0.163,
+     "ci95": 0.182,
+     "unten": -0.019,
+     "treffer": 0.323,
+     "pf": 1.3,
+     "max_dd_r": -28.13,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 183,
+     "summe_r": -4.46,
+     "mittel_r": -0.024,
+     "ci95": 0.228,
+     "unten": -0.253,
+     "treffer": 0.268,
+     "pf": 0.95,
+     "max_dd_r": -16.34,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 76,
+     "summe_r": -41.55,
+     "mittel_r": -0.547,
+     "ci95": 0.169,
+     "unten": -0.716,
+     "treffer": 0.158,
+     "pf": 0.19,
+     "max_dd_r": -42.48,
+     "verluste_in_folge": 23,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 274,
+     "summe_r": 17.55,
+     "mittel_r": 0.064,
+     "ci95": 0.235,
+     "unten": -0.171,
+     "treffer": 0.288,
+     "pf": 1.11,
+     "max_dd_r": -17.46,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 291,
+     "summe_r": 17.6,
+     "mittel_r": 0.06,
+     "ci95": 0.211,
+     "unten": -0.15,
+     "treffer": 0.296,
+     "pf": 1.11,
+     "max_dd_r": -21.02,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 281,
+     "summe_r": 7.02,
+     "mittel_r": 0.025,
+     "ci95": 0.177,
+     "unten": -0.152,
+     "treffer": 0.302,
+     "pf": 1.05,
+     "max_dd_r": -22.61,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 146,
+     "summe_r": -2.37,
+     "mittel_r": -0.016,
+     "ci95": 0.213,
+     "unten": -0.229,
+     "treffer": 0.281,
+     "pf": 0.97,
+     "max_dd_r": -14.99,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 132,
+     "summe_r": 14.84,
+     "mittel_r": 0.112,
+     "ci95": 0.255,
+     "unten": -0.142,
+     "treffer": 0.341,
+     "pf": 1.25,
+     "max_dd_r": -18.14,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 137,
+     "summe_r": 19.98,
+     "mittel_r": 0.146,
+     "ci95": 0.346,
+     "unten": -0.2,
+     "treffer": 0.292,
+     "pf": 1.26,
+     "max_dd_r": -28.25,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 146,
+     "summe_r": -8.2,
+     "mittel_r": -0.056,
+     "ci95": 0.243,
+     "unten": -0.299,
+     "treffer": 0.295,
+     "pf": 0.9,
+     "max_dd_r": -17.11,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 138,
+     "summe_r": 13.46,
+     "mittel_r": 0.098,
+     "ci95": 0.281,
+     "unten": -0.183,
+     "treffer": 0.312,
+     "pf": 1.18,
+     "max_dd_r": -17.93,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 147,
+     "summe_r": 4.46,
+     "mittel_r": 0.03,
+     "ci95": 0.39,
+     "unten": -0.36,
+     "treffer": 0.259,
+     "pf": 1.05,
+     "max_dd_r": -39.65,
+     "verluste_in_folge": 21,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 173,
+    "stop": 360,
+    "ungueltig": 71,
+    "zeit": 242
+   },
+   "stunden_median": 49.2,
+   "mc_dd_oos_1pct": {
+    "p50": 32.0,
+    "p95": 43.8
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": true,
+    "4_coins": true,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B1-X3": {
+   "is": {
+    "n": 415,
+    "summe_r": 11.54,
+    "mittel_r": 0.028,
+    "ci95": 0.128,
+    "unten": -0.1,
+    "treffer": 0.325,
+    "pf": 1.06,
+    "max_dd_r": -24.52,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 431,
+    "summe_r": -20.54,
+    "mittel_r": -0.048,
+    "ci95": 0.135,
+    "unten": -0.183,
+    "treffer": 0.309,
+    "pf": 0.92,
+    "max_dd_r": -44.03,
+    "verluste_in_folge": 18,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 846,
+    "summe_r": -9.0,
+    "mittel_r": -0.011,
+    "ci95": 0.093,
+    "unten": -0.104,
+    "treffer": 0.317,
+    "pf": 0.98,
+    "max_dd_r": -44.03,
+    "verluste_in_folge": 18,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 431,
+    "summe_r": 19.29,
+    "mittel_r": 0.045,
+    "ci95": 0.136,
+    "unten": -0.091,
+    "treffer": 0.32,
+    "pf": 1.09,
+    "max_dd_r": -34.48,
+    "verluste_in_folge": 14,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 224,
+    "summe_r": 3.64,
+    "mittel_r": 0.016,
+    "ci95": 0.208,
+    "unten": -0.192,
+    "treffer": 0.326,
+    "pf": 1.03,
+    "max_dd_r": -26.1,
+    "verluste_in_folge": 10,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 207,
+    "summe_r": -24.18,
+    "mittel_r": -0.117,
+    "ci95": 0.169,
+    "unten": -0.286,
+    "treffer": 0.29,
+    "pf": 0.79,
+    "max_dd_r": -28.1,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 392,
+     "summe_r": 2.47,
+     "mittel_r": 0.006,
+     "ci95": 0.134,
+     "unten": -0.128,
+     "treffer": 0.334,
+     "pf": 1.01,
+     "max_dd_r": -35.96,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 264,
+     "summe_r": -12.97,
+     "mittel_r": -0.049,
+     "ci95": 0.184,
+     "unten": -0.233,
+     "treffer": 0.295,
+     "pf": 0.91,
+     "max_dd_r": -45.01,
+     "verluste_in_folge": 18,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 149,
+     "summe_r": -1.59,
+     "mittel_r": -0.011,
+     "ci95": 0.194,
+     "unten": -0.205,
+     "treffer": 0.309,
+     "pf": 0.98,
+     "max_dd_r": -20.88,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 477,
+     "summe_r": 33.6,
+     "mittel_r": 0.07,
+     "ci95": 0.135,
+     "unten": -0.064,
+     "treffer": 0.354,
+     "pf": 1.13,
+     "max_dd_r": -25.22,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 183,
+     "summe_r": -13.03,
+     "mittel_r": -0.071,
+     "ci95": 0.186,
+     "unten": -0.257,
+     "treffer": 0.273,
+     "pf": 0.87,
+     "max_dd_r": -19.56,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 76,
+     "summe_r": -37.71,
+     "mittel_r": -0.496,
+     "ci95": 0.186,
+     "unten": -0.682,
+     "treffer": 0.184,
+     "pf": 0.26,
+     "max_dd_r": -39.1,
+     "verluste_in_folge": 16,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 274,
+     "summe_r": -9.08,
+     "mittel_r": -0.033,
+     "ci95": 0.174,
+     "unten": -0.207,
+     "treffer": 0.307,
+     "pf": 0.94,
+     "max_dd_r": -17.83,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 291,
+     "summe_r": 1.22,
+     "mittel_r": 0.004,
+     "ci95": 0.162,
+     "unten": -0.157,
+     "treffer": 0.323,
+     "pf": 1.01,
+     "max_dd_r": -18.05,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 281,
+     "summe_r": -1.13,
+     "mittel_r": -0.004,
+     "ci95": 0.149,
+     "unten": -0.153,
+     "treffer": 0.32,
+     "pf": 0.99,
+     "max_dd_r": -19.39,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 146,
+     "summe_r": -4.59,
+     "mittel_r": -0.031,
+     "ci95": 0.193,
+     "unten": -0.224,
+     "treffer": 0.281,
+     "pf": 0.94,
+     "max_dd_r": -14.69,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 132,
+     "summe_r": 8.52,
+     "mittel_r": 0.065,
+     "ci95": 0.214,
+     "unten": -0.149,
+     "treffer": 0.356,
+     "pf": 1.14,
+     "max_dd_r": -17.44,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 137,
+     "summe_r": 7.62,
+     "mittel_r": 0.056,
+     "ci95": 0.257,
+     "unten": -0.201,
+     "treffer": 0.343,
+     "pf": 1.1,
+     "max_dd_r": -24.12,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 146,
+     "summe_r": -9.58,
+     "mittel_r": -0.066,
+     "ci95": 0.205,
+     "unten": -0.27,
+     "treffer": 0.315,
+     "pf": 0.88,
+     "max_dd_r": -17.36,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 138,
+     "summe_r": 5.67,
+     "mittel_r": 0.041,
+     "ci95": 0.23,
+     "unten": -0.189,
+     "treffer": 0.333,
+     "pf": 1.08,
+     "max_dd_r": -16.72,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 147,
+     "summe_r": -16.62,
+     "mittel_r": -0.113,
+     "ci95": 0.264,
+     "unten": -0.377,
+     "treffer": 0.279,
+     "pf": 0.82,
+     "max_dd_r": -39.0,
+     "verluste_in_folge": 18,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 173,
+    "stop": 360,
+    "ungueltig": 71,
+    "zeit": 242
+   },
+   "stunden_median": 49.2,
+   "mc_dd_oos_1pct": {
+    "p50": 35.5,
+    "p95": 45.1
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B1-X4": {
+   "is": {
+    "n": 423,
+    "summe_r": 33.8,
+    "mittel_r": 0.08,
+    "ci95": 0.14,
+    "unten": -0.061,
+    "treffer": 0.35,
+    "pf": 1.14,
+    "max_dd_r": -27.66,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 439,
+    "summe_r": -38.29,
+    "mittel_r": -0.087,
+    "ci95": 0.129,
+    "unten": -0.217,
+    "treffer": 0.321,
+    "pf": 0.86,
+    "max_dd_r": -48.29,
+    "verluste_in_folge": 25,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 862,
+    "summe_r": -4.49,
+    "mittel_r": -0.005,
+    "ci95": 0.095,
+    "unten": -0.101,
+    "treffer": 0.335,
+    "pf": 0.99,
+    "max_dd_r": -49.44,
+    "verluste_in_folge": 25,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 439,
+    "summe_r": 2.2,
+    "mittel_r": 0.005,
+    "ci95": 0.13,
+    "unten": -0.125,
+    "treffer": 0.326,
+    "pf": 1.01,
+    "max_dd_r": -37.77,
+    "verluste_in_folge": 25,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 232,
+    "summe_r": -18.44,
+    "mittel_r": -0.079,
+    "ci95": 0.174,
+    "unten": -0.254,
+    "treffer": 0.328,
+    "pf": 0.87,
+    "max_dd_r": -32.69,
+    "verluste_in_folge": 16,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 207,
+    "summe_r": -19.84,
+    "mittel_r": -0.096,
+    "ci95": 0.193,
+    "unten": -0.289,
+    "treffer": 0.314,
+    "pf": 0.85,
+    "max_dd_r": -24.65,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 400,
+     "summe_r": 13.89,
+     "mittel_r": 0.035,
+     "ci95": 0.146,
+     "unten": -0.112,
+     "treffer": 0.338,
+     "pf": 1.06,
+     "max_dd_r": -35.1,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 269,
+     "summe_r": -35.38,
+     "mittel_r": -0.132,
+     "ci95": 0.159,
+     "unten": -0.29,
+     "treffer": 0.309,
+     "pf": 0.79,
+     "max_dd_r": -47.44,
+     "verluste_in_folge": 25,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 153,
+     "summe_r": -0.11,
+     "mittel_r": -0.001,
+     "ci95": 0.218,
+     "unten": -0.219,
+     "treffer": 0.353,
+     "pf": 1.0,
+     "max_dd_r": -26.1,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 489,
+     "summe_r": 23.84,
+     "mittel_r": 0.049,
+     "ci95": 0.132,
+     "unten": -0.083,
+     "treffer": 0.356,
+     "pf": 1.08,
+     "max_dd_r": -28.59,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 190,
+     "summe_r": -18.23,
+     "mittel_r": -0.096,
+     "ci95": 0.184,
+     "unten": -0.28,
+     "treffer": 0.305,
+     "pf": 0.84,
+     "max_dd_r": -30.84,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 74,
+     "summe_r": -42.34,
+     "mittel_r": -0.572,
+     "ci95": 0.193,
+     "unten": -0.765,
+     "treffer": 0.176,
+     "pf": 0.22,
+     "max_dd_r": -44.85,
+     "verluste_in_folge": 16,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 280,
+     "summe_r": -2.72,
+     "mittel_r": -0.01,
+     "ci95": 0.172,
+     "unten": -0.182,
+     "treffer": 0.336,
+     "pf": 0.98,
+     "max_dd_r": -20.01,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 294,
+     "summe_r": -9.38,
+     "mittel_r": -0.032,
+     "ci95": 0.161,
+     "unten": -0.193,
+     "treffer": 0.327,
+     "pf": 0.95,
+     "max_dd_r": -23.86,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 288,
+     "summe_r": 7.61,
+     "mittel_r": 0.026,
+     "ci95": 0.164,
+     "unten": -0.137,
+     "treffer": 0.344,
+     "pf": 1.05,
+     "max_dd_r": -26.09,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 144,
+     "summe_r": 23.71,
+     "mittel_r": 0.165,
+     "ci95": 0.247,
+     "unten": -0.082,
+     "treffer": 0.361,
+     "pf": 1.3,
+     "max_dd_r": -12.42,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 138,
+     "summe_r": 4.68,
+     "mittel_r": 0.034,
+     "ci95": 0.225,
+     "unten": -0.191,
+     "treffer": 0.348,
+     "pf": 1.06,
+     "max_dd_r": -17.31,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 141,
+     "summe_r": 5.41,
+     "mittel_r": 0.038,
+     "ci95": 0.257,
+     "unten": -0.218,
+     "treffer": 0.34,
+     "pf": 1.06,
+     "max_dd_r": -25.3,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 148,
+     "summe_r": -15.69,
+     "mittel_r": -0.106,
+     "ci95": 0.211,
+     "unten": -0.317,
+     "treffer": 0.331,
+     "pf": 0.83,
+     "max_dd_r": -28.94,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 141,
+     "summe_r": 3.41,
+     "mittel_r": 0.024,
+     "ci95": 0.236,
+     "unten": -0.212,
+     "treffer": 0.348,
+     "pf": 1.04,
+     "max_dd_r": -19.4,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 150,
+     "summe_r": -26.01,
+     "mittel_r": -0.173,
+     "ci95": 0.226,
+     "unten": -0.399,
+     "treffer": 0.287,
+     "pf": 0.75,
+     "max_dd_r": -43.56,
+     "verluste_in_folge": 25,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 84,
+    "stop": 341,
+    "ungueltig": 97,
+    "zeit": 211,
+    "ziel": 129
+   },
+   "stunden_median": 49.0,
+   "mc_dd_oos_1pct": {
+    "p50": 42.4,
+    "p95": 50.8
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B1-X5": {
+   "is": {
+    "n": 425,
+    "summe_r": 10.13,
+    "mittel_r": 0.024,
+    "ci95": 0.128,
+    "unten": -0.104,
+    "treffer": 0.351,
+    "pf": 1.05,
+    "max_dd_r": -30.69,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 449,
+    "summe_r": -25.27,
+    "mittel_r": -0.056,
+    "ci95": 0.151,
+    "unten": -0.207,
+    "treffer": 0.31,
+    "pf": 0.9,
+    "max_dd_r": -52.94,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 874,
+    "summe_r": -15.14,
+    "mittel_r": -0.017,
+    "ci95": 0.1,
+    "unten": -0.117,
+    "treffer": 0.33,
+    "pf": 0.97,
+    "max_dd_r": -52.94,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 449,
+    "summe_r": 16.4,
+    "mittel_r": 0.037,
+    "ci95": 0.152,
+    "unten": -0.115,
+    "treffer": 0.318,
+    "pf": 1.07,
+    "max_dd_r": -43.31,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 241,
+    "summe_r": -6.07,
+    "mittel_r": -0.025,
+    "ci95": 0.223,
+    "unten": -0.248,
+    "treffer": 0.328,
+    "pf": 0.95,
+    "max_dd_r": -38.5,
+    "verluste_in_folge": 10,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 208,
+    "summe_r": -19.2,
+    "mittel_r": -0.092,
+    "ci95": 0.199,
+    "unten": -0.291,
+    "treffer": 0.288,
+    "pf": 0.84,
+    "max_dd_r": -29.39,
+    "verluste_in_folge": 23,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 406,
+     "summe_r": 10.89,
+     "mittel_r": 0.027,
+     "ci95": 0.146,
+     "unten": -0.119,
+     "treffer": 0.35,
+     "pf": 1.05,
+     "max_dd_r": -36.46,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 275,
+     "summe_r": -17.67,
+     "mittel_r": -0.064,
+     "ci95": 0.201,
+     "unten": -0.265,
+     "treffer": 0.298,
+     "pf": 0.88,
+     "max_dd_r": -54.1,
+     "verluste_in_folge": 21,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 150,
+     "summe_r": -6.81,
+     "mittel_r": -0.045,
+     "ci95": 0.191,
+     "unten": -0.236,
+     "treffer": 0.333,
+     "pf": 0.9,
+     "max_dd_r": -22.18,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 493,
+     "summe_r": 38.51,
+     "mittel_r": 0.078,
+     "ci95": 0.148,
+     "unten": -0.07,
+     "treffer": 0.369,
+     "pf": 1.15,
+     "max_dd_r": -27.83,
+     "verluste_in_folge": 18,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 190,
+     "summe_r": -18.94,
+     "mittel_r": -0.1,
+     "ci95": 0.195,
+     "unten": -0.295,
+     "treffer": 0.279,
+     "pf": 0.81,
+     "max_dd_r": -23.84,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 76,
+     "summe_r": -34.43,
+     "mittel_r": -0.453,
+     "ci95": 0.169,
+     "unten": -0.622,
+     "treffer": 0.211,
+     "pf": 0.25,
+     "max_dd_r": -36.54,
+     "verluste_in_folge": 16,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 287,
+     "summe_r": -9.82,
+     "mittel_r": -0.034,
+     "ci95": 0.193,
+     "unten": -0.227,
+     "treffer": 0.286,
+     "pf": 0.94,
+     "max_dd_r": -25.43,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 298,
+     "summe_r": -2.47,
+     "mittel_r": -0.008,
+     "ci95": 0.162,
+     "unten": -0.17,
+     "treffer": 0.359,
+     "pf": 0.98,
+     "max_dd_r": -22.02,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 289,
+     "summe_r": -2.85,
+     "mittel_r": -0.01,
+     "ci95": 0.162,
+     "unten": -0.172,
+     "treffer": 0.343,
+     "pf": 0.98,
+     "max_dd_r": -25.81,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 151,
+     "summe_r": -7.78,
+     "mittel_r": -0.052,
+     "ci95": 0.186,
+     "unten": -0.237,
+     "treffer": 0.305,
+     "pf": 0.88,
+     "max_dd_r": -14.09,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 136,
+     "summe_r": 10.78,
+     "mittel_r": 0.079,
+     "ci95": 0.224,
+     "unten": -0.145,
+     "treffer": 0.39,
+     "pf": 1.18,
+     "max_dd_r": -15.79,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 138,
+     "summe_r": 7.13,
+     "mittel_r": 0.052,
+     "ci95": 0.258,
+     "unten": -0.207,
+     "treffer": 0.362,
+     "pf": 1.09,
+     "max_dd_r": -28.82,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 153,
+     "summe_r": -18.84,
+     "mittel_r": -0.123,
+     "ci95": 0.192,
+     "unten": -0.315,
+     "treffer": 0.314,
+     "pf": 0.76,
+     "max_dd_r": -23.05,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 142,
+     "summe_r": 13.54,
+     "mittel_r": 0.095,
+     "ci95": 0.262,
+     "unten": -0.167,
+     "treffer": 0.394,
+     "pf": 1.19,
+     "max_dd_r": -14.69,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 154,
+     "summe_r": -19.96,
+     "mittel_r": -0.13,
+     "ci95": 0.315,
+     "unten": -0.445,
+     "treffer": 0.227,
+     "pf": 0.8,
+     "max_dd_r": -48.86,
+     "verluste_in_folge": 21,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "stop": 741,
+    "ungueltig": 24,
+    "zeit": 109
+   },
+   "stunden_median": 40.0,
+   "mc_dd_oos_1pct": {
+    "p50": 40.0,
+    "p95": 50.7
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B2-X2": {
+   "is": {
+    "n": 416,
+    "summe_r": 46.17,
+    "mittel_r": 0.111,
+    "ci95": 0.166,
+    "unten": -0.055,
+    "treffer": 0.325,
+    "pf": 1.22,
+    "max_dd_r": -26.67,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 453,
+    "summe_r": -29.08,
+    "mittel_r": -0.064,
+    "ci95": 0.157,
+    "unten": -0.221,
+    "treffer": 0.269,
+    "pf": 0.89,
+    "max_dd_r": -57.61,
+    "verluste_in_folge": 18,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 869,
+    "summe_r": 17.09,
+    "mittel_r": 0.02,
+    "ci95": 0.114,
+    "unten": -0.094,
+    "treffer": 0.296,
+    "pf": 1.04,
+    "max_dd_r": -57.61,
+    "verluste_in_folge": 18,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 453,
+    "summe_r": 12.31,
+    "mittel_r": 0.027,
+    "ci95": 0.158,
+    "unten": -0.131,
+    "treffer": 0.285,
+    "pf": 1.05,
+    "max_dd_r": -36.57,
+    "verluste_in_folge": 18,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 213,
+    "summe_r": 20.44,
+    "mittel_r": 0.096,
+    "ci95": 0.263,
+    "unten": -0.167,
+    "treffer": 0.3,
+    "pf": 1.17,
+    "max_dd_r": -24.99,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 240,
+    "summe_r": -49.52,
+    "mittel_r": -0.206,
+    "ci95": 0.182,
+    "unten": -0.388,
+    "treffer": 0.242,
+    "pf": 0.67,
+    "max_dd_r": -52.45,
+    "verluste_in_folge": 23,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 418,
+     "summe_r": 15.45,
+     "mittel_r": 0.037,
+     "ci95": 0.157,
+     "unten": -0.12,
+     "treffer": 0.306,
+     "pf": 1.07,
+     "max_dd_r": -39.31,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 257,
+     "summe_r": 9.4,
+     "mittel_r": 0.037,
+     "ci95": 0.25,
+     "unten": -0.214,
+     "treffer": 0.288,
+     "pf": 1.06,
+     "max_dd_r": -46.11,
+     "verluste_in_folge": 18,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 150,
+     "summe_r": -8.31,
+     "mittel_r": -0.055,
+     "ci95": 0.222,
+     "unten": -0.277,
+     "treffer": 0.267,
+     "pf": 0.9,
+     "max_dd_r": -29.19,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 500,
+     "summe_r": 51.9,
+     "mittel_r": 0.104,
+     "ci95": 0.169,
+     "unten": -0.065,
+     "treffer": 0.314,
+     "pf": 1.18,
+     "max_dd_r": -27.43,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 188,
+     "summe_r": -10.53,
+     "mittel_r": -0.056,
+     "ci95": 0.216,
+     "unten": -0.272,
+     "treffer": 0.266,
+     "pf": 0.9,
+     "max_dd_r": -18.42,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 70,
+     "summe_r": -29.67,
+     "mittel_r": -0.424,
+     "ci95": 0.219,
+     "unten": -0.643,
+     "treffer": 0.2,
+     "pf": 0.34,
+     "max_dd_r": -29.67,
+     "verluste_in_folge": 14,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 281,
+     "summe_r": -1.85,
+     "mittel_r": -0.007,
+     "ci95": 0.228,
+     "unten": -0.234,
+     "treffer": 0.274,
+     "pf": 0.99,
+     "max_dd_r": -22.17,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 286,
+     "summe_r": 12.25,
+     "mittel_r": 0.043,
+     "ci95": 0.192,
+     "unten": -0.149,
+     "treffer": 0.297,
+     "pf": 1.08,
+     "max_dd_r": -19.28,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 302,
+     "summe_r": 6.69,
+     "mittel_r": 0.022,
+     "ci95": 0.174,
+     "unten": -0.152,
+     "treffer": 0.315,
+     "pf": 1.04,
+     "max_dd_r": -33.42,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 145,
+     "summe_r": -6.18,
+     "mittel_r": -0.043,
+     "ci95": 0.211,
+     "unten": -0.253,
+     "treffer": 0.297,
+     "pf": 0.92,
+     "max_dd_r": -16.86,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 129,
+     "summe_r": 19.05,
+     "mittel_r": 0.148,
+     "ci95": 0.262,
+     "unten": -0.114,
+     "treffer": 0.364,
+     "pf": 1.33,
+     "max_dd_r": -13.99,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 142,
+     "summe_r": 33.29,
+     "mittel_r": 0.234,
+     "ci95": 0.364,
+     "unten": -0.129,
+     "treffer": 0.317,
+     "pf": 1.4,
+     "max_dd_r": -26.67,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 160,
+     "summe_r": -20.93,
+     "mittel_r": -0.131,
+     "ci95": 0.212,
+     "unten": -0.343,
+     "treffer": 0.281,
+     "pf": 0.77,
+     "max_dd_r": -31.42,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 144,
+     "summe_r": 3.97,
+     "mittel_r": 0.028,
+     "ci95": 0.267,
+     "unten": -0.24,
+     "treffer": 0.25,
+     "pf": 1.05,
+     "max_dd_r": -14.95,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 149,
+     "summe_r": -12.12,
+     "mittel_r": -0.081,
+     "ci95": 0.332,
+     "unten": -0.414,
+     "treffer": 0.275,
+     "pf": 0.88,
+     "max_dd_r": -38.34,
+     "verluste_in_folge": 18,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 173,
+    "stop": 390,
+    "ungueltig": 57,
+    "zeit": 249
+   },
+   "stunden_median": 50.5,
+   "mc_dd_oos_1pct": {
+    "p50": 42.6,
+    "p95": 53.4
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": true,
+    "4_coins": true,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B2-X3": {
+   "is": {
+    "n": 416,
+    "summe_r": 19.26,
+    "mittel_r": 0.046,
+    "ci95": 0.132,
+    "unten": -0.086,
+    "treffer": 0.339,
+    "pf": 1.09,
+    "max_dd_r": -27.86,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 453,
+    "summe_r": -48.69,
+    "mittel_r": -0.107,
+    "ci95": 0.124,
+    "unten": -0.232,
+    "treffer": 0.294,
+    "pf": 0.82,
+    "max_dd_r": -59.71,
+    "verluste_in_folge": 17,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 869,
+    "summe_r": -29.43,
+    "mittel_r": -0.034,
+    "ci95": 0.091,
+    "unten": -0.124,
+    "treffer": 0.315,
+    "pf": 0.94,
+    "max_dd_r": -59.71,
+    "verluste_in_folge": 17,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 453,
+    "summe_r": -7.32,
+    "mittel_r": -0.016,
+    "ci95": 0.125,
+    "unten": -0.141,
+    "treffer": 0.305,
+    "pf": 0.97,
+    "max_dd_r": -34.51,
+    "verluste_in_folge": 17,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 213,
+    "summe_r": 2.15,
+    "mittel_r": 0.01,
+    "ci95": 0.198,
+    "unten": -0.188,
+    "treffer": 0.324,
+    "pf": 1.02,
+    "max_dd_r": -23.43,
+    "verluste_in_folge": 10,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 240,
+    "summe_r": -50.84,
+    "mittel_r": -0.212,
+    "ci95": 0.155,
+    "unten": -0.367,
+    "treffer": 0.267,
+    "pf": 0.66,
+    "max_dd_r": -54.32,
+    "verluste_in_folge": 21,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 418,
+     "summe_r": -1.33,
+     "mittel_r": -0.003,
+     "ci95": 0.13,
+     "unten": -0.133,
+     "treffer": 0.33,
+     "pf": 0.99,
+     "max_dd_r": -39.64,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 257,
+     "summe_r": -17.42,
+     "mittel_r": -0.068,
+     "ci95": 0.181,
+     "unten": -0.249,
+     "treffer": 0.304,
+     "pf": 0.88,
+     "max_dd_r": -43.8,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 150,
+     "summe_r": -11.32,
+     "mittel_r": -0.075,
+     "ci95": 0.195,
+     "unten": -0.27,
+     "treffer": 0.287,
+     "pf": 0.86,
+     "max_dd_r": -27.77,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 500,
+     "summe_r": 10.29,
+     "mittel_r": 0.021,
+     "ci95": 0.129,
+     "unten": -0.108,
+     "treffer": 0.344,
+     "pf": 1.04,
+     "max_dd_r": -29.21,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 188,
+     "summe_r": -18.67,
+     "mittel_r": -0.099,
+     "ci95": 0.179,
+     "unten": -0.278,
+     "treffer": 0.271,
+     "pf": 0.82,
+     "max_dd_r": -21.97,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 70,
+     "summe_r": -26.88,
+     "mittel_r": -0.384,
+     "ci95": 0.226,
+     "unten": -0.61,
+     "treffer": 0.214,
+     "pf": 0.4,
+     "max_dd_r": -26.88,
+     "verluste_in_folge": 14,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 281,
+     "summe_r": -25.33,
+     "mittel_r": -0.09,
+     "ci95": 0.169,
+     "unten": -0.26,
+     "treffer": 0.292,
+     "pf": 0.85,
+     "max_dd_r": -29.21,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 286,
+     "summe_r": -1.67,
+     "mittel_r": -0.006,
+     "ci95": 0.156,
+     "unten": -0.162,
+     "treffer": 0.325,
+     "pf": 0.99,
+     "max_dd_r": -21.34,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 302,
+     "summe_r": -2.43,
+     "mittel_r": -0.008,
+     "ci95": 0.146,
+     "unten": -0.154,
+     "treffer": 0.328,
+     "pf": 0.98,
+     "max_dd_r": -30.78,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 145,
+     "summe_r": -5.79,
+     "mittel_r": -0.04,
+     "ci95": 0.194,
+     "unten": -0.234,
+     "treffer": 0.297,
+     "pf": 0.92,
+     "max_dd_r": -14.92,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 129,
+     "summe_r": 13.48,
+     "mittel_r": 0.105,
+     "ci95": 0.221,
+     "unten": -0.116,
+     "treffer": 0.38,
+     "pf": 1.23,
+     "max_dd_r": -12.61,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 142,
+     "summe_r": 11.56,
+     "mittel_r": 0.081,
+     "ci95": 0.265,
+     "unten": -0.183,
+     "treffer": 0.345,
+     "pf": 1.14,
+     "max_dd_r": -27.86,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 160,
+     "summe_r": -19.02,
+     "mittel_r": -0.119,
+     "ci95": 0.187,
+     "unten": -0.306,
+     "treffer": 0.306,
+     "pf": 0.79,
+     "max_dd_r": -29.51,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 144,
+     "summe_r": -3.49,
+     "mittel_r": -0.024,
+     "ci95": 0.217,
+     "unten": -0.242,
+     "treffer": 0.278,
+     "pf": 0.95,
+     "max_dd_r": -12.58,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 149,
+     "summe_r": -26.18,
+     "mittel_r": -0.176,
+     "ci95": 0.242,
+     "unten": -0.418,
+     "treffer": 0.295,
+     "pf": 0.74,
+     "max_dd_r": -37.09,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 173,
+    "stop": 390,
+    "ungueltig": 57,
+    "zeit": 249
+   },
+   "stunden_median": 50.5,
+   "mc_dd_oos_1pct": {
+    "p50": 46.8,
+    "p95": 54.3
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B2-X4": {
+   "is": {
+    "n": 439,
+    "summe_r": 23.58,
+    "mittel_r": 0.054,
+    "ci95": 0.137,
+    "unten": -0.083,
+    "treffer": 0.355,
+    "pf": 1.09,
+    "max_dd_r": -30.31,
+    "verluste_in_folge": 11,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 464,
+    "summe_r": -59.12,
+    "mittel_r": -0.127,
+    "ci95": 0.127,
+    "unten": -0.255,
+    "treffer": 0.3,
+    "pf": 0.81,
+    "max_dd_r": -67.89,
+    "verluste_in_folge": 17,
+    "aussage": "signifikant < 0"
+   },
+   "gesamt": {
+    "n": 903,
+    "summe_r": -35.54,
+    "mittel_r": -0.039,
+    "ci95": 0.093,
+    "unten": -0.133,
+    "treffer": 0.327,
+    "pf": 0.94,
+    "max_dd_r": -78.38,
+    "verluste_in_folge": 17,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 464,
+    "summe_r": -16.92,
+    "mittel_r": -0.036,
+    "ci95": 0.127,
+    "unten": -0.164,
+    "treffer": 0.306,
+    "pf": 0.94,
+    "max_dd_r": -32.69,
+    "verluste_in_folge": 17,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 223,
+    "summe_r": -10.75,
+    "mittel_r": -0.048,
+    "ci95": 0.187,
+    "unten": -0.235,
+    "treffer": 0.332,
+    "pf": 0.92,
+    "max_dd_r": -27.25,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 241,
+    "summe_r": -48.37,
+    "mittel_r": -0.201,
+    "ci95": 0.173,
+    "unten": -0.373,
+    "treffer": 0.27,
+    "pf": 0.71,
+    "max_dd_r": -51.46,
+    "verluste_in_folge": 18,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 436,
+     "summe_r": -6.14,
+     "mittel_r": -0.014,
+     "ci95": 0.137,
+     "unten": -0.151,
+     "treffer": 0.326,
+     "pf": 0.98,
+     "max_dd_r": -39.42,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 263,
+     "summe_r": -27.36,
+     "mittel_r": -0.104,
+     "ci95": 0.169,
+     "unten": -0.273,
+     "treffer": 0.316,
+     "pf": 0.84,
+     "max_dd_r": -42.67,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 161,
+     "summe_r": -14.73,
+     "mittel_r": -0.092,
+     "ci95": 0.213,
+     "unten": -0.305,
+     "treffer": 0.323,
+     "pf": 0.85,
+     "max_dd_r": -39.32,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 527,
+     "summe_r": -15.63,
+     "mittel_r": -0.03,
+     "ci95": 0.125,
+     "unten": -0.154,
+     "treffer": 0.334,
+     "pf": 0.95,
+     "max_dd_r": -43.43,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 198,
+     "summe_r": -15.8,
+     "mittel_r": -0.08,
+     "ci95": 0.191,
+     "unten": -0.271,
+     "treffer": 0.308,
+     "pf": 0.87,
+     "max_dd_r": -25.16,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 68,
+     "summe_r": -30.84,
+     "mittel_r": -0.454,
+     "ci95": 0.242,
+     "unten": -0.695,
+     "treffer": 0.221,
+     "pf": 0.36,
+     "max_dd_r": -32.09,
+     "verluste_in_folge": 14,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 289,
+     "summe_r": -29.71,
+     "mittel_r": -0.103,
+     "ci95": 0.166,
+     "unten": -0.269,
+     "treffer": 0.308,
+     "pf": 0.85,
+     "max_dd_r": -38.28,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 299,
+     "summe_r": -12.01,
+     "mittel_r": -0.04,
+     "ci95": 0.162,
+     "unten": -0.202,
+     "treffer": 0.328,
+     "pf": 0.93,
+     "max_dd_r": -31.2,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 315,
+     "summe_r": 6.18,
+     "mittel_r": 0.02,
+     "ci95": 0.157,
+     "unten": -0.137,
+     "treffer": 0.343,
+     "pf": 1.03,
+     "max_dd_r": -31.43,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 145,
+     "summe_r": 17.21,
+     "mittel_r": 0.119,
+     "ci95": 0.244,
+     "unten": -0.126,
+     "treffer": 0.352,
+     "pf": 1.21,
+     "max_dd_r": -14.42,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 140,
+     "summe_r": 8.28,
+     "mittel_r": 0.059,
+     "ci95": 0.227,
+     "unten": -0.167,
+     "treffer": 0.364,
+     "pf": 1.11,
+     "max_dd_r": -15.34,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 154,
+     "summe_r": -1.9,
+     "mittel_r": -0.012,
+     "ci95": 0.238,
+     "unten": -0.25,
+     "treffer": 0.351,
+     "pf": 0.98,
+     "max_dd_r": -30.31,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 163,
+     "summe_r": -23.02,
+     "mittel_r": -0.141,
+     "ci95": 0.206,
+     "unten": -0.347,
+     "treffer": 0.288,
+     "pf": 0.78,
+     "max_dd_r": -34.57,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 148,
+     "summe_r": -5.71,
+     "mittel_r": -0.039,
+     "ci95": 0.229,
+     "unten": -0.268,
+     "treffer": 0.304,
+     "pf": 0.94,
+     "max_dd_r": -19.49,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 153,
+     "summe_r": -30.4,
+     "mittel_r": -0.199,
+     "ci95": 0.227,
+     "unten": -0.426,
+     "treffer": 0.307,
+     "pf": 0.73,
+     "max_dd_r": -43.55,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 75,
+    "stop": 386,
+    "ungueltig": 86,
+    "zeit": 225,
+    "ziel": 131
+   },
+   "stunden_median": 49.2,
+   "mc_dd_oos_1pct": {
+    "p50": 52.0,
+    "p95": 58.7
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B2-X5": {
+   "is": {
+    "n": 427,
+    "summe_r": 23.52,
+    "mittel_r": 0.055,
+    "ci95": 0.134,
+    "unten": -0.079,
+    "treffer": 0.342,
+    "pf": 1.11,
+    "max_dd_r": -30.45,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 473,
+    "summe_r": -41.92,
+    "mittel_r": -0.089,
+    "ci95": 0.147,
+    "unten": -0.236,
+    "treffer": 0.285,
+    "pf": 0.85,
+    "max_dd_r": -56.37,
+    "verluste_in_folge": 16,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 900,
+    "summe_r": -18.4,
+    "mittel_r": -0.02,
+    "ci95": 0.1,
+    "unten": -0.121,
+    "treffer": 0.312,
+    "pf": 0.96,
+    "max_dd_r": -58.44,
+    "verluste_in_folge": 16,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 473,
+    "summe_r": 1.16,
+    "mittel_r": 0.002,
+    "ci95": 0.148,
+    "unten": -0.145,
+    "treffer": 0.304,
+    "pf": 1.0,
+    "max_dd_r": -38.86,
+    "verluste_in_folge": 16,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 228,
+    "summe_r": 5.82,
+    "mittel_r": 0.026,
+    "ci95": 0.237,
+    "unten": -0.211,
+    "treffer": 0.307,
+    "pf": 1.05,
+    "max_dd_r": -30.74,
+    "verluste_in_folge": 10,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 245,
+    "summe_r": -47.74,
+    "mittel_r": -0.195,
+    "ci95": 0.179,
+    "unten": -0.374,
+    "treffer": 0.265,
+    "pf": 0.68,
+    "max_dd_r": -48.88,
+    "verluste_in_folge": 22,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 435,
+     "summe_r": 11.41,
+     "mittel_r": 0.026,
+     "ci95": 0.143,
+     "unten": -0.117,
+     "treffer": 0.338,
+     "pf": 1.05,
+     "max_dd_r": -37.86,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 264,
+     "summe_r": -4.76,
+     "mittel_r": -0.018,
+     "ci95": 0.216,
+     "unten": -0.234,
+     "treffer": 0.277,
+     "pf": 0.97,
+     "max_dd_r": -47.8,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 156,
+     "summe_r": -24.53,
+     "mittel_r": -0.157,
+     "ci95": 0.182,
+     "unten": -0.339,
+     "treffer": 0.295,
+     "pf": 0.7,
+     "max_dd_r": -37.64,
+     "verluste_in_folge": 22,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 515,
+     "summe_r": 34.27,
+     "mittel_r": 0.067,
+     "ci95": 0.148,
+     "unten": -0.081,
+     "treffer": 0.344,
+     "pf": 1.12,
+     "max_dd_r": -28.35,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 199,
+     "summe_r": -26.13,
+     "mittel_r": -0.131,
+     "ci95": 0.19,
+     "unten": -0.321,
+     "treffer": 0.251,
+     "pf": 0.75,
+     "max_dd_r": -33.22,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 70,
+     "summe_r": -26.33,
+     "mittel_r": -0.376,
+     "ci95": 0.216,
+     "unten": -0.592,
+     "treffer": 0.214,
+     "pf": 0.38,
+     "max_dd_r": -27.4,
+     "verluste_in_folge": 14,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 293,
+     "summe_r": -19.43,
+     "mittel_r": -0.066,
+     "ci95": 0.192,
+     "unten": -0.258,
+     "treffer": 0.28,
+     "pf": 0.89,
+     "max_dd_r": -27.63,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 295,
+     "summe_r": 1.24,
+     "mittel_r": 0.004,
+     "ci95": 0.174,
+     "unten": -0.17,
+     "treffer": 0.336,
+     "pf": 1.01,
+     "max_dd_r": -19.54,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 312,
+     "summe_r": -0.21,
+     "mittel_r": -0.001,
+     "ci95": 0.156,
+     "unten": -0.157,
+     "treffer": 0.321,
+     "pf": 1.0,
+     "max_dd_r": -28.16,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 150,
+     "summe_r": -6.55,
+     "mittel_r": -0.044,
+     "ci95": 0.19,
+     "unten": -0.233,
+     "treffer": 0.307,
+     "pf": 0.9,
+     "max_dd_r": -13.8,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 134,
+     "summe_r": 13.54,
+     "mittel_r": 0.101,
+     "ci95": 0.227,
+     "unten": -0.126,
+     "treffer": 0.373,
+     "pf": 1.24,
+     "max_dd_r": -15.03,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 143,
+     "summe_r": 16.53,
+     "mittel_r": 0.116,
+     "ci95": 0.276,
+     "unten": -0.161,
+     "treffer": 0.35,
+     "pf": 1.21,
+     "max_dd_r": -30.45,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 169,
+     "summe_r": -27.75,
+     "mittel_r": -0.164,
+     "ci95": 0.183,
+     "unten": -0.348,
+     "treffer": 0.296,
+     "pf": 0.7,
+     "max_dd_r": -31.26,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 148,
+     "summe_r": 8.42,
+     "mittel_r": 0.057,
+     "ci95": 0.252,
+     "unten": -0.195,
+     "treffer": 0.345,
+     "pf": 1.11,
+     "max_dd_r": -12.9,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 156,
+     "summe_r": -22.59,
+     "mittel_r": -0.145,
+     "ci95": 0.321,
+     "unten": -0.466,
+     "treffer": 0.218,
+     "pf": 0.79,
+     "max_dd_r": -43.93,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "stop": 775,
+    "ungueltig": 19,
+    "zeit": 106
+   },
+   "stunden_median": 40.8,
+   "mc_dd_oos_1pct": {
+    "p50": 47.2,
+    "p95": 56.6
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B3-X2": {
+   "is": {
+    "n": 384,
+    "summe_r": -16.17,
+    "mittel_r": -0.042,
+    "ci95": 0.157,
+    "unten": -0.199,
+    "treffer": 0.279,
+    "pf": 0.92,
+    "max_dd_r": -38.0,
+    "verluste_in_folge": 11,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 427,
+    "summe_r": -73.36,
+    "mittel_r": -0.172,
+    "ci95": 0.143,
+    "unten": -0.315,
+    "treffer": 0.253,
+    "pf": 0.7,
+    "max_dd_r": -80.02,
+    "verluste_in_folge": 29,
+    "aussage": "signifikant < 0"
+   },
+   "gesamt": {
+    "n": 811,
+    "summe_r": -89.53,
+    "mittel_r": -0.11,
+    "ci95": 0.106,
+    "unten": -0.216,
+    "treffer": 0.265,
+    "pf": 0.8,
+    "max_dd_r": -103.89,
+    "verluste_in_folge": 29,
+    "aussage": "signifikant < 0"
+   },
+   "oos_kosten_0_3": {
+    "n": 427,
+    "summe_r": -34.46,
+    "mittel_r": -0.081,
+    "ci95": 0.143,
+    "unten": -0.224,
+    "treffer": 0.274,
+    "pf": 0.84,
+    "max_dd_r": -49.57,
+    "verluste_in_folge": 24,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 204,
+    "summe_r": -31.19,
+    "mittel_r": -0.153,
+    "ci95": 0.23,
+    "unten": -0.383,
+    "treffer": 0.245,
+    "pf": 0.73,
+    "max_dd_r": -40.96,
+    "verluste_in_folge": 20,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 223,
+    "summe_r": -42.17,
+    "mittel_r": -0.189,
+    "ci95": 0.175,
+    "unten": -0.364,
+    "treffer": 0.26,
+    "pf": 0.67,
+    "max_dd_r": -45.4,
+    "verluste_in_folge": 20,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 392,
+     "summe_r": -57.53,
+     "mittel_r": -0.147,
+     "ci95": 0.135,
+     "unten": -0.282,
+     "treffer": 0.276,
+     "pf": 0.75,
+     "max_dd_r": -63.23,
+     "verluste_in_folge": 15,
+     "aussage": "signifikant < 0"
+    },
+    "baer": {
+     "n": 242,
+     "summe_r": -16.81,
+     "mittel_r": -0.069,
+     "ci95": 0.247,
+     "unten": -0.316,
+     "treffer": 0.227,
+     "pf": 0.88,
+     "max_dd_r": -42.7,
+     "verluste_in_folge": 29,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 142,
+     "summe_r": -22.16,
+     "mittel_r": -0.156,
+     "ci95": 0.184,
+     "unten": -0.34,
+     "treffer": 0.282,
+     "pf": 0.69,
+     "max_dd_r": -29.87,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 448,
+     "summe_r": -7.19,
+     "mittel_r": -0.016,
+     "ci95": 0.166,
+     "unten": -0.182,
+     "treffer": 0.283,
+     "pf": 0.97,
+     "max_dd_r": -46.79,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 194,
+     "summe_r": -36.41,
+     "mittel_r": -0.188,
+     "ci95": 0.161,
+     "unten": -0.349,
+     "treffer": 0.263,
+     "pf": 0.64,
+     "max_dd_r": -39.97,
+     "verluste_in_folge": 11,
+     "aussage": "signifikant < 0"
+    },
+    "hoch": {
+     "n": 68,
+     "summe_r": -36.38,
+     "mittel_r": -0.535,
+     "ci95": 0.186,
+     "unten": -0.722,
+     "treffer": 0.162,
+     "pf": 0.22,
+     "max_dd_r": -36.38,
+     "verluste_in_folge": 22,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 258,
+     "summe_r": -42.9,
+     "mittel_r": -0.166,
+     "ci95": 0.193,
+     "unten": -0.36,
+     "treffer": 0.24,
+     "pf": 0.72,
+     "max_dd_r": -46.73,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 268,
+     "summe_r": -17.69,
+     "mittel_r": -0.066,
+     "ci95": 0.205,
+     "unten": -0.271,
+     "treffer": 0.269,
+     "pf": 0.88,
+     "max_dd_r": -39.28,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 285,
+     "summe_r": -28.94,
+     "mittel_r": -0.102,
+     "ci95": 0.151,
+     "unten": -0.253,
+     "treffer": 0.284,
+     "pf": 0.8,
+     "max_dd_r": -41.58,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 134,
+     "summe_r": -14.77,
+     "mittel_r": -0.11,
+     "ci95": 0.209,
+     "unten": -0.319,
+     "treffer": 0.254,
+     "pf": 0.78,
+     "max_dd_r": -22.82,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 119,
+     "summe_r": -0.65,
+     "mittel_r": -0.005,
+     "ci95": 0.253,
+     "unten": -0.258,
+     "treffer": 0.269,
+     "pf": 0.99,
+     "max_dd_r": -15.77,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 131,
+     "summe_r": -0.75,
+     "mittel_r": -0.006,
+     "ci95": 0.337,
+     "unten": -0.342,
+     "treffer": 0.313,
+     "pf": 0.99,
+     "max_dd_r": -29.19,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 151,
+     "summe_r": -27.66,
+     "mittel_r": -0.183,
+     "ci95": 0.176,
+     "unten": -0.359,
+     "treffer": 0.291,
+     "pf": 0.64,
+     "max_dd_r": -27.66,
+     "verluste_in_folge": 12,
+     "aussage": "signifikant < 0"
+    },
+    "2025": {
+     "n": 137,
+     "summe_r": -22.24,
+     "mittel_r": -0.162,
+     "ci95": 0.229,
+     "unten": -0.391,
+     "treffer": 0.263,
+     "pf": 0.73,
+     "max_dd_r": -25.95,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 139,
+     "summe_r": -23.46,
+     "mittel_r": -0.169,
+     "ci95": 0.326,
+     "unten": -0.495,
+     "treffer": 0.201,
+     "pf": 0.73,
+     "max_dd_r": -37.6,
+     "verluste_in_folge": 29,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 143,
+    "stop": 326,
+    "ungueltig": 140,
+    "zeit": 202
+   },
+   "stunden_median": 49.5,
+   "mc_dd_oos_1pct": {
+    "p50": 57.5,
+    "p95": 63.9
+   },
+   "regeln": {
+    "1_is_positiv": false,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B3-X3": {
+   "is": {
+    "n": 384,
+    "summe_r": -23.89,
+    "mittel_r": -0.062,
+    "ci95": 0.128,
+    "unten": -0.19,
+    "treffer": 0.302,
+    "pf": 0.88,
+    "max_dd_r": -39.27,
+    "verluste_in_folge": 11,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 427,
+    "summe_r": -75.65,
+    "mittel_r": -0.177,
+    "ci95": 0.116,
+    "unten": -0.293,
+    "treffer": 0.272,
+    "pf": 0.69,
+    "max_dd_r": -78.04,
+    "verluste_in_folge": 22,
+    "aussage": "signifikant < 0"
+   },
+   "gesamt": {
+    "n": 811,
+    "summe_r": -99.55,
+    "mittel_r": -0.123,
+    "ci95": 0.086,
+    "unten": -0.209,
+    "treffer": 0.286,
+    "pf": 0.78,
+    "max_dd_r": -108.87,
+    "verluste_in_folge": 22,
+    "aussage": "signifikant < 0"
+   },
+   "oos_kosten_0_3": {
+    "n": 427,
+    "summe_r": -36.76,
+    "mittel_r": -0.086,
+    "ci95": 0.116,
+    "unten": -0.202,
+    "treffer": 0.286,
+    "pf": 0.83,
+    "max_dd_r": -44.57,
+    "verluste_in_folge": 22,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 204,
+    "summe_r": -35.73,
+    "mittel_r": -0.175,
+    "ci95": 0.175,
+    "unten": -0.35,
+    "treffer": 0.26,
+    "pf": 0.69,
+    "max_dd_r": -39.64,
+    "verluste_in_folge": 20,
+    "aussage": "signifikant < 0"
+   },
+   "short_oos": {
+    "n": 223,
+    "summe_r": -39.92,
+    "mittel_r": -0.179,
+    "ci95": 0.153,
+    "unten": -0.332,
+    "treffer": 0.283,
+    "pf": 0.69,
+    "max_dd_r": -42.31,
+    "verluste_in_folge": 14,
+    "aussage": "signifikant < 0"
+   },
+   "trend": {
+    "bulle": {
+     "n": 392,
+     "summe_r": -53.99,
+     "mittel_r": -0.138,
+     "ci95": 0.119,
+     "unten": -0.257,
+     "treffer": 0.298,
+     "pf": 0.76,
+     "max_dd_r": -59.53,
+     "verluste_in_folge": 15,
+     "aussage": "signifikant < 0"
+    },
+    "baer": {
+     "n": 242,
+     "summe_r": -34.15,
+     "mittel_r": -0.141,
+     "ci95": 0.175,
+     "unten": -0.316,
+     "treffer": 0.248,
+     "pf": 0.75,
+     "max_dd_r": -41.66,
+     "verluste_in_folge": 22,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 142,
+     "summe_r": -17.78,
+     "mittel_r": -0.125,
+     "ci95": 0.178,
+     "unten": -0.303,
+     "treffer": 0.296,
+     "pf": 0.75,
+     "max_dd_r": -26.33,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 448,
+     "summe_r": -25.33,
+     "mittel_r": -0.057,
+     "ci95": 0.127,
+     "unten": -0.184,
+     "treffer": 0.31,
+     "pf": 0.9,
+     "max_dd_r": -44.18,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 194,
+     "summe_r": -32.96,
+     "mittel_r": -0.17,
+     "ci95": 0.149,
+     "unten": -0.319,
+     "treffer": 0.273,
+     "pf": 0.67,
+     "max_dd_r": -35.92,
+     "verluste_in_folge": 11,
+     "aussage": "signifikant < 0"
+    },
+    "hoch": {
+     "n": 68,
+     "summe_r": -32.87,
+     "mittel_r": -0.483,
+     "ci95": 0.206,
+     "unten": -0.689,
+     "treffer": 0.191,
+     "pf": 0.29,
+     "max_dd_r": -32.87,
+     "verluste_in_folge": 13,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 258,
+     "summe_r": -49.32,
+     "mittel_r": -0.191,
+     "ci95": 0.154,
+     "unten": -0.345,
+     "treffer": 0.256,
+     "pf": 0.68,
+     "max_dd_r": -50.58,
+     "verluste_in_folge": 11,
+     "aussage": "signifikant < 0"
+    },
+    "ETH": {
+     "n": 268,
+     "summe_r": -28.81,
+     "mittel_r": -0.108,
+     "ci95": 0.157,
+     "unten": -0.265,
+     "treffer": 0.284,
+     "pf": 0.81,
+     "max_dd_r": -40.46,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 285,
+     "summe_r": -21.41,
+     "mittel_r": -0.075,
+     "ci95": 0.135,
+     "unten": -0.21,
+     "treffer": 0.316,
+     "pf": 0.85,
+     "max_dd_r": -34.34,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 134,
+     "summe_r": -12.96,
+     "mittel_r": -0.097,
+     "ci95": 0.193,
+     "unten": -0.29,
+     "treffer": 0.269,
+     "pf": 0.81,
+     "max_dd_r": -20.39,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 119,
+     "summe_r": -0.72,
+     "mittel_r": -0.006,
+     "ci95": 0.215,
+     "unten": -0.221,
+     "treffer": 0.303,
+     "pf": 0.99,
+     "max_dd_r": -14.23,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 131,
+     "summe_r": -10.21,
+     "mittel_r": -0.078,
+     "ci95": 0.252,
+     "unten": -0.33,
+     "treffer": 0.336,
+     "pf": 0.87,
+     "max_dd_r": -26.0,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 151,
+     "summe_r": -22.56,
+     "mittel_r": -0.149,
+     "ci95": 0.167,
+     "unten": -0.317,
+     "treffer": 0.305,
+     "pf": 0.71,
+     "max_dd_r": -22.56,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 137,
+     "summe_r": -21.91,
+     "mittel_r": -0.16,
+     "ci95": 0.205,
+     "unten": -0.365,
+     "treffer": 0.27,
+     "pf": 0.73,
+     "max_dd_r": -25.35,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 139,
+     "summe_r": -31.19,
+     "mittel_r": -0.224,
+     "ci95": 0.23,
+     "unten": -0.454,
+     "treffer": 0.237,
+     "pf": 0.64,
+     "max_dd_r": -40.61,
+     "verluste_in_folge": 22,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 143,
+    "stop": 326,
+    "ungueltig": 140,
+    "zeit": 202
+   },
+   "stunden_median": 49.5,
+   "mc_dd_oos_1pct": {
+    "p50": 56.9,
+    "p95": 61.4
+   },
+   "regeln": {
+    "1_is_positiv": false,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B3-X4": {
+   "is": {
+    "n": 392,
+    "summe_r": -10.68,
+    "mittel_r": -0.027,
+    "ci95": 0.136,
+    "unten": -0.164,
+    "treffer": 0.314,
+    "pf": 0.95,
+    "max_dd_r": -34.94,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 432,
+    "summe_r": -79.95,
+    "mittel_r": -0.185,
+    "ci95": 0.121,
+    "unten": -0.306,
+    "treffer": 0.273,
+    "pf": 0.71,
+    "max_dd_r": -86.77,
+    "verluste_in_folge": 30,
+    "aussage": "signifikant < 0"
+   },
+   "gesamt": {
+    "n": 824,
+    "summe_r": -90.63,
+    "mittel_r": -0.11,
+    "ci95": 0.091,
+    "unten": -0.201,
+    "treffer": 0.292,
+    "pf": 0.82,
+    "max_dd_r": -107.42,
+    "verluste_in_folge": 30,
+    "aussage": "signifikant < 0"
+   },
+   "oos_kosten_0_3": {
+    "n": 432,
+    "summe_r": -40.66,
+    "mittel_r": -0.094,
+    "ci95": 0.121,
+    "unten": -0.215,
+    "treffer": 0.282,
+    "pf": 0.83,
+    "max_dd_r": -50.56,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 206,
+    "summe_r": -43.56,
+    "mittel_r": -0.211,
+    "ci95": 0.17,
+    "unten": -0.382,
+    "treffer": 0.267,
+    "pf": 0.67,
+    "max_dd_r": -49.09,
+    "verluste_in_folge": 21,
+    "aussage": "signifikant < 0"
+   },
+   "short_oos": {
+    "n": 226,
+    "summe_r": -36.39,
+    "mittel_r": -0.161,
+    "ci95": 0.172,
+    "unten": -0.333,
+    "treffer": 0.279,
+    "pf": 0.74,
+    "max_dd_r": -40.39,
+    "verluste_in_folge": 21,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 394,
+     "summe_r": -46.27,
+     "mittel_r": -0.117,
+     "ci95": 0.132,
+     "unten": -0.25,
+     "treffer": 0.297,
+     "pf": 0.81,
+     "max_dd_r": -58.71,
+     "verluste_in_folge": 21,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 248,
+     "summe_r": -28.14,
+     "mittel_r": -0.113,
+     "ci95": 0.167,
+     "unten": -0.281,
+     "treffer": 0.278,
+     "pf": 0.81,
+     "max_dd_r": -38.57,
+     "verluste_in_folge": 30,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 146,
+     "summe_r": -23.68,
+     "mittel_r": -0.162,
+     "ci95": 0.205,
+     "unten": -0.367,
+     "treffer": 0.295,
+     "pf": 0.73,
+     "max_dd_r": -37.12,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 459,
+     "summe_r": -32.11,
+     "mittel_r": -0.07,
+     "ci95": 0.128,
+     "unten": -0.198,
+     "treffer": 0.301,
+     "pf": 0.89,
+     "max_dd_r": -56.37,
+     "verluste_in_folge": 23,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 195,
+     "summe_r": -29.4,
+     "mittel_r": -0.151,
+     "ci95": 0.168,
+     "unten": -0.318,
+     "treffer": 0.297,
+     "pf": 0.73,
+     "max_dd_r": -37.21,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 68,
+     "summe_r": -30.59,
+     "mittel_r": -0.45,
+     "ci95": 0.238,
+     "unten": -0.688,
+     "treffer": 0.206,
+     "pf": 0.36,
+     "max_dd_r": -30.59,
+     "verluste_in_folge": 23,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 261,
+     "summe_r": -47.69,
+     "mittel_r": -0.183,
+     "ci95": 0.162,
+     "unten": -0.345,
+     "treffer": 0.272,
+     "pf": 0.72,
+     "max_dd_r": -49.3,
+     "verluste_in_folge": 13,
+     "aussage": "signifikant < 0"
+    },
+    "ETH": {
+     "n": 272,
+     "summe_r": -34.62,
+     "mittel_r": -0.127,
+     "ci95": 0.155,
+     "unten": -0.283,
+     "treffer": 0.283,
+     "pf": 0.79,
+     "max_dd_r": -49.45,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 291,
+     "summe_r": -8.32,
+     "mittel_r": -0.029,
+     "ci95": 0.155,
+     "unten": -0.183,
+     "treffer": 0.32,
+     "pf": 0.95,
+     "max_dd_r": -28.62,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 135,
+     "summe_r": -1.2,
+     "mittel_r": -0.009,
+     "ci95": 0.236,
+     "unten": -0.245,
+     "treffer": 0.289,
+     "pf": 0.98,
+     "max_dd_r": -15.05,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 121,
+     "summe_r": 5.16,
+     "mittel_r": 0.043,
+     "ci95": 0.244,
+     "unten": -0.201,
+     "treffer": 0.322,
+     "pf": 1.08,
+     "max_dd_r": -14.27,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 136,
+     "summe_r": -14.64,
+     "mittel_r": -0.108,
+     "ci95": 0.23,
+     "unten": -0.338,
+     "treffer": 0.331,
+     "pf": 0.83,
+     "max_dd_r": -33.66,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 150,
+     "summe_r": -19.38,
+     "mittel_r": -0.129,
+     "ci95": 0.199,
+     "unten": -0.328,
+     "treffer": 0.307,
+     "pf": 0.78,
+     "max_dd_r": -22.62,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 141,
+     "summe_r": -30.9,
+     "mittel_r": -0.219,
+     "ci95": 0.215,
+     "unten": -0.434,
+     "treffer": 0.248,
+     "pf": 0.67,
+     "max_dd_r": -34.21,
+     "verluste_in_folge": 21,
+     "aussage": "signifikant < 0"
+    },
+    "2026": {
+     "n": 141,
+     "summe_r": -29.67,
+     "mittel_r": -0.21,
+     "ci95": 0.218,
+     "unten": -0.428,
+     "treffer": 0.262,
+     "pf": 0.68,
+     "max_dd_r": -47.62,
+     "verluste_in_folge": 30,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 68,
+    "stop": 299,
+    "ungueltig": 168,
+    "zeit": 192,
+    "ziel": 97
+   },
+   "stunden_median": 48.0,
+   "mc_dd_oos_1pct": {
+    "p50": 59.1,
+    "p95": 63.6
+   },
+   "regeln": {
+    "1_is_positiv": false,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B3-X5": {
+   "is": {
+    "n": 392,
+    "summe_r": -16.18,
+    "mittel_r": -0.041,
+    "ci95": 0.133,
+    "unten": -0.175,
+    "treffer": 0.321,
+    "pf": 0.92,
+    "max_dd_r": -33.59,
+    "verluste_in_folge": 11,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 439,
+    "summe_r": -60.84,
+    "mittel_r": -0.139,
+    "ci95": 0.134,
+    "unten": -0.272,
+    "treffer": 0.28,
+    "pf": 0.74,
+    "max_dd_r": -66.83,
+    "verluste_in_folge": 15,
+    "aussage": "signifikant < 0"
+   },
+   "gesamt": {
+    "n": 831,
+    "summe_r": -77.01,
+    "mittel_r": -0.093,
+    "ci95": 0.095,
+    "unten": -0.187,
+    "treffer": 0.3,
+    "pf": 0.82,
+    "max_dd_r": -87.63,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 439,
+    "summe_r": -20.98,
+    "mittel_r": -0.048,
+    "ci95": 0.134,
+    "unten": -0.182,
+    "treffer": 0.308,
+    "pf": 0.9,
+    "max_dd_r": -35.72,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 210,
+    "summe_r": -30.05,
+    "mittel_r": -0.143,
+    "ci95": 0.207,
+    "unten": -0.35,
+    "treffer": 0.29,
+    "pf": 0.73,
+    "max_dd_r": -39.93,
+    "verluste_in_folge": 19,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 229,
+    "summe_r": -30.78,
+    "mittel_r": -0.134,
+    "ci95": 0.173,
+    "unten": -0.308,
+    "treffer": 0.271,
+    "pf": 0.76,
+    "max_dd_r": -39.09,
+    "verluste_in_folge": 14,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 401,
+     "summe_r": -44.01,
+     "mittel_r": -0.11,
+     "ci95": 0.124,
+     "unten": -0.233,
+     "treffer": 0.314,
+     "pf": 0.79,
+     "max_dd_r": -51.85,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 245,
+     "summe_r": -5.66,
+     "mittel_r": -0.023,
+     "ci95": 0.22,
+     "unten": -0.243,
+     "treffer": 0.278,
+     "pf": 0.96,
+     "max_dd_r": -33.19,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 149,
+     "summe_r": -29.1,
+     "mittel_r": -0.195,
+     "ci95": 0.167,
+     "unten": -0.362,
+     "treffer": 0.289,
+     "pf": 0.62,
+     "max_dd_r": -35.1,
+     "verluste_in_folge": 11,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 459,
+     "summe_r": 5.92,
+     "mittel_r": 0.013,
+     "ci95": 0.148,
+     "unten": -0.135,
+     "treffer": 0.32,
+     "pf": 1.02,
+     "max_dd_r": -41.77,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 198,
+     "summe_r": -43.2,
+     "mittel_r": -0.218,
+     "ci95": 0.149,
+     "unten": -0.367,
+     "treffer": 0.273,
+     "pf": 0.58,
+     "max_dd_r": -49.6,
+     "verluste_in_folge": 12,
+     "aussage": "signifikant < 0"
+    },
+    "hoch": {
+     "n": 70,
+     "summe_r": -26.53,
+     "mittel_r": -0.379,
+     "ci95": 0.19,
+     "unten": -0.569,
+     "treffer": 0.214,
+     "pf": 0.36,
+     "max_dd_r": -26.53,
+     "verluste_in_folge": 13,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 265,
+     "summe_r": -26.49,
+     "mittel_r": -0.1,
+     "ci95": 0.197,
+     "unten": -0.297,
+     "treffer": 0.275,
+     "pf": 0.82,
+     "max_dd_r": -37.33,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 278,
+     "summe_r": -37.14,
+     "mittel_r": -0.134,
+     "ci95": 0.155,
+     "unten": -0.289,
+     "treffer": 0.273,
+     "pf": 0.75,
+     "max_dd_r": -45.24,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 288,
+     "summe_r": -13.38,
+     "mittel_r": -0.046,
+     "ci95": 0.139,
+     "unten": -0.186,
+     "treffer": 0.347,
+     "pf": 0.9,
+     "max_dd_r": -21.53,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 137,
+     "summe_r": -16.16,
+     "mittel_r": -0.118,
+     "ci95": 0.183,
+     "unten": -0.301,
+     "treffer": 0.314,
+     "pf": 0.75,
+     "max_dd_r": -21.21,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 120,
+     "summe_r": 15.7,
+     "mittel_r": 0.131,
+     "ci95": 0.278,
+     "unten": -0.148,
+     "treffer": 0.342,
+     "pf": 1.28,
+     "max_dd_r": -15.23,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 135,
+     "summe_r": -15.72,
+     "mittel_r": -0.116,
+     "ci95": 0.232,
+     "unten": -0.349,
+     "treffer": 0.311,
+     "pf": 0.8,
+     "max_dd_r": -33.52,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 156,
+     "summe_r": -26.07,
+     "mittel_r": -0.167,
+     "ci95": 0.166,
+     "unten": -0.333,
+     "treffer": 0.301,
+     "pf": 0.67,
+     "max_dd_r": -26.49,
+     "verluste_in_folge": 10,
+     "aussage": "signifikant < 0"
+    },
+    "2025": {
+     "n": 142,
+     "summe_r": -19.72,
+     "mittel_r": -0.139,
+     "ci95": 0.2,
+     "unten": -0.339,
+     "treffer": 0.289,
+     "pf": 0.74,
+     "max_dd_r": -21.8,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 141,
+     "summe_r": -15.04,
+     "mittel_r": -0.107,
+     "ci95": 0.316,
+     "unten": -0.422,
+     "treffer": 0.248,
+     "pf": 0.82,
+     "max_dd_r": -31.43,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "stop": 651,
+    "ungueltig": 69,
+    "zeit": 111
+   },
+   "stunden_median": 39.5,
+   "mc_dd_oos_1pct": {
+    "p50": 52.1,
+    "p95": 59.5
+   },
+   "regeln": {
+    "1_is_positiv": false,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": false,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B4-X2": {
+   "is": {
+    "n": 343,
+    "summe_r": 42.63,
+    "mittel_r": 0.124,
+    "ci95": 0.185,
+    "unten": -0.061,
+    "treffer": 0.309,
+    "pf": 1.24,
+    "max_dd_r": -25.19,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 360,
+    "summe_r": 8.26,
+    "mittel_r": 0.023,
+    "ci95": 0.188,
+    "unten": -0.165,
+    "treffer": 0.294,
+    "pf": 1.04,
+    "max_dd_r": -35.4,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 703,
+    "summe_r": 50.89,
+    "mittel_r": 0.072,
+    "ci95": 0.132,
+    "unten": -0.059,
+    "treffer": 0.302,
+    "pf": 1.13,
+    "max_dd_r": -35.4,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 360,
+    "summe_r": 41.06,
+    "mittel_r": 0.114,
+    "ci95": 0.189,
+    "unten": -0.074,
+    "treffer": 0.308,
+    "pf": 1.22,
+    "max_dd_r": -28.18,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 178,
+    "summe_r": 35.69,
+    "mittel_r": 0.201,
+    "ci95": 0.305,
+    "unten": -0.105,
+    "treffer": 0.343,
+    "pf": 1.37,
+    "max_dd_r": -17.59,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 182,
+    "summe_r": -27.43,
+    "mittel_r": -0.151,
+    "ci95": 0.219,
+    "unten": -0.369,
+    "treffer": 0.247,
+    "pf": 0.75,
+    "max_dd_r": -33.5,
+    "verluste_in_folge": 23,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 333,
+     "summe_r": 22.02,
+     "mittel_r": 0.066,
+     "ci95": 0.179,
+     "unten": -0.113,
+     "treffer": 0.312,
+     "pf": 1.12,
+     "max_dd_r": -37.24,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 209,
+     "summe_r": 21.53,
+     "mittel_r": 0.103,
+     "ci95": 0.294,
+     "unten": -0.191,
+     "treffer": 0.287,
+     "pf": 1.18,
+     "max_dd_r": -33.61,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 125,
+     "summe_r": 2.97,
+     "mittel_r": 0.024,
+     "ci95": 0.254,
+     "unten": -0.231,
+     "treffer": 0.288,
+     "pf": 1.05,
+     "max_dd_r": -20.06,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 397,
+     "summe_r": 69.9,
+     "mittel_r": 0.176,
+     "ci95": 0.198,
+     "unten": -0.022,
+     "treffer": 0.33,
+     "pf": 1.32,
+     "max_dd_r": -24.96,
+     "verluste_in_folge": 16,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 154,
+     "summe_r": -3.72,
+     "mittel_r": -0.024,
+     "ci95": 0.25,
+     "unten": -0.275,
+     "treffer": 0.26,
+     "pf": 0.96,
+     "max_dd_r": -14.36,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 55,
+     "summe_r": -25.6,
+     "mittel_r": -0.465,
+     "ci95": 0.218,
+     "unten": -0.684,
+     "treffer": 0.182,
+     "pf": 0.27,
+     "max_dd_r": -26.51,
+     "verluste_in_folge": 17,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 223,
+     "summe_r": 22.26,
+     "mittel_r": 0.1,
+     "ci95": 0.28,
+     "unten": -0.18,
+     "treffer": 0.291,
+     "pf": 1.17,
+     "max_dd_r": -16.93,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 235,
+     "summe_r": 16.18,
+     "mittel_r": 0.069,
+     "ci95": 0.208,
+     "unten": -0.139,
+     "treffer": 0.306,
+     "pf": 1.13,
+     "max_dd_r": -14.53,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 245,
+     "summe_r": 12.45,
+     "mittel_r": 0.051,
+     "ci95": 0.197,
+     "unten": -0.146,
+     "treffer": 0.306,
+     "pf": 1.1,
+     "max_dd_r": -20.89,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 126,
+     "summe_r": -0.79,
+     "mittel_r": -0.006,
+     "ci95": 0.237,
+     "unten": -0.243,
+     "treffer": 0.286,
+     "pf": 0.99,
+     "max_dd_r": -15.03,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 108,
+     "summe_r": 15.45,
+     "mittel_r": 0.143,
+     "ci95": 0.297,
+     "unten": -0.154,
+     "treffer": 0.343,
+     "pf": 1.31,
+     "max_dd_r": -13.79,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 109,
+     "summe_r": 27.97,
+     "mittel_r": 0.257,
+     "ci95": 0.422,
+     "unten": -0.165,
+     "treffer": 0.303,
+     "pf": 1.45,
+     "max_dd_r": -25.19,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 126,
+     "summe_r": -8.79,
+     "mittel_r": -0.07,
+     "ci95": 0.251,
+     "unten": -0.321,
+     "treffer": 0.31,
+     "pf": 0.87,
+     "max_dd_r": -17.86,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 116,
+     "summe_r": 13.28,
+     "mittel_r": 0.114,
+     "ci95": 0.317,
+     "unten": -0.203,
+     "treffer": 0.293,
+     "pf": 1.21,
+     "max_dd_r": -15.94,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 118,
+     "summe_r": 3.78,
+     "mittel_r": 0.032,
+     "ci95": 0.4,
+     "unten": -0.368,
+     "treffer": 0.28,
+     "pf": 1.05,
+     "max_dd_r": -31.38,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 147,
+    "stop": 320,
+    "ungueltig": 36,
+    "zeit": 200
+   },
+   "stunden_median": 49.0,
+   "mc_dd_oos_1pct": {
+    "p50": 28.3,
+    "p95": 39.6
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": true,
+    "4_coins": true,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": true
+  },
+  "B4-X3": {
+   "is": {
+    "n": 343,
+    "summe_r": 18.08,
+    "mittel_r": 0.053,
+    "ci95": 0.146,
+    "unten": -0.094,
+    "treffer": 0.327,
+    "pf": 1.1,
+    "max_dd_r": -23.01,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 360,
+    "summe_r": -15.39,
+    "mittel_r": -0.043,
+    "ci95": 0.146,
+    "unten": -0.188,
+    "treffer": 0.317,
+    "pf": 0.93,
+    "max_dd_r": -34.92,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 703,
+    "summe_r": 2.69,
+    "mittel_r": 0.004,
+    "ci95": 0.103,
+    "unten": -0.099,
+    "treffer": 0.321,
+    "pf": 1.01,
+    "max_dd_r": -34.92,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 360,
+    "summe_r": 17.39,
+    "mittel_r": 0.048,
+    "ci95": 0.146,
+    "unten": -0.098,
+    "treffer": 0.328,
+    "pf": 1.09,
+    "max_dd_r": -27.7,
+    "verluste_in_folge": 15,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 178,
+    "summe_r": 16.17,
+    "mittel_r": 0.091,
+    "ci95": 0.227,
+    "unten": -0.136,
+    "treffer": 0.36,
+    "pf": 1.17,
+    "max_dd_r": -17.58,
+    "verluste_in_folge": 10,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 182,
+    "summe_r": -31.56,
+    "mittel_r": -0.173,
+    "ci95": 0.183,
+    "unten": -0.356,
+    "treffer": 0.275,
+    "pf": 0.71,
+    "max_dd_r": -34.04,
+    "verluste_in_folge": 20,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 333,
+     "summe_r": 9.07,
+     "mittel_r": 0.027,
+     "ci95": 0.148,
+     "unten": -0.121,
+     "treffer": 0.342,
+     "pf": 1.05,
+     "max_dd_r": -34.29,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 209,
+     "summe_r": -8.37,
+     "mittel_r": -0.04,
+     "ci95": 0.208,
+     "unten": -0.248,
+     "treffer": 0.297,
+     "pf": 0.93,
+     "max_dd_r": -33.86,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 125,
+     "summe_r": -1.07,
+     "mittel_r": -0.009,
+     "ci95": 0.219,
+     "unten": -0.228,
+     "treffer": 0.304,
+     "pf": 0.98,
+     "max_dd_r": -19.32,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 397,
+     "summe_r": 29.91,
+     "mittel_r": 0.075,
+     "ci95": 0.149,
+     "unten": -0.074,
+     "treffer": 0.363,
+     "pf": 1.14,
+     "max_dd_r": -21.47,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 154,
+     "summe_r": -12.14,
+     "mittel_r": -0.079,
+     "ci95": 0.204,
+     "unten": -0.283,
+     "treffer": 0.266,
+     "pf": 0.86,
+     "max_dd_r": -18.98,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 55,
+     "summe_r": -23.58,
+     "mittel_r": -0.429,
+     "ci95": 0.234,
+     "unten": -0.663,
+     "treffer": 0.182,
+     "pf": 0.32,
+     "max_dd_r": -24.65,
+     "verluste_in_folge": 17,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 223,
+     "summe_r": -6.33,
+     "mittel_r": -0.028,
+     "ci95": 0.203,
+     "unten": -0.231,
+     "treffer": 0.305,
+     "pf": 0.95,
+     "max_dd_r": -17.38,
+     "verluste_in_folge": 7,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 235,
+     "summe_r": 4.87,
+     "mittel_r": 0.021,
+     "ci95": 0.171,
+     "unten": -0.151,
+     "treffer": 0.332,
+     "pf": 1.04,
+     "max_dd_r": -12.32,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 245,
+     "summe_r": 4.16,
+     "mittel_r": 0.017,
+     "ci95": 0.164,
+     "unten": -0.147,
+     "treffer": 0.327,
+     "pf": 1.03,
+     "max_dd_r": -17.22,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 126,
+     "summe_r": -2.87,
+     "mittel_r": -0.023,
+     "ci95": 0.214,
+     "unten": -0.237,
+     "treffer": 0.286,
+     "pf": 0.95,
+     "max_dd_r": -14.25,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 108,
+     "summe_r": 7.73,
+     "mittel_r": 0.072,
+     "ci95": 0.243,
+     "unten": -0.172,
+     "treffer": 0.352,
+     "pf": 1.16,
+     "max_dd_r": -12.85,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 109,
+     "summe_r": 13.22,
+     "mittel_r": 0.121,
+     "ci95": 0.306,
+     "unten": -0.185,
+     "treffer": 0.349,
+     "pf": 1.22,
+     "max_dd_r": -23.01,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 126,
+     "summe_r": -8.78,
+     "mittel_r": -0.07,
+     "ci95": 0.217,
+     "unten": -0.287,
+     "treffer": 0.325,
+     "pf": 0.87,
+     "max_dd_r": -16.56,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 116,
+     "summe_r": 6.29,
+     "mittel_r": 0.054,
+     "ci95": 0.256,
+     "unten": -0.202,
+     "treffer": 0.328,
+     "pf": 1.1,
+     "max_dd_r": -14.29,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 118,
+     "summe_r": -12.9,
+     "mittel_r": -0.109,
+     "ci95": 0.284,
+     "unten": -0.394,
+     "treffer": 0.297,
+     "pf": 0.83,
+     "max_dd_r": -30.12,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 147,
+    "stop": 320,
+    "ungueltig": 36,
+    "zeit": 200
+   },
+   "stunden_median": 49.0,
+   "mc_dd_oos_1pct": {
+    "p50": 30.9,
+    "p95": 40.5
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": true,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B4-X4": {
+   "is": {
+    "n": 353,
+    "summe_r": 38.1,
+    "mittel_r": 0.108,
+    "ci95": 0.157,
+    "unten": -0.049,
+    "treffer": 0.354,
+    "pf": 1.19,
+    "max_dd_r": -19.82,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 367,
+    "summe_r": -28.37,
+    "mittel_r": -0.077,
+    "ci95": 0.146,
+    "unten": -0.223,
+    "treffer": 0.324,
+    "pf": 0.88,
+    "max_dd_r": -38.5,
+    "verluste_in_folge": 19,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 720,
+    "summe_r": 9.73,
+    "mittel_r": 0.014,
+    "ci95": 0.107,
+    "unten": -0.094,
+    "treffer": 0.339,
+    "pf": 1.02,
+    "max_dd_r": -38.5,
+    "verluste_in_folge": 19,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 367,
+    "summe_r": 4.95,
+    "mittel_r": 0.013,
+    "ci95": 0.146,
+    "unten": -0.133,
+    "treffer": 0.33,
+    "pf": 1.02,
+    "max_dd_r": -30.4,
+    "verluste_in_folge": 19,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 185,
+    "summe_r": -2.51,
+    "mittel_r": -0.014,
+    "ci95": 0.204,
+    "unten": -0.218,
+    "treffer": 0.351,
+    "pf": 0.98,
+    "max_dd_r": -22.78,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 182,
+    "summe_r": -25.86,
+    "mittel_r": -0.142,
+    "ci95": 0.209,
+    "unten": -0.351,
+    "treffer": 0.297,
+    "pf": 0.79,
+    "max_dd_r": -29.5,
+    "verluste_in_folge": 14,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 341,
+     "summe_r": 17.7,
+     "mittel_r": 0.052,
+     "ci95": 0.162,
+     "unten": -0.11,
+     "treffer": 0.34,
+     "pf": 1.08,
+     "max_dd_r": -30.54,
+     "verluste_in_folge": 19,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 215,
+     "summe_r": -23.7,
+     "mittel_r": -0.11,
+     "ci95": 0.184,
+     "unten": -0.295,
+     "treffer": 0.316,
+     "pf": 0.83,
+     "max_dd_r": -38.45,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 129,
+     "summe_r": -0.92,
+     "mittel_r": -0.007,
+     "ci95": 0.243,
+     "unten": -0.25,
+     "treffer": 0.341,
+     "pf": 0.99,
+     "max_dd_r": -22.05,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 410,
+     "summe_r": 17.15,
+     "mittel_r": 0.042,
+     "ci95": 0.146,
+     "unten": -0.104,
+     "treffer": 0.351,
+     "pf": 1.07,
+     "max_dd_r": -22.95,
+     "verluste_in_folge": 21,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 161,
+     "summe_r": -9.65,
+     "mittel_r": -0.06,
+     "ci95": 0.212,
+     "unten": -0.272,
+     "treffer": 0.311,
+     "pf": 0.9,
+     "max_dd_r": -22.1,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 53,
+     "summe_r": -27.53,
+     "mittel_r": -0.519,
+     "ci95": 0.258,
+     "unten": -0.777,
+     "treffer": 0.208,
+     "pf": 0.3,
+     "max_dd_r": -31.2,
+     "verluste_in_folge": 10,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 230,
+     "summe_r": -7.18,
+     "mittel_r": -0.031,
+     "ci95": 0.194,
+     "unten": -0.225,
+     "treffer": 0.326,
+     "pf": 0.95,
+     "max_dd_r": -22.66,
+     "verluste_in_folge": 7,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 239,
+     "summe_r": 1.21,
+     "mittel_r": 0.005,
+     "ci95": 0.182,
+     "unten": -0.177,
+     "treffer": 0.343,
+     "pf": 1.01,
+     "max_dd_r": -19.18,
+     "verluste_in_folge": 10,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 251,
+     "summe_r": 15.7,
+     "mittel_r": 0.063,
+     "ci95": 0.181,
+     "unten": -0.119,
+     "treffer": 0.347,
+     "pf": 1.11,
+     "max_dd_r": -20.41,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 126,
+     "summe_r": 20.93,
+     "mittel_r": 0.166,
+     "ci95": 0.271,
+     "unten": -0.105,
+     "treffer": 0.357,
+     "pf": 1.3,
+     "max_dd_r": -13.53,
+     "verluste_in_folge": 9,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 115,
+     "summe_r": 3.93,
+     "mittel_r": 0.034,
+     "ci95": 0.244,
+     "unten": -0.21,
+     "treffer": 0.348,
+     "pf": 1.07,
+     "max_dd_r": -15.34,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 112,
+     "summe_r": 13.25,
+     "mittel_r": 0.118,
+     "ci95": 0.299,
+     "unten": -0.181,
+     "treffer": 0.357,
+     "pf": 1.19,
+     "max_dd_r": -19.82,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 127,
+     "summe_r": -10.51,
+     "mittel_r": -0.083,
+     "ci95": 0.237,
+     "unten": -0.32,
+     "treffer": 0.331,
+     "pf": 0.87,
+     "max_dd_r": -22.77,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 118,
+     "summe_r": 2.11,
+     "mittel_r": 0.018,
+     "ci95": 0.264,
+     "unten": -0.246,
+     "treffer": 0.331,
+     "pf": 1.03,
+     "max_dd_r": -17.9,
+     "verluste_in_folge": 19,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 122,
+     "summe_r": -19.97,
+     "mittel_r": -0.164,
+     "ci95": 0.259,
+     "unten": -0.422,
+     "treffer": 0.311,
+     "pf": 0.77,
+     "max_dd_r": -34.78,
+     "verluste_in_folge": 17,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "einstand": 67,
+    "stop": 310,
+    "ungueltig": 56,
+    "zeit": 171,
+    "ziel": 116
+   },
+   "stunden_median": 48.0,
+   "mc_dd_oos_1pct": {
+    "p50": 36.9,
+    "p95": 46.0
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": true,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  },
+  "B4-X5": {
+   "is": {
+    "n": 350,
+    "summe_r": 23.7,
+    "mittel_r": 0.068,
+    "ci95": 0.148,
+    "unten": -0.08,
+    "treffer": 0.346,
+    "pf": 1.14,
+    "max_dd_r": -27.35,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos": {
+    "n": 375,
+    "summe_r": -10.34,
+    "mittel_r": -0.028,
+    "ci95": 0.176,
+    "unten": -0.203,
+    "treffer": 0.307,
+    "pf": 0.95,
+    "max_dd_r": -41.87,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "gesamt": {
+    "n": 725,
+    "summe_r": 13.35,
+    "mittel_r": 0.018,
+    "ci95": 0.115,
+    "unten": -0.097,
+    "treffer": 0.326,
+    "pf": 1.04,
+    "max_dd_r": -41.87,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "oos_kosten_0_3": {
+    "n": 375,
+    "summe_r": 23.84,
+    "mittel_r": 0.064,
+    "ci95": 0.176,
+    "unten": -0.113,
+    "treffer": 0.315,
+    "pf": 1.13,
+    "max_dd_r": -34.04,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "long_oos": {
+    "n": 193,
+    "summe_r": 10.01,
+    "mittel_r": 0.052,
+    "ci95": 0.269,
+    "unten": -0.218,
+    "treffer": 0.337,
+    "pf": 1.1,
+    "max_dd_r": -27.91,
+    "verluste_in_folge": 10,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "short_oos": {
+    "n": 182,
+    "summe_r": -20.35,
+    "mittel_r": -0.112,
+    "ci95": 0.222,
+    "unten": -0.334,
+    "treffer": 0.275,
+    "pf": 0.82,
+    "max_dd_r": -27.49,
+    "verluste_in_folge": 22,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "trend": {
+    "bulle": {
+     "n": 345,
+     "summe_r": 20.84,
+     "mittel_r": 0.06,
+     "ci95": 0.164,
+     "unten": -0.104,
+     "treffer": 0.348,
+     "pf": 1.12,
+     "max_dd_r": -32.71,
+     "verluste_in_folge": 15,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "baer": {
+     "n": 216,
+     "summe_r": -1.13,
+     "mittel_r": -0.005,
+     "ci95": 0.247,
+     "unten": -0.253,
+     "treffer": 0.287,
+     "pf": 0.99,
+     "max_dd_r": -41.33,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "seitwaerts": {
+     "n": 126,
+     "summe_r": -5.85,
+     "mittel_r": -0.046,
+     "ci95": 0.218,
+     "unten": -0.264,
+     "treffer": 0.333,
+     "pf": 0.9,
+     "max_dd_r": -21.08,
+     "verluste_in_folge": 21,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "vola": {
+    "niedrig": {
+     "n": 409,
+     "summe_r": 45.07,
+     "mittel_r": 0.11,
+     "ci95": 0.172,
+     "unten": -0.062,
+     "treffer": 0.359,
+     "pf": 1.2,
+     "max_dd_r": -25.42,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "mittel": {
+     "n": 161,
+     "summe_r": -13.42,
+     "mittel_r": -0.083,
+     "ci95": 0.222,
+     "unten": -0.305,
+     "treffer": 0.28,
+     "pf": 0.84,
+     "max_dd_r": -20.46,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "hoch": {
+     "n": 54,
+     "summe_r": -22.96,
+     "mittel_r": -0.425,
+     "ci95": 0.213,
+     "unten": -0.638,
+     "treffer": 0.185,
+     "pf": 0.28,
+     "max_dd_r": -23.44,
+     "verluste_in_folge": 15,
+     "aussage": "signifikant < 0"
+    }
+   },
+   "coins": {
+    "BTC": {
+     "n": 231,
+     "summe_r": 2.45,
+     "mittel_r": 0.011,
+     "ci95": 0.231,
+     "unten": -0.22,
+     "treffer": 0.29,
+     "pf": 1.02,
+     "max_dd_r": -20.44,
+     "verluste_in_folge": 7,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "ETH": {
+     "n": 242,
+     "summe_r": 7.52,
+     "mittel_r": 0.031,
+     "ci95": 0.19,
+     "unten": -0.159,
+     "treffer": 0.351,
+     "pf": 1.06,
+     "max_dd_r": -15.78,
+     "verluste_in_folge": 14,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "SOL": {
+     "n": 252,
+     "summe_r": 3.38,
+     "mittel_r": 0.013,
+     "ci95": 0.18,
+     "unten": -0.167,
+     "treffer": 0.333,
+     "pf": 1.03,
+     "max_dd_r": -22.36,
+     "verluste_in_folge": 12,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "jahre": {
+    "2021": {
+     "n": 130,
+     "summe_r": -0.75,
+     "mittel_r": -0.006,
+     "ci95": 0.21,
+     "unten": -0.216,
+     "treffer": 0.308,
+     "pf": 0.99,
+     "max_dd_r": -10.31,
+     "verluste_in_folge": 8,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2022": {
+     "n": 110,
+     "summe_r": 11.44,
+     "mittel_r": 0.104,
+     "ci95": 0.257,
+     "unten": -0.153,
+     "treffer": 0.382,
+     "pf": 1.25,
+     "max_dd_r": -12.4,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2023": {
+     "n": 110,
+     "summe_r": 13.01,
+     "mittel_r": 0.118,
+     "ci95": 0.307,
+     "unten": -0.189,
+     "treffer": 0.355,
+     "pf": 1.21,
+     "max_dd_r": -27.35,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2024": {
+     "n": 132,
+     "summe_r": -15.26,
+     "mittel_r": -0.116,
+     "ci95": 0.214,
+     "unten": -0.329,
+     "treffer": 0.326,
+     "pf": 0.78,
+     "max_dd_r": -19.26,
+     "verluste_in_folge": 11,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2025": {
+     "n": 119,
+     "summe_r": 14.83,
+     "mittel_r": 0.125,
+     "ci95": 0.302,
+     "unten": -0.177,
+     "treffer": 0.378,
+     "pf": 1.24,
+     "max_dd_r": -13.12,
+     "verluste_in_folge": 6,
+     "aussage": "nicht von 0 unterscheidbar"
+    },
+    "2026": {
+     "n": 124,
+     "summe_r": -9.91,
+     "mittel_r": -0.08,
+     "ci95": 0.383,
+     "unten": -0.463,
+     "treffer": 0.218,
+     "pf": 0.88,
+     "max_dd_r": -39.11,
+     "verluste_in_folge": 13,
+     "aussage": "nicht von 0 unterscheidbar"
+    }
+   },
+   "ausstiege": {
+    "stop": 631,
+    "ungueltig": 8,
+    "zeit": 86
+   },
+   "stunden_median": 39.5,
+   "mc_dd_oos_1pct": {
+    "p50": 33.4,
+    "p95": 44.5
+   },
+   "regeln": {
+    "1_is_positiv": true,
+    "2_oos": false,
+    "3_regime": false,
+    "4_coins": true,
+    "5_mc_dd": false,
+    "6_robust": false
+   },
+   "robustheit": null,
+   "bestanden": false,
+   "hauptkandidat": false,
+   "bestanden_wenn_ausgewaehlt": false
+  }
+ },
+ "hauptkandidat": "B4-X2",
+ "je_coin": {
+  "BTC": {
+   "auswahl": "B4-X2",
+   "is_mittel_r": 0.098,
+   "oos": {
+    "n": 116,
+    "summe_r": 11.82,
+    "mittel_r": 0.102,
+    "ci95": 0.39,
+    "unten": -0.288,
+    "treffer": 0.302,
+    "pf": 1.17,
+    "max_dd_r": -16.93,
+    "verluste_in_folge": 7,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "mc_dd_oos_1pct": {
+    "p50": 16.0,
+    "p95": 23.5
+   },
+   "regel_2": false,
+   "regel_5": true
+  },
+  "ETH": {
+   "auswahl": "B2-X2",
+   "is_mittel_r": 0.113,
+   "oos": {
+    "n": 152,
+    "summe_r": -2.9,
+    "mittel_r": -0.019,
+    "ci95": 0.274,
+    "unten": -0.293,
+    "treffer": 0.27,
+    "pf": 0.97,
+    "max_dd_r": -15.8,
+    "verluste_in_folge": 9,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "mc_dd_oos_1pct": {
+    "p50": 20.4,
+    "p95": 28.7
+   },
+   "regel_2": false,
+   "regel_5": false
+  },
+  "SOL": {
+   "auswahl": "B4-X4",
+   "is_mittel_r": 0.243,
+   "oos": {
+    "n": 126,
+    "summe_r": -14.72,
+    "mittel_r": -0.117,
+    "ci95": 0.238,
+    "unten": -0.355,
+    "treffer": 0.31,
+    "pf": 0.82,
+    "max_dd_r": -19.35,
+    "verluste_in_folge": 8,
+    "aussage": "nicht von 0 unterscheidbar"
+   },
+   "mc_dd_oos_1pct": {
+    "p50": 21.2,
+    "p95": 27.8
+   },
+   "regel_2": false,
+   "regel_5": false
+  }
+ },
+ "trades_pro_jahr": {
+  "B0-X2": 180,
+  "B0-X3": 180,
+  "B0-X4": 185,
+  "B0-X5": 186,
+  "B1-X2": 143,
+  "B1-X3": 143,
+  "B1-X4": 146,
+  "B1-X5": 148,
+  "B2-X2": 147,
+  "B2-X3": 147,
+  "B2-X4": 153,
+  "B2-X5": 153,
+  "B3-X2": 137,
+  "B3-X3": 137,
+  "B3-X4": 140,
+  "B3-X5": 141,
+  "B4-X2": 119,
+  "B4-X3": 119,
+  "B4-X4": 122,
+  "B4-X5": 123
+ },
+ "bestanden": [],
+ "ergebnis": "keine Engine mit belegtem Vorteil"
+}

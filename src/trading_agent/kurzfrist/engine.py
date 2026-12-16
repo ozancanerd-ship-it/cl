@@ -108,10 +108,23 @@ STANDARD: dict[str, dict[str, float]] = {
 GANZZAHL = {"fenster", "bb_n"}
 
 
+#: Ausstiegsmodelle. tp = Ziel in R; be = Einstand ab R; ch = Chandelier-ATR-Faktor;
+#: ch_ab_be = Chandelier erst nach Einstand; teil = (R, Anteil) Teilverkauf.
+AUSSTIEGE: dict[str, dict[str, Any]] = {
+    "X1": {"tp": 2.0, "be": None, "ch": None, "ch_ab_be": False, "teil": None},
+    "X2": {"tp": None, "be": 1.0, "ch": 3.0, "ch_ab_be": True, "teil": None},
+    "X3": {"tp": None, "be": 1.0, "ch": 3.0, "ch_ab_be": True, "teil": (2.0, 0.5)},
+    "X4": {"tp": 3.0, "be": 1.5, "ch": None, "ch_ab_be": False, "teil": None},
+    "X5": {"tp": None, "be": None, "ch": 2.0, "ch_ab_be": False, "teil": None},
+}
+
+
 @dataclass(frozen=True)
 class Kosten:
     seite_pct: float = 0.30
     leih_pct_tag: float = 0.05
+    #: Einstieg per Limit (Retest): nur Gebuehr, keine Slippage
+    limit_pct: float | None = None
 
 
 # ------------------------------------------------------------------ Richtung (4H)
@@ -141,7 +154,10 @@ def richtung_zu_1h(r1: Reihe, r4: Reihe, ri4: np.ndarray, tf: int = H) -> np.nda
 # ------------------------------------------------------------------ Signale (1H)
 
 
-def signale(r1: Reihe, ri: np.ndarray, e: Einstieg) -> tuple[np.ndarray, np.ndarray]:
+def signale(
+    r1: Reihe, ri: np.ndarray, e: Einstieg, tag_ri: np.ndarray | None = None,
+    niveau_aus: list[np.ndarray] | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
     """Gibt (seite, stop) je 1H-Kerze zurueck: seite +1/-1/0, stop als Preis (nan = keiner).
     Der Stop bezieht sich auf den Signalschluss; die Simulation prueft ihn gegen den echten
     Einstieg (naechste 15M-Eroeffnung) und verwirft Trades mit Stop auf der falschen Seite."""
@@ -158,9 +174,22 @@ def signale(r1: Reihe, ri: np.ndarray, e: Einstieg) -> tuple[np.ndarray, np.ndar
         vol_ok = v > p["volfaktor"] * vs
         lang = (c > hoch) & vol_ok & (ri == 1)
         kurz = (c < tief) & vol_ok & (ri == -1)
+        if p.get("bestaetigung"):  # V3 B1: starke Ausbruchskerze
+            spanne = np.where(h - low > 0, h - low, np.nan)
+            koerper = abs(c - r1.o)
+            stark = koerper > 0.5 * a
+            lang &= stark & ((h - c) / spanne <= 0.3)
+            kurz &= stark & ((c - low) / spanne <= 0.3)
+        if p.get("tagestrend") and tag_ri is not None:  # V3 B2
+            lang &= tag_ri == 1
+            kurz &= tag_ri == -1
         seite[lang], seite[kurz] = 1, -1
         stop[lang] = c[lang] - p["atr_stop"] * a[lang]
         stop[kurz] = c[kurz] + p["atr_stop"] * a[kurz]
+        if niveau_aus is not None:
+            nv = np.full(n, np.nan)
+            nv[lang], nv[kurz] = hoch[lang], tief[kurz]
+            niveau_aus.append(nv)
     elif e.art == "E2":
         f = int(p["fenster"])
         tief, hoch = roll_vor(low, f, np.min), roll_vor(h, f, np.max)
@@ -239,6 +268,7 @@ def simuliere(
     bis_ms: int,
     tf: int = H,
     offene: list[dict[str, Any]] | None = None,
+    rd: Reihe | None = None,
 ) -> list[Trade]:
     """``r1`` ist die Setup-Reihe mit Kerzenlaenge ``tf`` (V1: 1H, V2: 4H).
 
@@ -247,8 +277,19 @@ def simuliere(
     ri4 = richtung_4h(r4)
     e50 = ema(r4.c, 50)
     ri1 = richtung_zu_1h(r1, r4, ri4, tf)
-    seite, stop = signale(r1, ri1, e)
+    tag_ri = None
+    if rd is not None and len(rd.t):
+        # Tagestrend (V3 B2): letzter ABGESCHLOSSENER Tag, Schluss gegen EMA20(Tag)
+        ed = ema(rd.c, 20)
+        tri = np.where(rd.c > ed, 1, np.where(rd.c < ed, -1, 0))
+        jd = np.searchsorted(rd.t, r1.t + tf - 86_400_000, side="right") - 1
+        tag_ri = np.where(jd >= 0, tri[np.clip(jd, 0, None)], 0)
+    niveaus: list[np.ndarray] = []
+    seite, stop = signale(r1, ri1, e, tag_ri, niveaus)
+    niveau = niveaus[0] if niveaus else None
+    retest = bool(e.p.get("retest"))
     a1 = atr(r1)
+    X = AUSSTIEGE[ausstieg]
     t15 = r15.t
     trades: list[Trade] = []
     frei_ab = 0  # ms: naechstes Signal erst nach dem letzten Ausstieg
@@ -260,12 +301,38 @@ def simuliere(
         if k >= len(t15) or t15[k] != schluss:
             continue  # Luecke in den Daten: kein Trade statt Schaetzung
         s = int(seite[i])
-        ein = float(r15.o[k])
-        st = float(stop[i])
+        ein_kosten = kosten.seite_pct
+        if retest:
+            # V3 B3: Limit am Ausbruchsniveau, 12 h gueltig; ohne Ruecklauf kein Trade
+            nv = float(niveau[i]) if niveau is not None else float("nan")
+            if not np.isfinite(nv) or not np.isfinite(a1[i]):
+                continue
+            gefuellt = None
+            jj = k
+            while jj < len(t15) and t15[jj] < schluss + 12 * H:
+                if (s == 1 and r15.l[jj] <= nv) or (s == -1 and r15.h[jj] >= nv):
+                    gefuellt = jj
+                    break
+                jj += 1
+            if gefuellt is None:
+                continue
+            k = gefuellt
+            o = float(r15.o[k])
+            ein = min(o, nv) if s == 1 else max(o, nv)  # Limit fuellt zum Niveau oder besser
+            st = ein - s * float({**STANDARD[e.art], **e.p}["atr_stop"]) * float(a1[i])
+            ein_kosten = kosten.limit_pct if kosten.limit_pct is not None else kosten.seite_pct
+        else:
+            ein = float(r15.o[k])
+            st = float(stop[i])
         if not np.isfinite(st) or (s == 1 and st >= ein) or (s == -1 and st <= ein):
             continue
+        start_t = int(t15[k])
         risiko = abs(ein - st) / ein
-        ziel = ein + s * 2 * abs(ein - st) if ausstieg == "X1" else None
+        einheit = abs(ein - st)
+        ziel = ein + s * X["tp"] * einheit if X["tp"] else None
+        teil_kurs = ein + s * X["teil"][0] * einheit if X["teil"] else None
+        teil_anteil = X["teil"][1] if X["teil"] else 0.0
+        teil_preis: float | None = None
         tr = Trade(coin, schluss, s, ein, st, risiko_pct=risiko * 100)
         akt_stop = st
         einstand = False
@@ -285,23 +352,28 @@ def simuliere(
                 raus_preis = float(r15.o[j]) if gap else akt_stop
                 raus_t, grund = t, ("einstand" if einstand and akt_stop == ein else "stop")
                 break
-            # 2) Ziel (X1)
+            # 2) Ziel
             if ziel is not None and ((s == 1 and hi >= ziel) or (s == -1 and lo <= ziel)):
                 raus_preis, raus_t, grund = ziel, t, "ziel"
                 break
+            # 2b) Teilverkauf (V3 X3)
+            if teil_kurs is not None and teil_preis is None and (
+                (s == 1 and hi >= teil_kurs) or (s == -1 and lo <= teil_kurs)
+            ):
+                teil_preis = teil_kurs
             ende_kerze = t + M15
-            # 3) X2: Einstand ab +1 R (gilt ab der naechsten Kerze)
-            if ausstieg == "X2" and not einstand:
-                if (s == 1 and hi >= ein + abs(ein - st)) or (s == -1 and lo <= ein - abs(ein - st)):
+            # 3) Einstand ab be R (gilt ab der naechsten Kerze)
+            if X["be"] is not None and not einstand:
+                if (s == 1 and hi >= ein + X["be"] * einheit) or (s == -1 and lo <= ein - X["be"] * einheit):
                     einstand = True
                     akt_stop = max(akt_stop, ein) if s == 1 else min(akt_stop, ein)
-            # 4) Schluss der Setup-Kerze: Chandelier (X2); 4H-Schluss: Ungueltigkeit
+            # 4) Schluss der Setup-Kerze: Chandelier; 4H-Schluss: Ungueltigkeit
             if ende_kerze % H == 0:
                 i1 = int(np.searchsorted(r1.t, ende_kerze - tf))
                 if ende_kerze % tf == 0 and i1 < len(r1.t) and r1.t[i1] == ende_kerze - tf:
                     bester_schluss = max(bester_schluss, r1.c[i1]) if s == 1 else min(bester_schluss, r1.c[i1])
-                    if ausstieg == "X2" and einstand and np.isfinite(a1[i1]):
-                        ch = bester_schluss - s * 3 * a1[i1]
+                    if X["ch"] and (einstand or not X["ch_ab_be"]) and np.isfinite(a1[i1]):
+                        ch = bester_schluss - s * X["ch"] * a1[i1]
                         akt_stop = max(akt_stop, ch) if s == 1 else min(akt_stop, ch)
                 if ende_kerze % H4 == 0:
                     j4 = int(np.searchsorted(r4.t, ende_kerze - H4))
@@ -317,13 +389,17 @@ def simuliere(
                     "coin": coin, "einstieg_t": schluss, "seite": s, "einstieg": ein,
                     "stop_start": st, "stop": akt_stop, "einstand": einstand,
                     "ziel": ziel, "risiko_pct": risiko * 100, "spaetestens_t": ende,
+                    "teil_verkauft": teil_preis is not None,
                     "letzter_kurs": float(r15.c[-1]) if len(r15.c) else None,
                 })
             break  # Daten zu Ende: offener Trade wird nicht gezaehlt
-        brutto = s * (raus_preis - ein) / ein * 100
+        # Ergebnis: ggf. Teil zum Teilkurs, Rest zum Ausstieg
+        anteil_teil = teil_anteil if teil_preis is not None else 0.0
+        brutto = s * (anteil_teil * (teil_preis or ein) + (1 - anteil_teil) * raus_preis - ein) / ein * 100
         std = (raus_t - schluss) / H
-        k_pct = kosten.seite_pct + kosten.seite_pct * (raus_preis / ein)
-        leih = kosten.leih_pct_tag * std / 24 if s == -1 else 0.0
+        aus_wert = anteil_teil * (teil_preis or ein) / ein + (1 - anteil_teil) * raus_preis / ein
+        k_pct = ein_kosten + kosten.seite_pct * aus_wert
+        leih = kosten.leih_pct_tag * (raus_t - start_t) / H / 24 if s == -1 else 0.0
         netto = brutto - k_pct - leih
         tr.ausstieg, tr.ausstieg_t, tr.grund = raus_preis, raus_t, grund
         tr.brutto_pct, tr.stunden = brutto, std

@@ -48,7 +48,16 @@ def iso(ms: int) -> str:
 VERSIONEN: dict[int, tuple[str, int, dict[str, dict[str, float]]]] = {
     1: ("1h", H, {"E1": {}, "E2": {}, "E3": {}, "E4": {}}),
     2: ("4h", H4, {"E1": {"fenster": 12}, "E4": {"fenster": 30}}),
+    # V3: Bausteine B0..B4 auf V2 E1 (Name -> Parameter, alle Art E1)
+    3: ("4h", H4, {
+        "B0": {"fenster": 12},
+        "B1": {"fenster": 12, "bestaetigung": True},
+        "B2": {"fenster": 12, "tagestrend": True},
+        "B3": {"fenster": 12, "retest": True},
+        "B4": {"fenster": 12, "bestaetigung": True, "tagestrend": True},
+    }),
 }
+AUSSTIEGE_JE_VERSION = {1: ("X1", "X2"), 2: ("X1", "X2"), 3: ("X2", "X3", "X4", "X5")}
 VERSION = 1
 
 
@@ -57,7 +66,8 @@ def lauf(daten: dict[str, dict[str, Reihe]], e: Einstieg, x: str, k: Kosten) -> 
     out = []
     for coin in COINS:
         d = daten[coin]
-        for t in simuliere(coin, d[ebene], d["4h"], d["15m"], e, x, k, START, ENDE, tf):
+        for t in simuliere(coin, d[ebene], d["4h"], d["15m"], e, x, k, START, ENDE, tf,
+                           rd=d.get("1d")):
             out.append({"coin": coin, "t": t.einstieg_t, "seite": t.seite, "r": t.r,
                         "grund": t.grund, "stunden": t.stunden, "risiko_pct": t.risiko_pct,
                         "brutto_pct": t.brutto_pct})
@@ -88,9 +98,11 @@ def main() -> int:
     global VERSION
     VERSION = args.version
     npz = Path(args.npz)
-    daten = {c: {tf: Reihe.aus_npz(npz / f"{c}_{tf}.npz") for tf in ("1h", "4h", "15m")} for c in COINS}
+    daten = {c: {tf: Reihe.aus_npz(npz / f"{c}_{tf}.npz") for tf in ("1h", "4h", "15m", "1d")} for c in COINS}
     btc = Tag(npz / "BTC_1d.npz")
-    k6, k3 = Kosten(0.30, 0.05), Kosten(0.15, 0.05)
+    # Bybit EU: 0,25 % je Seite (Maker = Taker), + 0,05 % Slippage bei Marktorder;
+    # Limit-Einstieg (Retest) nur Gebuehr. Vergleich: 0,1 % Gebuehr.
+    k6, k3 = Kosten(0.30, 0.05, limit_pct=0.25), Kosten(0.15, 0.05, limit_pct=0.10)
 
     def regime(trs: list[dict[str, Any]]) -> None:
         for z in trs:
@@ -101,9 +113,9 @@ def main() -> int:
 
     ergebnisse: dict[str, Any] = {}
     for art, p in VERSIONEN[VERSION][2].items():
-        for x in ("X1", "X2"):
+        for x in AUSSTIEGE_JE_VERSION[VERSION]:
             name = f"{art}-{x}"
-            e = Einstieg(art, p)
+            e = Einstieg("E1" if VERSION == 3 else art, p)
             trs = lauf(daten, e, x, k6)
             regime(trs)
             is_ = [z for z in trs if z["t"] < OOS]
@@ -134,7 +146,7 @@ def main() -> int:
             robust = None
             if all(reg):
                 werte = []
-                for kk in STANDARD[art]:
+                for kk in STANDARD[e.art]:
                     for f in (0.8, 1.2):
                         rv = lauf(daten, variiere(e, kk, f), x, k6)
                         ro = [z["r"] for z in rv if z["t"] >= OOS]
@@ -146,6 +158,7 @@ def main() -> int:
             else:
                 reg.append(False)
             reg = [bool(v) for v in reg]
+            res["_trades"] = trs
             res["regeln"] = dict(zip(["1_is_positiv", "2_oos", "3_regime", "4_coins", "5_mc_dd", "6_robust"], reg, strict=True))
             res["robustheit"] = robust
             res["bestanden"] = all(reg)
@@ -154,13 +167,49 @@ def main() -> int:
             print(f"{name}: IS n={res['is'].get('n')} Ø={res['is'].get('mittel_r')} | OOS n={o.get('n')} "
                   f"Ø={o.get('mittel_r')}±{o.get('ci95')} | bestanden={res['bestanden']}", flush=True)
 
+    zusatz: dict[str, Any] = {}
+    if VERSION == 3:
+        # Haupt-Kandidat: hoechster IS-Durchschnitt (n >= 60) — nur er zaehlt
+        wahl = [(v["is"].get("mittel_r", -9), k) for k, v in ergebnisse.items() if v["is"].get("n", 0) >= 60]
+        haupt = max(wahl)[1] if wahl else None
+        for k, v in ergebnisse.items():
+            v["hauptkandidat"] = k == haupt
+            if k != haupt:
+                v["bestanden_wenn_ausgewaehlt"] = v["bestanden"]
+                v["bestanden"] = False
+        # Je Coin: beste Kombination aus IS (n >= 25), dann einmal OOS
+        je_coin = {}
+        for c in COINS:
+            kand = []
+            for k, v in ergebnisse.items():
+                r_is = [z["r"] for z in v["_trades"] if z["coin"] == c and z["t"] < OOS]
+                if len(r_is) >= 25:
+                    kand.append((sum(r_is) / len(r_is), k))
+            if not kand:
+                continue
+            k = max(kand)[1]
+            r_oos = [z["r"] for z in ergebnisse[k]["_trades"] if z["coin"] == c and z["t"] >= OOS]
+            o = kennzahlen(r_oos)
+            je_coin[c] = {"auswahl": k, "is_mittel_r": round(max(kand)[0], 3), "oos": o,
+                          "mc_dd_oos_1pct": mc_drawdown(r_oos),
+                          "regel_2": bool(o.get("n", 0) >= 30 and o.get("mittel_r", -1) > 0 and o.get("unten", -1) > -0.10)}
+            je_coin[c]["regel_5"] = bool(je_coin[c]["mc_dd_oos_1pct"]["p95"] <= 25.0)
+        zusatz = {"hauptkandidat": haupt, "je_coin": je_coin,
+                  "trades_pro_jahr": {k: round(v["gesamt"].get("n", 0) / 5.9) for k, v in ergebnisse.items()}}
+        print("Hauptkandidat (nur IS gewaehlt):", haupt)
+        for c, v in je_coin.items():
+            print(f"  {c}: {v['auswahl']} IS {v['is_mittel_r']} -> OOS n={v['oos'].get('n')} Ø={v['oos'].get('mittel_r')}±{v['oos'].get('ci95')}")
+    for v in ergebnisse.values():
+        v.pop("_trades", None)
     bestanden = [k for k, v in ergebnisse.items() if v["bestanden"]]
     out = {
         "erzeugt": datetime.now(UTC).isoformat(),
         "version": VERSION,
-        "registrierung": ("docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-2026-12.md" if VERSION == 1
-                          else "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V2-2026-12.md"),
+        "registrierung": {1: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-2026-12.md",
+                          2: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V2-2026-12.md",
+                          3: "docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V3-2026-12.md"}[VERSION],
         "varianten": ergebnisse,
+        **zusatz,
         "bestanden": bestanden,
         "ergebnis": ("Varianten bestanden: " + ", ".join(bestanden)) if bestanden
         else "keine Engine mit belegtem Vorteil",
