@@ -63,3 +63,7 @@ test('Vorschlag: aggressiv nur mit gemessenem Vorteil', () => {
   assert.equal(K.vorschlag({ note: 'A+', n: 40, mittelR: 0.3, bewaehrt: true }).id, 'aggressiv');
   assert.equal(K.vorschlag({ note: 'B', bewaehrt: true }).id, 'vorsichtig');
 });
+
+test('Ohne bestandenen Langzeittest: immer vorsichtig', () => {
+  assert.equal(K.vorschlag({ note: 'A+', n: 40, mittelR: 0.5, bewaehrt: true, validiert: false }).id, 'vorsichtig');
+});

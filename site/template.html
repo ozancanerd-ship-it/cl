@@ -8373,8 +8373,11 @@ function kalkPaket(x){
   }));
   const t = alarmTor(x);
   const art = (t && t.art) || {};
+  // Validiert = Setup hat eine vorab registrierte Langzeitstudie bestanden. Stand 16.12.:
+  // keines (docs/REGIME-STUDIE-2026-12-ERGEBNIS.md). Liste waechst nur mit bestandenen Tests.
+  const VALIDIERTE_SETUPS = [];
   const vs = Kalkulator.vorschlag({ note: w.note, n: art.anzahl, mittelR: art.netto_schnitt_r,
-    bewaehrt: !!art.bewaehrt });
+    bewaehrt: !!art.bewaehrt, validiert: VALIDIERTE_SETUPS.includes(((x.o||{}).setup||{}).name) });
   const wahl = (stufen.find(s => s.id === vs.id) || stufen[0]).k;
   const kurs = o.eurusd && w.einstieg ? w.einstieg / o.eurusd : null;  // Preis in €
   const stueck = kurs ? +(wahl.positionEur / kurs).toPrecision(4) : null;

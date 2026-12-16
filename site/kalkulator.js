@@ -155,6 +155,12 @@ const Kalkulator = (() => {
      Waehlen darf Ozan jede Stufe; der Vorschlag ist eine Auskunft, keine Sperre. */
   function vorschlag(info) {
     const i = info || {};
+    // 16.12.2026: Ohne bestandenen Langzeittest (vorab registriert, Out-of-Sample) wird keine
+    // hoehere Stufe vorgeschlagen — Paper-Zahlen allein reichen nicht (Regime-Studie:
+    // der Paper-Kandidat fiel auf sechs Jahren BTC/ETH/SOL durch).
+    if (i.validiert === false) {
+      return { id: 'vorsichtig', grund: 'Noch kein Setup hat einen Langzeittest (2021–2026, nach Kosten) bestanden — deshalb nur die vorsichtige Stufe als Vorschlag.' };
+    }
     const top = ['A+', 'A'].includes(String(i.note || ''));
     if (top && (i.n || 0) >= 30 && (i.mittelR || 0) > 0.2) {
       return { id: 'aggressiv', grund: `Note ${i.note}, ${i.n} Trades dieser Art, im Schnitt ${(i.mittelR).toFixed(2)} R netto.` };
