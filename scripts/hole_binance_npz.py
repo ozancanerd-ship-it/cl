@@ -81,12 +81,13 @@ def main() -> int:
     ap.add_argument("--von", default="2020-09")
     ap.add_argument("--bis", default="2026-11")
     ap.add_argument("--out", default="data/replay/npz")
+    ap.add_argument("--zeitebenen", default=",".join(ZEITEBENEN))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for coin in [c.strip() for c in args.coins.split(",") if c.strip()]:
         sym = f"{coin}{args.quote}"
-        for tf in ZEITEBENEN:
+        for tf in [z.strip() for z in args.zeitebenen.split(",") if z.strip()]:
             alle: list[list[float]] = []
             fehlend = []
             for mo in monate(args.von, args.bis):
