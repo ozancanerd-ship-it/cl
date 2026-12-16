@@ -238,8 +238,12 @@ def simuliere(
     von_ms: int,
     bis_ms: int,
     tf: int = H,
+    offene: list[dict[str, Any]] | None = None,
 ) -> list[Trade]:
-    """``r1`` ist die Setup-Reihe mit Kerzenlaenge ``tf`` (V1: 1H, V2: 4H)."""
+    """``r1`` ist die Setup-Reihe mit Kerzenlaenge ``tf`` (V1: 1H, V2: 4H).
+
+    ``offene``: Liste, in die eine am Datenende noch offene Position geschrieben wird
+    (Paper-Betrieb). Im Backtest bleibt sie ``None`` — offene Trades zaehlen dort nicht."""
     ri4 = richtung_4h(r4)
     e50 = ema(r4.c, 50)
     ri1 = richtung_zu_1h(r1, r4, ri4, tf)
@@ -308,6 +312,13 @@ def simuliere(
                         break
             j += 1
         if raus_preis is None:
+            if offene is not None:
+                offene.append({
+                    "coin": coin, "einstieg_t": schluss, "seite": s, "einstieg": ein,
+                    "stop_start": st, "stop": akt_stop, "einstand": einstand,
+                    "ziel": ziel, "risiko_pct": risiko * 100, "spaetestens_t": ende,
+                    "letzter_kurs": float(r15.c[-1]) if len(r15.c) else None,
+                })
             break  # Daten zu Ende: offener Trade wird nicht gezaehlt
         brutto = s * (raus_preis - ein) / ein * 100
         std = (raus_t - schluss) / H

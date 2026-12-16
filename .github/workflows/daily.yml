@@ -462,6 +462,16 @@ jobs:
           PYTHONPATH: src
         run: python scripts/build_site.py --out _site
 
+      # Paper-Phase der Kurzfrist-Engine (ab 17.12.2026): 4H-Ausbruch auf BTC, ETH, SOL.
+      # TEST — keine Kaufempfehlung, kein Push. Derselbe Code wie der Backtest.
+      - name: Kurzfrist-Paper
+        if: env.LAUF != 'waechter'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          PYTHONPATH: src
+        run: python -m trading_agent.kurzfrist.paper --stand data/repository_real/live/kurzfrist_paper.json --web web/kurzfrist_paper.json
+
       - name: Journal sichern
         if: env.LAUF != 'waechter' || steps.wache_licht.outputs.geaendert == '1' || steps.depot_licht.outputs.geaendert == '1'
         run: |
@@ -492,7 +502,8 @@ jobs:
                    data/repository_real/live/alerts.jsonl \
                    data/repository_real/live/trend_swing_forward.json \
                    data/repository_real/live/gold_s9_stand.json \
-                   data/repository_real/live/daytrade_stand.json; do
+                   data/repository_real/live/daytrade_stand.json \
+                   data/repository_real/live/kurzfrist_paper.json; do
             if [ -f "$f" ]; then git add -f "$f"; else echo "  (noch nicht vorhanden: $f)"; fi
           done
           if git diff --cached --quiet; then

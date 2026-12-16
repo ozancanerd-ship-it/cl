@@ -810,6 +810,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .kalk td.vs{background:rgba(80,200,140,.08)}
 .kalkbox .fg b{font-size:12.5px}
 .kalkbox .fg ul{margin:3px 0 6px 18px;padding:0;font-size:12px}
+.kalkbox > p > ul, .kalkbox > ul{margin:4px 0 6px 18px;padding:0;font-size:12.5px}
 .kalkbox .lnk{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 </style>
 </head>
@@ -1069,6 +1070,7 @@ function kuerzel(sym){ return String(sym||'').replace(/-YFD$/,'').replace(/USDT$
 let PF = null;
 let NB = null;                // notenbanken.json — Fed/EZB/BoE-Beschluesse
 let WA = null;                // waechter.json — laeuft der Depot-Waechter auf GitHub?
+let KP = null;                // kurzfrist_paper.json — Paper-Phase der Kurzfrist-Engine (TEST)
 let ZM = null;                 // chatgpt_meinung.json — Zweitmeinung von ChatGPT (falls eingerichtet)
 let GD = null;                 // day_trading.json — Gold-Swing S9 (experimentell, Alarme mit 🧪)
 let DTW = null;                // daytrade.json — Tageshandel: Krypto-Ausbruchswelle + Gold-Ausbruch
@@ -1201,6 +1203,10 @@ async function ladeScan(){
     const rp = await fetch('performance.json?v=' + Date.now(), {cache:'no-store'});
     PF = rp.ok ? await rp.json() : null;
   } catch(e){ PF = null; }
+  try {
+    const rkp = await fetch('kurzfrist_paper.json?v=' + Date.now(), {cache:'no-store'});
+    KP = rkp.ok ? await rkp.json() : null;
+  } catch(e){ KP = null; }
   try {
     const rwa = await fetch('waechter.json?v=' + Date.now(), {cache:'no-store'});
     WA = rwa.ok ? await rwa.json() : null;
@@ -8858,6 +8864,45 @@ function einstiegsRangHtml(liste){
   </div>`;
 }
 
+/* ============================================ KURZFRIST-ENGINE · PAPER-PHASE (17.12.)
+
+   Der 4H-Ausbruch-Kandidat laeuft auf neuen Live-Daten mit — als TEST. Er hat den
+   Backtest nach Kosten nicht bestanden; hier wird gemessen, nicht empfohlen. Kein Push,
+   kein Kaufknopf, eindeutig gekennzeichnet. */
+function kurzfristKarte(){
+  if (!KP) return '';
+  const eur = v => v == null ? '—' : num(v, digits(v));
+  const NAMEN = {BTC:'Bitcoin', ETH:'Ethereum', SOL:'Solana'};
+  const ri = r => r === 1 ? '<span class="up">nur Long</span>' : r === -1 ? '<span class="dn">nur Short</span>' : 'keine Richtung — kein Trade';
+  const st = KP.status || {};
+  const zeilen = Object.keys(NAMEN).filter(c => st[c]).map(c => {
+    const x = st[c];
+    const ausl = x.richtung === 1 ? `4H-Schluss über ${eur(x.ausbruch_oben)} $ mit erhöhtem Volumen`
+      : x.richtung === -1 ? `4H-Schluss unter ${eur(x.ausbruch_unten)} $ mit erhöhtem Volumen` : '—';
+    return `<tr><th>${NAMEN[c]}</th><td>${eur(x.kurs)} $</td><td>${ri(x.richtung)}</td><td style="text-align:left;white-space:normal">${ausl}</td></tr>`;
+  }).join('');
+  const offen = (KP.offen || []).map(o => {
+    const r = o.letzter_kurs ? o.seite * (o.letzter_kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start) : null;
+    return `<li><b>${NAMEN[o.coin]||o.coin} ${o.seite===1?'Long':'Short'}</b> · Einstieg ${eur(o.einstieg)} $ · Stop jetzt ${eur(o.stop)} $${o.einstand?' (Einstand gesichert)':''}
+      · Stand ${r==null?'—':(r>=0?'+':'')+num(r,2)+' R'} brutto · spätestens raus ${new Date(o.spaetestens_t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</li>`;
+  }).join('');
+  const GR = {stop:'Stop', einstand:'Einstand', zeit:'4 Tage um', ungueltig:'Setup ungültig', ziel:'Ziel'};
+  const fertig = (KP.trades || []).slice(-10).reverse().map(t =>
+    `<li>${new Date(t.einstieg_t).toLocaleDateString('de-DE')} · ${NAMEN[t.coin]||t.coin} ${t.seite===1?'Long':'Short'} · ${GR[t.grund]||t.grund} nach ${num(t.stunden,0)} h ·
+      <b class="${t.r>=0?'up':'dn'}">${t.r>=0?'+':''}${num(t.r,2)} R</b> <small>(bei 0,1 % Gebühr ${t.r_kosten_niedrig>=0?'+':''}${num(t.r_kosten_niedrig,2)} R)</small></li>`).join('');
+  const b = KP.bilanz || {};
+  return `<div class="erw kalkbox" style="border:2px dashed var(--ink-3);margin-bottom:14px">
+    <span class="nt">🧪 TEST · Paper-Phase · keine Kaufempfehlung</span>
+    <p><b>${esc(KP.kandidat||'')}</b> — Bitcoin, Ethereum, Solana; Haltedauer bis 4 Tage, Long und Short.
+      ${esc(KP.hinweis||'')}</p>
+    <div style="overflow-x:auto"><table class="kalk"><tr><th></th><td class="kopf">Kurs</td><td class="kopf">Richtung (4H)</td><td class="kopf" style="text-align:left">Test-Auslöser</td></tr>${zeilen}</table></div>
+    <p><b>Offene Test-Positionen:</b> ${offen ? `<ul>${offen}</ul>` : 'keine.'}</p>
+    <p><b>Bilanz seit 17.12.:</b> ${b.n||0} abgeschlossene Test-Trades${b.n?`, Summe ${num(b.summe_r,2)} R, im Schnitt ${num(b.mittel_r,2)} R nach Kosten`:''}. ${esc(b.aussage||'')}</p>
+    ${fertig?`<ul>${fertig}</ul>`:''}
+    <p style="color:var(--ink-3);font-size:11px">Stand ${KP.stand?new Date(KP.stand).toLocaleString('de-DE'):'—'} · ${esc(KP.quelle||'')}${(KP.fehler||[]).length?' · Fehler: '+esc(KP.fehler.join('; ')):''}</p>
+  </div>`;
+}
+
 function zeichneAlarme(){
   // Dieselbe Quelle wie der Markt-Reiter — nicht dieselbe Rechnung noch einmal.
   const signale = [...rangLagen().values()];
@@ -8966,7 +9011,7 @@ function zeichneAlarme(){
 
   h += alarmRegelnBlock();
 
-  $('alarme').innerHTML = h;
+  $('alarme').innerHTML = kurzfristKarte() + h;
   $('alarme').querySelectorAll('[data-sym]').forEach(el=>
     el.addEventListener('click',()=>waehle(el.dataset.sym)));
   $('alarme').querySelectorAll('[data-kauf]').forEach(b=>b.addEventListener('click',e=>{

@@ -1,0 +1,58 @@
+"""Paper-Phase: gleiche Rechnung wie der Backtest, keine doppelten Trades, Hinweis 'TEST'."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from trading_agent.kurzfrist import paper
+from trading_agent.kurzfrist.engine import H4, M15, Einstieg, Reihe, simuliere
+
+
+def _markt(n15: int = 12000, seed: int = 3) -> tuple[np.ndarray, ...]:
+    rng = np.random.default_rng(seed)
+    ret = rng.normal(0.0002, 0.004, n15)
+    c = 100 * np.exp(np.cumsum(ret))
+    o = np.concatenate([[100.0], c[:-1]])
+    h = np.maximum(o, c) * (1 + rng.uniform(0, 0.002, n15))
+    low = np.minimum(o, c) * (1 - rng.uniform(0, 0.002, n15))
+    v = rng.uniform(1, 3, n15) * np.where(rng.uniform(size=n15) < 0.03, 6, 1)
+    t = 1_700_006_400_000 + np.arange(n15, dtype=np.int64) * M15  # 4H-ausgerichtet
+    return t, o, h, low, c, v
+
+
+def _aggregiert(t, o, h, low, c, v, k):
+    n = len(t) // k
+    return (t[: n * k : k], o[: n * k : k], h[: n * k].reshape(n, k).max(1),
+            low[: n * k].reshape(n, k).min(1), c[k - 1 : n * k : k], v[: n * k].reshape(n, k).sum(1))
+
+
+def _holer_fuer(t, o, h, low, c, v):
+    def holer(pair: str, minuten: int):
+        tt, oo, hh, ll, cc, vv = (t, o, h, low, c, v) if minuten == 15 else _aggregiert(t, o, h, low, c, v, 16)
+        rows = [[int(a / 1000), b, d, e, f, 0, g, 1] for a, b, d, e, f, g in zip(tt, oo, hh, ll, cc, vv, strict=True)]
+        return rows[-720:]  # wie Kraken: nur die letzten 720 Kerzen
+    return holer
+
+
+def test_paper_wie_backtest_ohne_doppelte() -> None:
+    t, o, h, low, c, v = _markt()
+    holer = _holer_fuer(t, o, h, low, c, v)
+    start = int(t[0] + 200 * H4)
+    stand: dict = {"start_ms": start}
+    # 10-Minuten-Takt simulieren: viele Laeufe hintereinander
+    for jetzt in range(int(t[0]) + 230 * H4, int(t[-1]), 2 * 3_600_000):
+        teil = [x for x in (t, o, h, low, c, v)]
+        m = teil[0] < jetzt
+        stand = paper.schritt(stand, jetzt, _holer_fuer(*(x[m] for x in teil)))
+    schluessel = [(x["coin"], x["einstieg_t"]) for x in stand["trades"]]
+    assert len(schluessel) == len(set(schluessel)), "keine doppelten Trades"
+    assert stand["hinweis"].startswith("TEST")
+    # Vergleich mit dem Backtest auf denselben Daten (ein Coin)
+    a4 = _aggregiert(t, o, h, low, c, v, 16)
+    r4, r15 = Reihe(*a4), Reihe(t, o, h, low, c, v)
+    bt = simuliere("BTC", r4, r4, r15, Einstieg("E1", {"fenster": 12}), "X2", paper.KOSTEN,
+                   start, int(t[-1]), H4)
+    pt = [x for x in stand["trades"] if x["coin"] == "BTC"]
+    assert bt, "Testdaten sollten Trades erzeugen"
+    assert [x.einstieg_t for x in bt[: len(pt)]] == [x["einstieg_t"] for x in pt]
+    assert np.allclose([x.r for x in bt[: len(pt)]], [x["r"] for x in pt], atol=1e-3)

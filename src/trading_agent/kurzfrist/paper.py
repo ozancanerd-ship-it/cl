@@ -1,0 +1,165 @@
+"""Paper-Phase der Kurzfrist-Engine (Start 17.12.2026) — TEST, keine Kaufempfehlung.
+
+Kandidat: V2 E1 (4H-Ausbruch mit Volumen, nachgezogener Stop), genau wie im Backtest
+(docs/PRAEREGISTRIERUNG-KURZFRIST-ENGINE-V2-2026-12.md). Er hat den Backtest NICHT
+bestanden (OOS -0,06 R nach 0,6 % Kosten); die Paper-Phase misst ihn auf neuen Daten.
+
+Jeder Lauf rechnet mit demselben Code wie der Backtest (``engine.simuliere``) ueber das
+juengste Fenster neu. Abgeschlossene Trades werden gespeichert und nie wieder veraendert;
+die offene Position wird jedes Mal neu bestimmt. Kurse: Kraken (USD), weil Bybit von den
+GitHub-Laeufern aus gesperrt ist. Gebuehr wie Bybit EU: 0,25 % je Seite + 0,05 % Slippage
+(Ergebnis zusaetzlich mit 0,1 % je Seite fuer den Vergleich).
+
+Die Simulation nimmt den Stop- bzw. Ausstiegskurs der 15M-Kerze — so, als waere die Order
+an der Boerse gelegen. Echte Ausfuehrung kann davon abweichen (Slippage ist eingerechnet).
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from trading_agent.kurzfrist.engine import (
+    H4,
+    M15,
+    Einstieg,
+    Kosten,
+    Reihe,
+    atr,
+    richtung_4h,
+    simuliere,
+)
+
+START_MS = int(datetime(2026, 12, 17, tzinfo=UTC).timestamp() * 1000)
+KANDIDAT = {"name": "V2 E1 · 4H-Ausbruch mit Volumen, nachgezogener Stop",
+            "einstieg": "E1", "p": {"fenster": 12}, "ausstieg": "X2"}
+COINS = {"BTC": "XBTUSD", "ETH": "ETHUSD", "SOL": "SOLUSD"}
+KOSTEN = Kosten(0.30, 0.05)
+KOSTEN_NIEDRIG = Kosten(0.15, 0.05)  # Vergleich: 0,1 % Gebuehr + 0,05 % Slippage
+HINWEIS = ("TEST — Paper-Phase. Keine Kaufempfehlung. Der Kandidat hat den Backtest nach "
+           "Kosten nicht bestanden und wird hier auf neuen Daten gemessen.")
+
+Holer = Callable[[str, int], list[list[Any]]]
+
+
+def kraken_holer(pair: str, minuten: int) -> list[list[Any]]:
+    import httpx
+
+    r = httpx.get("https://api.kraken.com/0/public/OHLC",
+                  params={"pair": pair, "interval": minuten}, timeout=30)
+    r.raise_for_status()
+    j = r.json()
+    if j.get("error"):
+        raise RuntimeError(f"Kraken: {j['error']}")
+    res = j["result"]
+    return next(v for k, v in res.items() if k != "last")
+
+
+def zu_reihe(roh: list[list[Any]], kerze_ms: int, jetzt_ms: int) -> Reihe:
+    """Kraken-Zeilen -> Reihe; die noch laufende Kerze faellt weg."""
+    z = [x for x in roh if int(x[0]) * 1000 + kerze_ms <= jetzt_ms]
+    a = np.array([[int(x[0]) * 1000, *(float(x[i]) for i in (1, 2, 3, 4, 6))] for x in z])
+    if not len(a):
+        e = np.array([])
+        return Reihe(e.astype(np.int64), e, e, e, e, e)
+    return Reihe(a[:, 0].astype(np.int64), a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5])
+
+
+def _trade_dict(t: Any, k_niedrig: float) -> dict[str, Any]:
+    return {"coin": t.coin, "einstieg_t": t.einstieg_t, "seite": t.seite,
+            "einstieg": t.einstieg, "stop": t.stop, "ausstieg_t": t.ausstieg_t,
+            "ausstieg": t.ausstieg, "grund": t.grund, "r": round(t.r, 3),
+            "r_kosten_niedrig": round(k_niedrig, 3), "brutto_pct": round(t.brutto_pct, 3),
+            "risiko_pct": round(t.risiko_pct, 3), "stunden": round(t.stunden, 1)}
+
+
+def schritt(stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer) -> dict[str, Any]:
+    stand = dict(stand or {})
+    stand.setdefault("start_ms", START_MS)
+    stand.setdefault("trades", [])
+    bekannt = {(t["coin"], t["einstieg_t"]) for t in stand["trades"]}
+    e = Einstieg(KANDIDAT["einstieg"], KANDIDAT["p"])
+    offen_alle: list[dict[str, Any]] = []
+    status: dict[str, Any] = {}
+    fehler: list[str] = []
+    for coin, pair in COINS.items():
+        try:
+            r4 = zu_reihe(holer(pair, 240), H4, jetzt_ms)
+            r15 = zu_reihe(holer(pair, 15), M15, jetzt_ms)
+        except Exception as ex:  # ein Coin faellt aus, die anderen laufen weiter
+            fehler.append(f"{coin}: {ex}")
+            continue
+        if len(r4.t) < 80 or len(r15.t) < 50:
+            fehler.append(f"{coin}: zu wenige Kerzen")
+            continue
+        letzte = [t for t in stand["trades"] if t["coin"] == coin]
+        von = max(stand["start_ms"], int(r15.t[0]) + 8 * H4)  # Fenster der 15M-Daten
+        if letzte:
+            von = max(von, max(t["ausstieg_t"] for t in letzte) + H4)
+        offene: list[dict[str, Any]] = []
+        neu = simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN, von, jetzt_ms, H4, offene)
+        neu_n = {(t.einstieg_t, t.seite): t for t in
+                 simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN_NIEDRIG, von, jetzt_ms, H4)}
+        for t in neu:
+            if (coin, t.einstieg_t) not in bekannt:
+                tn = neu_n.get((t.einstieg_t, t.seite))
+                stand["trades"].append(_trade_dict(t, tn.r if tn else float("nan")))
+        offen_alle.extend(offene)
+        ri = richtung_4h(r4)
+        a4 = atr(r4)
+        f = int(KANDIDAT["p"]["fenster"])
+        status[coin] = {
+            "kurs": float(r15.c[-1]),
+            "richtung": int(ri[-1]),
+            "ausbruch_oben": float(r4.h[-f:].max()),
+            "ausbruch_unten": float(r4.l[-f:].min()),
+            "volumen_noetig": float(1.5 * r4.v[-20:].mean()),
+            "atr_4h": float(a4[-1]),
+            "letzte_4h": datetime.fromtimestamp((int(r4.t[-1]) + H4) / 1000, UTC).isoformat(),
+        }
+    stand["trades"].sort(key=lambda t: t["einstieg_t"])
+    stand["offen"] = offen_alle
+    stand["status"] = status
+    stand["fehler"] = fehler
+    stand["stand"] = datetime.fromtimestamp(jetzt_ms / 1000, UTC).isoformat()
+    stand["kandidat"] = KANDIDAT["name"]
+    stand["hinweis"] = HINWEIS
+    stand["quelle"] = "Kraken (USD), 4H/15M; Kosten wie Bybit EU 0,25 % je Seite + 0,05 % Slippage"
+    rs = [t["r"] for t in stand["trades"]]
+    stand["bilanz"] = {
+        "n": len(rs),
+        "summe_r": round(sum(rs), 2),
+        "mittel_r": round(sum(rs) / len(rs), 3) if rs else None,
+        "treffer": round(sum(1 for x in rs if x > 0) / len(rs), 3) if rs else None,
+        "aussage": "zu wenige Trades fuer eine Aussage (unter 30)" if len(rs) < 30 else "",
+    }
+    return stand
+
+
+def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--stand", default="data/repository_real/live/kurzfrist_paper.json")
+    ap.add_argument("--web", default="web/kurzfrist_paper.json")
+    a = ap.parse_args()
+    p = Path(a.stand)
+    alt = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    jetzt = int(datetime.now(UTC).timestamp() * 1000)
+    neu = schritt(alt, jetzt)
+    text = json.dumps(neu, ensure_ascii=False, indent=1)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+    Path(a.web).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.web).write_text(text, encoding="utf-8")
+    print(f"Paper: {neu['bilanz']['n']} abgeschlossen, {len(neu['offen'])} offen, Fehler: {neu['fehler']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
