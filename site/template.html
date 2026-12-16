@@ -836,7 +836,7 @@ a{color:var(--accent); text-underline-offset:3px}
       <button class="tab" role="tab" aria-selected="false" aria-controls="p8" id="t8">Bilanz</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p9" id="t9">Chat</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p10" id="t10">System</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p11" id="t11">Day-Trading</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p11" id="t11" hidden>Day-Trading</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p12" id="t12">🎓 Lernen</button>
     </div>
   </div>
@@ -2323,6 +2323,9 @@ function zeichneStatus(){
    Tageshandel stand bisher nur im eigenen Reiter, und Gold tauchte vorne gar nicht auf. Eine
    Zeile: Welle, offene Paper-Trades, Gold-Kurs, S9-Zustand, naechster US-Termin. */
 function tageshandelZeile(){
+  /* 16.12.2026: Tageshandel und Gold sind nicht mehr Teil der Strategie (Fokus BTC/ETH/SOL
+     ueber Bybit EU). Die Zeile bleibt im Code, bis der Umbau der Oberflaeche sie entfernt. */
+  return '';
   if (!DTW && !GD) return '';
   const w = DTW || {};
   const welle = w.welle || 0, min = w.min_welle || 12;

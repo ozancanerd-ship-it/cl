@@ -256,6 +256,12 @@ KERN_COINS: tuple[str, ...] = (
     "BCH",
 )
 
+#: Fokus-Universum (16.12.2026, Strategiewechsel): nur noch die Kernmaerkte, die ueber
+#: Bybit EU gehandelt werden. Altcoins, Gold und Aktien-Signale sind raus — weitere Werte
+#: kommen erst dazu, wenn die Recherche (Liquiditaet, Spread, Eignung, Bybit-EU-Margin)
+#: sie begruendet. ``--universum breit`` stellt das alte Verhalten wieder her.
+FOKUS_COINS: tuple[str, ...] = ("BTC", "ETH", "SOL")
+
 #: Fenster fuer Yahoo: kein natives H4, also muss M5 lang genug sein, damit die
 #: MTF-Schicht H4 daraus bilden kann (55 Tage M5 ≈ 330 H4-Kerzen).
 FENSTER_YAHOO = {
@@ -320,7 +326,9 @@ def _bewerter_mit_makro(lage: MacroLage | None, klasse: str) -> Any:
     return bewerte
 
 
-async def _krypto_quelle(limit: int) -> tuple[Any, str, list[Any], Any]:
+async def _krypto_quelle(
+    limit: int, fokus: tuple[str, ...] | None = None
+) -> tuple[Any, str, list[Any], Any]:
     """Bybit versuchen, sonst Kraken. Gibt Anbieter, Name, Universum und Bericht zurueck."""
     from trading_agent.data.providers.bybit_public import BybitPublicDataProvider
     from trading_agent.data.providers.kraken import KrakenDataProvider
@@ -344,6 +352,10 @@ async def _krypto_quelle(limit: int) -> tuple[Any, str, list[Any], Any]:
                     immer_dabei=tuple(f"{c}{quote}" for c in KERN_COINS),
                 ),
             )
+            if eintraege and fokus:
+                erlaubt = {f"{c}{quote}" for c in fokus}
+                eintraege = [e for e in eintraege if e.instrument in erlaubt]
+                print(f"  Fokus-Universum: {', '.join(e.instrument for e in eintraege)}")
             if eintraege:
                 print(f"  Quelle: {name} ({quote})")
                 return prov, name, eintraege, bericht
@@ -356,7 +368,11 @@ async def _krypto_quelle(limit: int) -> tuple[Any, str, list[Any], Any]:
 
 
 async def _krypto(
-    profil: Profil, limit: int, verarbeite: Any, lage: MacroLage | None
+    profil: Profil,
+    limit: int,
+    verarbeite: Any,
+    lage: MacroLage | None,
+    fokus: tuple[str, ...] | None = None,
 ) -> tuple[list[Any], dict[str, Any], str | None]:
     # Kraken statt Binance — und in Euro.
     #
@@ -379,7 +395,7 @@ async def _krypto(
     # kommt das groessere und billigere Universum; geht es nicht, uebernimmt Kraken mit
     # Euro-Paaren. Welcher Weg es war, steht danach im Scan und in der App — eine
     # Ausweichloesung, die niemand sieht, ist eine Falle.
-    prov, quelle, eintraege, bericht = await _krypto_quelle(limit)
+    prov, quelle, eintraege, bericht = await _krypto_quelle(limit, fokus)
     try:
         namen = [e.instrument for e in eintraege]
         zusatz = {e.instrument: e.as_dict() for e in eintraege}
@@ -975,7 +991,20 @@ async def main() -> int:
             "nur zu Boersenzeiten."
         ),
     )
+    ap.add_argument(
+        "--universum",
+        choices=["fokus", "breit"],
+        default="fokus",
+        help=(
+            "fokus (Standard seit 16.12.): nur BTC, ETH, SOL — keine Altcoins, kein Gold, "
+            "keine Aktien. breit: das alte Universum."
+        ),
+    )
     args = ap.parse_args()
+    fokus = FOKUS_COINS if args.universum == "fokus" else None
+    if fokus:
+        args.ohne_aktien = True
+        print(f"Universum: Fokus ({', '.join(fokus)})")
 
     from trading_agent.utils.logging import configure_logging
 
@@ -1118,7 +1147,9 @@ async def main() -> int:
         return True
 
     print("— gold —", flush=True)
-    if not await ueberspringen("gold"):
+    if fokus:
+        print("  (nicht im Fokus-Universum)")
+    elif not await ueberspringen("gold"):
         chancen, info, err = await _gold(profil, schreiber("gold"), lage)
         klassen["gold"] = chancen
         universum["gold"] = info
@@ -1134,7 +1165,7 @@ async def main() -> int:
     aufgaben: dict[str, Any] = {}
     print("— krypto —", flush=True)
     if not await ueberspringen("krypto"):
-        aufgaben["krypto"] = _krypto(profil, args.krypto, schreiber("krypto"), lage)
+        aufgaben["krypto"] = _krypto(profil, args.krypto, schreiber("krypto"), lage, fokus)
     if not args.ohne_aktien:
         print("— aktien —", flush=True)
         if not await ueberspringen("aktien"):
