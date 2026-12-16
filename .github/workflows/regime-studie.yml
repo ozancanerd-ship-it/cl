@@ -1,0 +1,76 @@
+name: Regime-Studie
+
+# Vorab registriert: docs/PRAEREGISTRIERUNG-REGIME-STUDIE-2026-12.md (16.12.2026).
+# Laeuft den unveraenderten Live-Scanner ueber BTC, ETH, SOL von 2021 bis 2026
+# (Binance-Archiv, alle 4 Stunden, nur geschlossene Kerzen) und wertet die Trades nach
+# den festgelegten Regeln aus. Ergebnis wird ins Repo geschrieben.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/regime-studie.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regime-studie
+  cancel-in-progress: false
+
+jobs:
+  studie:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      PYTHONPATH: src
+      NPZ: data/replay/npz
+      LAUF: data/replay/studie-2026-12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Abhaengigkeiten
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt numpy
+      - name: Kerzen-Cache
+        uses: actions/cache@v4
+        with:
+          path: data/replay/npz
+          key: binance-npz-BTC-ETH-SOL-2020-09-2026-11
+      - name: Kerzen holen
+        run: |
+          if [ ! -f "$NPZ/SOL_5m.npz" ]; then
+            python scripts/hole_binance_npz.py --coins BTC,ETH,SOL --von 2020-09 --bis 2026-11 --out "$NPZ"
+          fi
+          ls -la "$NPZ"
+      - name: Phase A — bewerten
+        run: python scripts/signal_replay.py bewerten --npz "$NPZ" --out "$LAUF" --start 2021-01-01T00:00:00+00:00 --ende 2026-11-30T00:00:00+00:00 --takt 4 --prozesse 4
+      - name: Phase B — Wachliste
+        run: python scripts/signal_replay.py wachliste --npz "$NPZ" --out "$LAUF" --start 2021-01-01T00:00:00+00:00 --ende 2026-11-30T00:00:00+00:00 --oos 2024-01-01T00:00:00+00:00 --takt 4
+      - name: Phase C — Vergleich der alten Filter
+        run: python scripts/signal_replay.py auswerten --npz "$NPZ" --out "$LAUF" --oos 2024-01-01T00:00:00+00:00 | tee "$LAUF/phase_c.txt"
+      - name: Auswertung nach Vorab-Registrierung
+        run: python scripts/regime_studie.py --wachen "$LAUF/wachen.json" --npz "$NPZ" --out docs/REGIME-STUDIE-2026-12-ERGEBNIS.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regime-studie
+          path: |
+            data/replay/studie-2026-12/wachen.json
+            data/replay/studie-2026-12/ergebnis.json
+            data/replay/studie-2026-12/phase_c.txt
+            docs/REGIME-STUDIE-2026-12-ERGEBNIS.json
+      - name: Ergebnis sichern
+        run: |
+          git config user.name  "trading-agent[bot]"
+          git config user.email "trading-agent@users.noreply.github.com"
+          gzip -kf "$LAUF/wachen.json"
+          git add -f docs/REGIME-STUDIE-2026-12-ERGEBNIS.json "$LAUF/wachen.json.gz" "$LAUF/ergebnis.json" "$LAUF/phase_c.txt"
+          git commit -m "Regime-Studie: Ergebnis $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+          for i in 1 2 3 4 5; do
+            git push && exit 0
+            git pull --rebase -X theirs --autostash || { git rebase --abort; sleep 5; }
+          done
+          exit 1
