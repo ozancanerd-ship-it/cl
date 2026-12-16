@@ -470,7 +470,9 @@ jobs:
         timeout-minutes: 3
         env:
           PYTHONPATH: src
-        run: python -m trading_agent.kurzfrist.paper --stand data/repository_real/live/kurzfrist_paper.json --web web/kurzfrist_paper.json
+        run: |
+          python -m trading_agent.kurzfrist.paper --kandidat v2 --stand data/repository_real/live/kurzfrist_paper.json --web web/kurzfrist_paper.json
+          python -m trading_agent.kurzfrist.paper --kandidat v3 --stand data/repository_real/live/kurzfrist_paper_v3.json --web web/kurzfrist_paper_v3.json
 
       - name: Journal sichern
         if: env.LAUF != 'waechter' || steps.wache_licht.outputs.geaendert == '1' || steps.depot_licht.outputs.geaendert == '1'
@@ -503,7 +505,8 @@ jobs:
                    data/repository_real/live/trend_swing_forward.json \
                    data/repository_real/live/gold_s9_stand.json \
                    data/repository_real/live/daytrade_stand.json \
-                   data/repository_real/live/kurzfrist_paper.json; do
+                   data/repository_real/live/kurzfrist_paper.json \
+                   data/repository_real/live/kurzfrist_paper_v3.json; do
             if [ -f "$f" ]; then git add -f "$f"; else echo "  (noch nicht vorhanden: $f)"; fi
           done
           if git diff --cached --quiet; then

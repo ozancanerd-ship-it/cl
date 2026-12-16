@@ -36,8 +36,17 @@ from trading_agent.kurzfrist.engine import (
 )
 
 START_MS = int(datetime(2026, 12, 17, tzinfo=UTC).timestamp() * 1000)
-KANDIDAT = {"name": "V2 E1 · 4H-Ausbruch mit Volumen, nachgezogener Stop",
-            "einstieg": "E1", "p": {"fenster": 12}, "ausstieg": "X2"}
+KANDIDATEN = {
+    "v2": {"name": "V2 E1 · 4H-Ausbruch mit Volumen, nachgezogener Stop",
+           "einstieg": "E1", "p": {"fenster": 12}, "ausstieg": "X2",
+           "backtest": "Prüfung 2024–2026: −0,06 R je Trade nach Kosten (nicht bestanden)"},
+    # V3-Hauptkandidat (docs/KURZFRIST-ENGINE-V3-2026-12-ERGEBNIS.md), laeuft daneben
+    "v3": {"name": "V3 B4-X2 · 4H-Ausbruch mit starker Kerze und Tagestrend, nachgezogener Stop",
+           "einstieg": "E1", "p": {"fenster": 12, "bestaetigung": True, "tagestrend": True},
+           "ausstieg": "X2",
+           "backtest": "Prüfung 2024–2026: +0,02 R je Trade nach Kosten (nicht bestanden, zu unsicher)"},
+}
+KANDIDAT = KANDIDATEN["v2"]
 COINS = {"BTC": "XBTUSD", "ETH": "ETHUSD", "SOL": "SOLUSD"}
 KOSTEN = Kosten(0.30, 0.05)
 KOSTEN_NIEDRIG = Kosten(0.15, 0.05)  # Vergleich: 0,1 % Gebuehr + 0,05 % Slippage
@@ -78,7 +87,11 @@ def _trade_dict(t: Any, k_niedrig: float) -> dict[str, Any]:
             "risiko_pct": round(t.risiko_pct, 3), "stunden": round(t.stunden, 1)}
 
 
-def schritt(stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer) -> dict[str, Any]:
+def schritt(
+    stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer,
+    kandidat: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    KANDIDAT = kandidat or KANDIDATEN["v2"]  # noqa: N806
     stand = dict(stand or {})
     stand.setdefault("start_ms", START_MS)
     stand.setdefault("trades", [])
@@ -91,6 +104,7 @@ def schritt(stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer) -
         try:
             r4 = zu_reihe(holer(pair, 240), H4, jetzt_ms)
             r15 = zu_reihe(holer(pair, 15), M15, jetzt_ms)
+            rd = zu_reihe(holer(pair, 1440), 86_400_000, jetzt_ms) if KANDIDAT["p"].get("tagestrend") else None
         except Exception as ex:  # ein Coin faellt aus, die anderen laufen weiter
             fehler.append(f"{coin}: {ex}")
             continue
@@ -102,9 +116,9 @@ def schritt(stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer) -
         if letzte:
             von = max(von, max(t["ausstieg_t"] for t in letzte) + H4)
         offene: list[dict[str, Any]] = []
-        neu = simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN, von, jetzt_ms, H4, offene)
+        neu = simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN, von, jetzt_ms, H4, offene, rd=rd)
         neu_n = {(t.einstieg_t, t.seite): t for t in
-                 simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN_NIEDRIG, von, jetzt_ms, H4)}
+                 simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN_NIEDRIG, von, jetzt_ms, H4, rd=rd)}
         for t in neu:
             if (coin, t.einstieg_t) not in bekannt:
                 tn = neu_n.get((t.einstieg_t, t.seite))
@@ -128,6 +142,7 @@ def schritt(stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer) -
     stand["fehler"] = fehler
     stand["stand"] = datetime.fromtimestamp(jetzt_ms / 1000, UTC).isoformat()
     stand["kandidat"] = KANDIDAT["name"]
+    stand["backtest"] = KANDIDAT.get("backtest", "")
     stand["hinweis"] = HINWEIS
     stand["quelle"] = "Kraken (USD), 4H/15M; Kosten wie Bybit EU 0,25 % je Seite + 0,05 % Slippage"
     rs = [t["r"] for t in stand["trades"]]
@@ -147,11 +162,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stand", default="data/repository_real/live/kurzfrist_paper.json")
     ap.add_argument("--web", default="web/kurzfrist_paper.json")
+    ap.add_argument("--kandidat", default="v2", choices=sorted(KANDIDATEN))
     a = ap.parse_args()
     p = Path(a.stand)
     alt = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     jetzt = int(datetime.now(UTC).timestamp() * 1000)
-    neu = schritt(alt, jetzt)
+    neu = schritt(alt, jetzt, kandidat=KANDIDATEN[a.kandidat])
     text = json.dumps(neu, ensure_ascii=False, indent=1)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text, encoding="utf-8")
