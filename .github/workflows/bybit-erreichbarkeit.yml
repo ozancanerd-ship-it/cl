@@ -1,0 +1,31 @@
+name: Bybit-Erreichbarkeit
+
+# 16.12.2026: Bevor die lesende Bybit-Anbindung in GitHub Actions gebaut wird, muss klar
+# sein, ob die Laeufer Bybit ueberhaupt erreichen. Der Krypto-Scan bekommt von
+# api.bybit.com seit Wochen HTTP 403 (CloudFront-Laendersperre) und faellt auf Kraken
+# zurueck. Dieser Lauf prueft nur oeffentliche Endpunkte, ohne Schluessel.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/bybit-erreichbarkeit.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Endpunkte pruefen
+        run: |
+          echo "Laeufer: $(curl -s --max-time 10 https://ipinfo.io/country || echo unbekannt)"
+          for u in https://api.bybit.eu/v5/market/time \
+                   https://api.bytick.eu/v5/market/time \
+                   https://api-testnet.bybit.eu/v5/market/time \
+                   https://api.bybit.com/v5/market/time; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$u")
+            echo "$code  $u"
+          done
