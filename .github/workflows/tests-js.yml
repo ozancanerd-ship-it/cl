@@ -1,0 +1,31 @@
+name: JS-Tests
+
+# Kalkulator (App) und Bybit-Worker: dieselben Tests wie lokal, bei jedem Push.
+on:
+  push:
+    branches: [main]
+    paths: ["site/kalkulator.js", "tests/js/**", "worker/**", ".github/workflows/tests-js.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Tests
+        env:
+          PYTHONPATH: src
+        run: |
+          export PY_SIGN=$(python -c "from trading_agent.data.providers.bybit_account import sign_v5; print(sign_v5('1700000000000','KEY','5000','accountType=UNIFIED','geheim'))")
+          node --test tests/js/kalkulator.test.mjs worker/test/bybit.test.mjs
