@@ -20,6 +20,7 @@ dependencies = [
   "tzdata>=2024.1",
   "httpx>=0.27",        # REST clients (Kraken Pro, Bybit v5 public, FRED, ...)
   "websockets>=13",     # live WS market data (Kraken, Bybit)
+  "numpy>=1.26",        # Kurzfrist-Engine (Backtest + Paper-Phase)
 ]
 # NOTE: MetaTrader5 (Pepperstone gold) is Windows-only and needs the MT5 terminal + account.
 # It is NOT a hard dependency; the adapter imports it lazily. Install separately on Windows:
