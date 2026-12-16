@@ -456,12 +456,6 @@ jobs:
           python scripts/depot_wache.py --live --send --oeffentlich /tmp/waechter.json \
             --seite "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
 
-      - name: Web-App bauen
-        if: env.LAUF != 'waechter'
-        env:
-          PYTHONPATH: src
-        run: python scripts/build_site.py --out _site
-
       # Paper-Phase der Kurzfrist-Engine (ab 17.12.2026): 4H-Ausbruch auf BTC, ETH, SOL.
       # TEST — keine Kaufempfehlung, kein Push. Derselbe Code wie der Backtest.
       - name: Kurzfrist-Paper
@@ -473,6 +467,12 @@ jobs:
         run: |
           python -m trading_agent.kurzfrist.paper --kandidat v2 --stand data/repository_real/live/kurzfrist_paper.json --web web/kurzfrist_paper.json
           python -m trading_agent.kurzfrist.paper --kandidat v3 --stand data/repository_real/live/kurzfrist_paper_v3.json --web web/kurzfrist_paper_v3.json
+
+      - name: Web-App bauen
+        if: env.LAUF != 'waechter'
+        env:
+          PYTHONPATH: src
+        run: python scripts/build_site.py --out _site
 
       - name: Journal sichern
         if: env.LAUF != 'waechter' || steps.wache_licht.outputs.geaendert == '1' || steps.depot_licht.outputs.geaendert == '1'

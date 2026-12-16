@@ -56,3 +56,10 @@ def test_fokus_ohne_tageshandel_und_gold() -> None:
     scan = next(s for s in _schritte() if s.get("name") == "Markt scannen")
     assert "--signale fokus" in scan["run"]
     assert "--universum fokus" not in scan["run"]  # Depot-Ueberwachung braucht den breiten Scan
+
+
+def test_kurzfrist_paper_vor_dem_seitenbau() -> None:
+    """Die Paper-Dateien muessen VOR dem Seitenbau entstehen, sonst fehlen sie auf der Seite
+    (17.12.: erster Lauf lieferte 404, weil der Schritt nach 'Web-App bauen' lag)."""
+    namen = [s.get("name") for s in _schritte()]
+    assert namen.index("Kurzfrist-Paper") < namen.index("Web-App bauen")
