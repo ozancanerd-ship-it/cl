@@ -23,9 +23,13 @@ Im Handy-Browser öffnen: `https://trading-bybit.<dein-name>.workers.dev/pruefun
 Ergebnis an Claude schicken (Text oder Screenshot). Es enthält keine Geheimnisse.
 
 ## 5. Erst nach erfolgreichem Test und gelesener Sicherheitsprüfung
-1. **App-Token:** In der App unter Einstellungen erzeugen. Die Funktion folgt im nächsten Schritt, das Token entsteht auf dem Handy. Im Worker unter **Settings → Variables and Secrets → Add** als Typ **Secret** mit Namen `APP_TOKEN` eintragen.
+1. **App-Token:** In der App im Reiter **Depot**, Kasten „Bybit EU · Konto (nur lesen)“: erst „Worker-Adresse eintragen“, dann „App-Token erzeugen“. Das Token entsteht auf dem Handy (32 Byte Zufall) und wird nur einmal angezeigt. Im Worker unter **Settings → Variables and Secrets → Add** als Typ **Secret** mit Namen `APP_TOKEN` eintragen.
 2. **Bybit-Lese-Schlüssel:** bybit.eu → API → neuen Schlüssel „System-generated“, Rechte **Read-Only**, keine Auszahlung. Im Worker als **Secret** eintragen: `BYBIT_API_KEY` und `BYBIT_API_SECRET`.
 3. Nie in den Chat, nie in GitHub.
 
 ## 6. Prüfen
 Die App zeigt danach unter Portfolio das Bybit-Konto: Kontostand, Coins, offene Orders, Gebührenrate und die Resttage des Schlüssels. Bei einem Schlüssel mit Handels- oder Auszahlungsrecht zeigt sie statt Daten eine Warnung.
+
+## Danach in der App
+
+„Verbindung zu Bybit prüfen“ ruft `/pruefung` auf (ohne Schlüssel). „Konto laden“ ruft `/konto` mit dem App-Token auf und zeigt Kontowert, Coins, geliehene Beträge, Gebührenrate laut Konto, offene Orders, letzte Ausführungen und den Schlüsselstatus (nur lesen, Auszahlung gesperrt, Resttage).
