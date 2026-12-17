@@ -831,7 +831,7 @@ a{color:var(--accent); text-underline-offset:3px}
       <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2">Analyse</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3">Portfolio</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p4" id="t4">Sync</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p5" id="t5">Plan</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p5" id="t5" hidden>Plan</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p6" id="t6">Alarme</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p7" id="t7">News</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p8" id="t8">Bilanz</button>
@@ -2461,8 +2461,10 @@ function meineCoinsDaten(){
       status = keinTradeSatz(r);
     }
     const pl = plan.get(basis);
-    const planSatz = pl ? `Big Plan: drin (${num(pl.eur,0)} €)`
-      : (imPlanUniversum.has(basis) ? 'Big Plan: gerade nicht drin' : '');
+    /* 17.12.: Big Plan (langfristige Momentum-Regel) ist nicht mehr Teil der Strategie —
+       kein Hinweis mehr in den Karten. Berechnet wird er nur noch als Datenspur. */
+    const planSatz = '';
+    void pl; void imPlanUniversum;
     const m1 = r && r.zusatz && r.zusatz.renditen ? r.zusatz.renditen.r21 : null;
     return {k, r, depot, kurs, live: !!live, status, kl, planSatz, m1, name: name(k)};
   });
@@ -2516,12 +2518,9 @@ function warumKeinAlarmText(){
   return t;
 }
 function bigPlanText(){
-  if (!P || !(P.positions||[]).length) return 'Der Big Plan (Momentum-Regel) hat gerade keine Positionen.';
-  return `Der **Big Plan** ist die Momentum-Regel im Reiter Plan — kein Chart-Setup, sondern: was über `
-    + `Monate steigt, wird gehalten, nach Schwankung gewichtet. Stand ${String(P.date||'')}: `
-    + `${P.n_long} von ${P.n_total} Werten im Aufwärtstrend.\n\n`
-    + P.positions.map(x => `**${name(x.instrument)}** — ${num(x.eur,0)} € (${x.state==='full'?'voll':'teilweise'})`).join('\n')
-    + '\n\nÄndert sich der Plan (kaufen oder verkaufen), kommt das seit 01.10. auch per Mail und GitHub-App.';
+  return 'Der **Big Plan** (langfristige Momentum-Regel) gehört seit 17.12. nicht mehr zur Strategie: '
+    + 'aktiv gehandelt werden nur Bitcoin, Ethereum und Solana, kurzfristig. Der Plan wird nur noch '
+    + 'im Hintergrund mitgeschrieben und verschickt keine Kauf- oder Verkaufsmeldungen mehr.';
 }
 
 /* Das beste Setup ganz oben, sobald man die App oeffnet. Ozans Endbild aus dem

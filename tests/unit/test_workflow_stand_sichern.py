@@ -63,3 +63,14 @@ def test_kurzfrist_paper_vor_dem_seitenbau() -> None:
     (17.12.: erster Lauf lieferte 404, weil der Schritt nach 'Web-App bauen' lag)."""
     namen = [s.get("name") for s in _schritte()]
     assert namen.index("Kurzfrist-Paper") < namen.index("Web-App bauen")
+
+
+def test_big_plan_wird_nicht_mehr_verschickt():
+    """17.12.2026: langfristige Momentum-Regel ist nicht mehr Teil der Strategie.
+    Sie darf berechnet werden, aber keine Kauf-/Verkauf-Meldungen mehr verschicken."""
+    from pathlib import Path
+
+    wf = (Path(__file__).resolve().parents[2] / ".github/workflows/daily.yml").read_text(encoding="utf-8")
+    assert "daily_report.py --send" not in wf
+    tpl = (Path(__file__).resolve().parents[2] / "site/template.html").read_text(encoding="utf-8")
+    assert 'id="t5" hidden>Plan<' in tpl

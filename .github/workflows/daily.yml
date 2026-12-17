@@ -16,7 +16,7 @@
 # Was hier laeuft, ist genau dasselbe wie lokal:
 #   1. tsmom_forward.py --source api   holt die Historie direkt bei Binance/Yahoo
 #      (das Repo mit den 271 MB Marktdaten liegt NICHT auf GitHub und wird nicht gebraucht)
-#   2. daily_report.py --send          baut den Euro-Plan und schickt ihn per Telegram
+#   2. daily_report.py                 berechnet den Big Plan nur noch (seit 17.12. kein Versand)
 #   3. build_site.py                   erzeugt die Web-App aus derselben Rechnung
 #   4. der Commit sichert die Journalzeile — das ist die Forward-Datenspur, das
 #      wertvollste Ergebnis des ganzen Projekts. Sie darf nicht nur auf einem Mac liegen.
@@ -150,46 +150,18 @@ jobs:
           PYTHONPATH: src
         run: python scripts/trend_swing_forward.py
 
-      - name: Tagesplan schicken
+      # 17.12.2026: Der Big Plan (TSMOM, langfristige Momentum-Regel ueber vier
+      # Anlageklassen) gehoert nicht mehr zur Strategie. Ozan, 16.12.: kein langfristiges
+      # Investment-System, aktive Signale nur fuer BTC/ETH/SOL, alles andere nur
+      # beobachten. Der Plan wird deshalb nur noch berechnet (Forward-Datenspur fuer
+      # spaetere Pruefung) und NICHT mehr verschickt — keine Kauf-/Verkauf-Mails mehr.
+      - name: Tagesplan berechnen (ohne Versand)
         id: report
         if: env.LAUF == 'voll'
         continue-on-error: true
         env:
           PYTHONPATH: src
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          PUSH_ABOS: ${{ secrets.PUSH_ABOS }}
-          # Kauf/Verkauf im Plan geht auch als Issue raus (Mail + GitHub-App) — bis 01.10.
-          # ging der Plan nur an Telegram, das nicht eingerichtet ist.
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Sonntags zusaetzlich ein Wochenstand, auch wenn sich nichts geaendert hat.
-        # Sonst kann es Wochen still bleiben, und dann weiss man nicht, ob nichts passiert
-        # ist oder ob etwas kaputt ist.
-        # 04.10.: seit dem Taktgeber laufen volle Scans wirklich zweimal je Stunde — und
-        # der Wochenstand ging jede halbe Stunde raus. Jetzt nur, wenn in den letzten
-        # sechs Tagen noch keiner verschickt wurde (Protokoll: alerts.jsonl).
-        run: |
-          schon=$(python - <<'PY'
-          import json, datetime as dt, pathlib
-          f = pathlib.Path("data/repository_real/live/alerts.jsonl")
-          grenze = dt.datetime.now(dt.UTC) - dt.timedelta(days=6)
-          n = 0
-          for z in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []):
-              try:
-                  e = json.loads(z)
-                  if str(e.get("title", "")).startswith("Wochenstand") and dt.datetime.fromisoformat(e["ts"]) > grenze:
-                      n += 1
-              except Exception:
-                  pass
-          print(n)
-          PY
-          )
-          if [ "$(date -u +%u)" = "7" ] && [ "$schon" = "0" ]; then
-            python scripts/daily_report.py --send --weekly
-          else
-            python scripts/daily_report.py --send
-          fi
+        run: python scripts/daily_report.py
 
       # Der Gesamtmarkt-Scan. continue-on-error, weil eine stumme Kursquelle die Seite
       # nicht verhindern darf — build_site zeigt dann keine Rangliste statt einer alten.
