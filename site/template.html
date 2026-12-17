@@ -869,6 +869,7 @@ a{color:var(--accent); text-underline-offset:3px}
   </section>
 
   <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <div id="bybit"></div>
     <div id="portfolio"></div>
   </section>
 
@@ -1251,6 +1252,7 @@ async function ladeScan(){
      bedeutet, dass die Daten noch unterwegs sind, ist die gefaehrlichste Falschaussage,
      die diese App machen kann. */
   sicher('Depot', zeichnePortfolio);
+  sicher('Bybit', zeichneBybit);
   pruefeFassung();
   const start = (S.gesamt||[]).find(o=>o.handelbar) || (S.gesamt||[])[0];
   if (start && !AKTIV) waehle(start.instrument, false);
@@ -3341,6 +3343,90 @@ function oppZeile(o, rang){
     </div>
   </div>`;
 }
+
+/* ============================================ BYBIT-KONTO (Stufe B, nur lesen) — 17.12.
+
+   Spricht den eigenen Cloudflare-Worker an (docs/EINRICHTUNG-CLOUDFLARE-WORKER.md).
+   Der Bybit-Schluessel liegt NUR im Worker. Auf dem Handy liegen Worker-Adresse und ein
+   zufaelliges App-Token, das hier erzeugt und einmal in Cloudflare eingetragen wird. */
+const BY_URL_KEY = 'bybit_worker_url', BY_TOKEN_KEY = 'bybit_app_token';
+const byGet = k => { try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } };
+const bySet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch(e){} };
+let BY_STAND = { pruefung: null, konto: null, fehler: '', laedt: false, neuesToken: '' };
+
+function byToken(){
+  const a = new Uint8Array(32); crypto.getRandomValues(a);
+  return [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function byAbruf(pfad, mitToken){
+  const url = byGet(BY_URL_KEY).replace(/\/+$/, '');
+  if (!/^https:\/\/[^/]+/.test(url)) throw new Error('Worker-Adresse fehlt oder beginnt nicht mit https://');
+  const h = mitToken ? { Authorization: 'Bearer ' + byGet(BY_TOKEN_KEY) } : {};
+  const r = await fetch(url + pfad, { headers: h, cache: 'no-store' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.fehler && j.fehler.join('; ')) || ('HTTP ' + r.status));
+  return j;
+}
+function zeichneBybit(){
+  const el = $('bybit'); if (!el) return;
+  const url = byGet(BY_URL_KEY), tok = byGet(BY_TOKEN_KEY);
+  const k = BY_STAND.konto, p = BY_STAND.pruefung;
+  const eurusd = (S && S.eurusd) || null;
+  const eur = usd => eurusd ? ` · ≈ ${num(usd / eurusd, 2)} €` : '';
+  let inhalt = '';
+  if (k && k.ok && k.konto){
+    const sch = k.schluessel || {};
+    inhalt = `<p><b>Kontowert:</b> ${num(k.konto.gesamtUsd, 2)} $${eur(k.konto.gesamtUsd)} · verfügbar ${num(k.konto.verfuegbarUsd, 2)} $</p>
+      <div style="overflow-x:auto"><table class="kalk"><tr><th></th><td class="kopf">Menge</td><td class="kopf">Wert $</td><td class="kopf">geliehen</td></tr>
+      ${(k.konto.coins||[]).map(c => `<tr><th>${esc(c.coin)}</th><td>${num(c.menge, 6)}</td><td>${num(c.usd, 2)}</td><td>${c.geliehen ? num(c.geliehen, 6) : '—'}</td></tr>`).join('')}</table></div>
+      <p><b>Gebühr laut Konto (Spot):</b> ${k.gebuehr ? `Maker ${num(k.gebuehr.maker*100, 3)} % · Taker ${num(k.gebuehr.taker*100, 3)} %` : 'nicht gelesen'}</p>
+      <p><b>Offene Orders:</b> ${(k.orders||[]).length ? (k.orders||[]).map(o => `${esc(o.symbol)} ${esc(o.seite)} ${num(o.menge, 6)} @ ${num(o.preis, 2)}${o.ausloeser ? ' (Auslöser ' + num(o.ausloeser, 2) + ')' : ''}`).join(' · ') : 'keine'}</p>
+      <p><b>Letzte Ausführungen:</b> ${(k.ausfuehrungen||[]).slice(0, 8).map(f => `${new Date(f.zeit).toLocaleDateString('de-DE')} ${esc(f.symbol)} ${esc(f.seite)} ${num(f.menge, 6)} @ ${num(f.preis, 2)} (Gebühr ${num(f.gebuehr, 6)} ${esc(f.gebuehrCoin||'')})`).join('<br>') || 'keine'}</p>
+      <p style="font-size:12px;color:var(--ink-3)">Schlüssel: ${sch.nurLesen ? 'nur lesen ✓' : '⚠ nicht nur lesen'} · Auszahlung ${sch.auszahlung ? '⚠ erlaubt' : 'gesperrt ✓'} · ${sch.restTage != null ? 'läuft ab in ' + sch.restTage + ' Tagen' : ''} · Stand ${new Date(k.zeit).toLocaleString('de-DE')}</p>
+      ${(k.fehler||[]).length ? `<p class="dn" style="font-size:12px">${esc(k.fehler.join('; '))}</p>` : ''}`;
+  } else if (k && !k.ok){
+    inhalt = `<p class="dn">${esc((k.fehler||[]).join('; '))}</p>`;
+  }
+  el.innerHTML = `<div class="erw kalkbox" style="margin-bottom:14px">
+    <span class="nt">Bybit EU · Konto (nur lesen)</span>
+    ${!url ? `<p>Noch nicht verbunden. Erst den Worker einrichten (Anleitung im Projekt), dann hier die Adresse eintragen.</p>` : ''}
+    <p style="font-size:12px">Worker: ${url ? esc(url) : '—'} · App-Token: ${tok ? 'gesetzt' : 'fehlt'}</p>
+    <p>
+      <button class="lnk" data-by="url">Worker-Adresse ${url ? 'ändern' : 'eintragen'}</button> ·
+      <button class="lnk" data-by="token">${tok ? 'neues App-Token' : 'App-Token erzeugen'}</button> ·
+      <button class="lnk" data-by="pruefung">Verbindung zu Bybit prüfen</button>
+      ${url && tok ? ' · <button class="lnk" data-by="konto">Konto laden</button>' : ''}
+    </p>
+    ${BY_STAND.neuesToken ? `<p><b>Neues App-Token — jetzt in Cloudflare als Secret <code>APP&#95;TOKEN</code> eintragen:</b><br>
+      <code style="word-break:break-all;user-select:all">${BY_STAND.neuesToken}</code><br>
+      <small>Wird nur einmal angezeigt. Nicht in Chats oder Mails kopieren.</small></p>` : ''}
+    ${p ? `<p>Verbindungstest: ${p.ok ? '<span class="up">Bybit EU erreichbar</span>' : '<span class="dn">Bybit EU nicht erreichbar (' + esc(String(p.bybit_eu)) + ')</span>'} · Rechenzentrum ${esc(p.ort||'?')} (${esc(p.land||'?')})</p>` : ''}
+    ${BY_STAND.laedt ? '<p>lädt …</p>' : ''}
+    ${BY_STAND.fehler ? `<p class="dn">${esc(BY_STAND.fehler)}</p>` : ''}
+    ${inhalt}
+  </div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-by]');
+  if (!b) return;
+  const was = b.dataset.by;
+  BY_STAND.fehler = '';
+  if (was === 'url'){
+    const v = prompt('Adresse deines Workers (z. B. https://trading-bybit.NAME.workers.dev):', byGet(BY_URL_KEY));
+    if (v != null) bySet(BY_URL_KEY, v.trim());
+  } else if (was === 'token'){
+    if (byGet(BY_TOKEN_KEY) && !confirm('Neues Token erzeugen? Das alte funktioniert dann nicht mehr, bis du das neue in Cloudflare einträgst.')) return;
+    const t = byToken(); bySet(BY_TOKEN_KEY, t); BY_STAND.neuesToken = t;
+  } else {
+    BY_STAND.laedt = true; zeichneBybit();
+    try {
+      if (was === 'pruefung') BY_STAND.pruefung = await byAbruf('/pruefung', false);
+      if (was === 'konto') { BY_STAND.konto = await byAbruf('/konto', true); BY_STAND.neuesToken = ''; }
+    } catch(err){ BY_STAND.fehler = String(err.message || err); }
+    BY_STAND.laedt = false;
+  }
+  zeichneBybit();
+});
 
 function zeichneRadar(){
   /* 16.12.2026: Aktives Trading nur noch Bitcoin, Ethereum, Solana. Alles andere kommt aus
