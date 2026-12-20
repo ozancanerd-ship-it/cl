@@ -137,7 +137,7 @@
     "weg:ARBUSD:B_PLUS": "2026-12-20T03:27:57.812373+00:00",
     "weg:AUTUSD:B": "2026-12-19T13:28:11.297575+00:00",
     "weg:AXP:B": "2026-12-18T21:06:16.402005+00:00",
-    "weg:BCHUSD:B_PLUS": "2026-12-19T00:39:28.773177+00:00",
+    "weg:BCHUSD:B_PLUS": "2026-12-20T16:23:54.209897+00:00",
     "weg:BLK:B": "2026-12-18T17:36:09.203880+00:00",
     "weg:BNBUSD:B": "2026-12-19T17:44:23.161757+00:00",
     "weg:BNBUSD:B_PLUS": "2026-12-20T06:19:21.483382+00:00",
@@ -164,6 +164,7 @@
     "weg:NPCUSD:B_PLUS": "2026-12-19T19:38:57.749829+00:00",
     "weg:ONDOUSD:B": "2026-12-20T12:48:38.481375+00:00",
     "weg:ONDOUSD:B_PLUS": "2026-12-20T08:27:20.451244+00:00",
+    "weg:OPUSD:B": "2026-12-20T16:23:54.209897+00:00",
     "weg:PENGUUSD:B": "2026-12-19T19:38:57.749829+00:00",
     "weg:PENGUUSD:B_PLUS": "2026-12-19T18:58:52.409043+00:00",
     "weg:PFE:A_MINUS": "2026-12-18T17:09:39.545427+00:00",
@@ -189,7 +190,6 @@
     "weg:VIRTUALUSD:B": "2026-12-19T06:23:54.345252+00:00",
     "weg:VVVUSD:A": "2026-12-20T14:19:29.895348+00:00",
     "weg:VVVUSD:A_MINUS": "2026-12-20T13:41:54.845028+00:00",
-    "weg:VVVUSD:B_PLUS": "2026-12-18T16:19:53.439470+00:00",
     "weg:WLFIUSD:B_PLUS": "2026-12-20T05:20:36.517227+00:00",
     "weg:WMT:B_PLUS": "2026-12-18T19:39:11.027087+00:00",
     "weg:XMRUSD:B_PLUS": "2026-12-20T07:19:17.576772+00:00",
@@ -350,9 +350,9 @@
       "urteil": "NO_TRADE"
     },
     "BCHUSD": {
-      "richtung": "long",
-      "score": 56.6,
-      "urteil": "B_PLUS"
+      "richtung": null,
+      "score": 3.3,
+      "urteil": "NO_TRADE"
     },
     "BCNUSD": {
       "richtung": null,
@@ -505,9 +505,9 @@
       "urteil": "NO_TRADE"
     },
     "DRVUSD": {
-      "richtung": null,
-      "score": 0.0,
-      "urteil": "NO_TRADE"
+      "richtung": "short",
+      "score": 35.9,
+      "urteil": "WATCH"
     },
     "EIGENUSD": {
       "richtung": "short",
@@ -621,7 +621,7 @@
     },
     "HYPEUSD": {
       "richtung": "long",
-      "score": 59.8,
+      "score": 61.2,
       "urteil": "WATCH"
     },
     "IBM": {
@@ -636,7 +636,7 @@
     },
     "ICPUSD": {
       "richtung": "short",
-      "score": 51.9,
+      "score": 51.7,
       "urteil": "WATCH"
     },
     "INITUSD": {
@@ -706,8 +706,8 @@
     },
     "LINKUSD": {
       "richtung": "long",
-      "score": 34.1,
-      "urteil": "NO_TRADE"
+      "score": 38.6,
+      "urteil": "WATCH"
     },
     "LLY": {
       "richtung": "long",
@@ -730,9 +730,9 @@
       "urteil": "WATCH"
     },
     "LTCUSD": {
-      "richtung": "long",
-      "score": 49.5,
-      "urteil": "WATCH"
+      "richtung": null,
+      "score": 5.7,
+      "urteil": "NO_TRADE"
     },
     "LUNAUSD": {
       "richtung": null,
@@ -786,8 +786,8 @@
     },
     "MOVRUSD": {
       "richtung": "short",
-      "score": 34.4,
-      "urteil": "NO_TRADE"
+      "score": 35.9,
+      "urteil": "WATCH"
     },
     "MRK": {
       "richtung": null,
@@ -866,13 +866,13 @@
     },
     "ONDOUSD": {
       "richtung": "short",
-      "score": 46.5,
+      "score": 52.1,
       "urteil": "WATCH"
     },
     "OPUSD": {
       "richtung": "short",
       "score": 48.1,
-      "urteil": "B"
+      "urteil": "WATCH"
     },
     "ORCL": {
       "richtung": "long",
@@ -896,7 +896,7 @@
     },
     "PENGUUSD": {
       "richtung": "long",
-      "score": 44.1,
+      "score": 44.5,
       "urteil": "WATCH"
     },
     "PEP": {
@@ -971,7 +971,7 @@
     },
     "RENDERUSD": {
       "richtung": "short",
-      "score": 53.9,
+      "score": 53.3,
       "urteil": "A_MINUS"
     },
     "RIVERUSD": {
@@ -1061,7 +1061,7 @@
     },
     "STRKUSD": {
       "richtung": "long",
-      "score": 28.3,
+      "score": 27.1,
       "urteil": "WATCH"
     },
     "STXUSD": {
@@ -2146,6 +2146,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "ADBE",
-  "stand": "2026-12-20T16:17:17.014176+00:00",
+  "stand": "2026-12-20T16:23:54.209897+00:00",
   "stumme_klassen": []
 }
