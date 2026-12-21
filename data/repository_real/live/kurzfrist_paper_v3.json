@@ -1,25 +1,27 @@
 {
  "start_ms": 1797465600000,
- "trades": [],
- "offen": [
+ "trades": [
   {
    "coin": "ETH",
    "einstieg_t": 1797652800000,
    "seite": 1,
    "einstieg": 1557.06,
-   "stop_start": 1473.965704488657,
    "stop": 1473.965704488657,
-   "einstand": false,
-   "ziel": null,
-   "risiko_pct": 5.336614871061041,
-   "spaetestens_t": 1797998400000,
-   "teil_verkauft": false,
-   "letzter_kurs": 1481.98
+   "ausstieg_t": 1797863400000,
+   "ausstieg": 1473.965704488657,
+   "grund": "stop",
+   "r": -1.109,
+   "r_kosten_niedrig": -1.055,
+   "r_futures": -1.05,
+   "brutto_pct": -5.337,
+   "risiko_pct": 5.337,
+   "stunden": 58.5
   }
  ],
+ "offen": [],
  "status": {
   "BTC": {
-   "kurs": 44972.3,
+   "kurs": 44659.3,
    "richtung": -1,
    "ausbruch_oben": 47445.0,
    "ausbruch_unten": 44871.8,
@@ -28,7 +30,7 @@
    "letzte_4h": "2026-12-21T12:00:00+00:00"
   },
   "ETH": {
-   "kurs": 1481.98,
+   "kurs": 1472.0,
    "richtung": 1,
    "ausbruch_oben": 1582.49,
    "ausbruch_unten": 1481.01,
@@ -37,7 +39,7 @@
    "letzte_4h": "2026-12-21T12:00:00+00:00"
   },
   "SOL": {
-   "kurs": 57.6,
+   "kurs": 57.33,
    "richtung": 0,
    "ausbruch_oben": 61.52,
    "ausbruch_unten": 57.54,
@@ -47,21 +49,21 @@
   }
  },
  "fehler": [],
- "stand": "2026-12-21T14:43:28.004000+00:00",
+ "stand": "2026-12-21T14:50:04.423000+00:00",
  "kandidat": "V3 B4-X2 · 4H-Ausbruch mit starker Kerze und Tagestrend, nachgezogener Stop",
  "backtest": "Prüfung 2024–2026: +0,02 R je Trade mit Bybit-EU-Spotkosten; +0,14 R mit Futures-Kosten (Kraken). Beides nicht bestanden",
  "hinweis": "TEST — Paper-Phase. Keine Kaufempfehlung. Der Kandidat hat den Backtest nach Kosten nicht bestanden und wird hier auf neuen Daten gemessen.",
  "quelle": "Kraken (USD), 4H/15M; Kosten wie Bybit EU 0,25 % je Seite + 0,05 % Slippage",
  "bilanz": {
-  "n": 0,
-  "summe_r": 0,
-  "mittel_r": null,
-  "treffer": null,
+  "n": 1,
+  "summe_r": -1.11,
+  "mittel_r": -1.109,
+  "treffer": 0.0,
   "aussage": "zu wenige Trades fuer eine Aussage (unter 30)"
  },
  "bilanz_futures": {
-  "n": 0,
-  "summe_r": 0,
-  "mittel_r": null
+  "n": 1,
+  "summe_r": -1.05,
+  "mittel_r": -1.05
  }
 }
