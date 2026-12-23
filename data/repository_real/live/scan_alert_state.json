@@ -50,7 +50,6 @@
     "setup:ABBV:B:long": "2026-12-23T15:37:55.683791+00:00",
     "setup:ABBV:B_PLUS:long": "2026-12-22T15:38:02.957389+00:00",
     "setup:ABNB:B_PLUS:long": "2026-12-22T15:38:02.957389+00:00",
-    "setup:ADAUSDT:B_PLUS:short": "2026-12-21T17:23:22.346535+00:00",
     "setup:ADBE:A:short": "2026-12-22T15:07:01.753512+00:00",
     "setup:ADBE:A_MINUS:short": "2026-12-23T16:07:00.062555+00:00",
     "setup:ADBE:B:short": "2026-12-21T20:11:20.807158+00:00",
@@ -68,7 +67,6 @@
     "setup:AXP:B_PLUS:short": "2026-12-22T15:07:01.753512+00:00",
     "setup:BA:B_PLUS:long": "2026-12-22T15:07:01.753512+00:00",
     "setup:BAC:A:short": "2026-12-22T16:08:07.472378+00:00",
-    "setup:BBSOLUSDT:A_MINUS:short": "2026-12-21T17:23:22.346535+00:00",
     "setup:BCHUSD:B:long": "2026-12-22T08:41:13.137293+00:00",
     "setup:BCHUSD:B_PLUS:long": "2026-12-22T06:21:26.930858+00:00",
     "setup:BCHUSDT:B_PLUS:long": "2026-12-23T14:46:04.476382+00:00",
@@ -79,7 +77,6 @@
     "setup:BTCUSD:A_MINUS:short": "2026-12-23T10:57:51.782133+00:00",
     "setup:BTCUSD:B:short": "2026-12-22T02:43:03.314877+00:00",
     "setup:BTCUSD:B_PLUS:short": "2026-12-22T01:13:38.529473+00:00",
-    "setup:BTCUSDT:B_PLUS:short": "2026-12-21T17:23:22.346535+00:00",
     "setup:CCUSD:B:long": "2026-12-21T23:36:22.405236+00:00",
     "setup:CMCSA:B_PLUS:long": "2026-12-22T20:39:08.758816+00:00",
     "setup:COST:A_MINUS:long": "2026-12-23T15:08:26.209321+00:00",
@@ -98,7 +95,6 @@
     "setup:HYPEUSD:A_MINUS:long": "2026-12-23T00:48:39.422427+00:00",
     "setup:HYPEUSD:B_PLUS:long": "2026-12-22T23:45:59.410174+00:00",
     "setup:ICPUSD:B:short": "2026-12-21T17:32:17.611348+00:00",
-    "setup:ICPUSDT:B_PLUS:short": "2026-12-21T17:23:22.346535+00:00",
     "setup:ISRG:B_PLUS:long": "2026-12-23T15:37:55.683791+00:00",
     "setup:JNJ:B_PLUS:short": "2026-12-23T15:08:26.209321+00:00",
     "setup:JPM:A_MINUS:short": "2026-12-22T19:38:05.639385+00:00",
@@ -132,13 +128,11 @@
     "setup:RAREUSD:B_PLUS:short": "2026-12-21T17:47:27.344793+00:00",
     "setup:RENDERUSD:B:short": "2026-12-21T19:53:23.007233+00:00",
     "setup:RENDERUSD:B_PLUS:short": "2026-12-21T17:32:17.611348+00:00",
-    "setup:RENDERUSDT:A_MINUS:short": "2026-12-21T17:23:22.346535+00:00",
     "setup:SBUX:A_MINUS:long": "2026-12-23T16:35:49.360293+00:00",
     "setup:SEIUSD:B:short": "2026-12-21T22:43:34.846632+00:00",
     "setup:SHOP:B_PLUS:long": "2026-12-22T18:11:27.634900+00:00",
     "setup:SNOW:B_PLUS:long": "2026-12-23T15:37:55.683791+00:00",
     "setup:SOLUSD:B_PLUS:short": "2026-12-22T01:13:38.529473+00:00",
-    "setup:SOLUSDT:A_MINUS:short": "2026-12-21T17:23:22.346535+00:00",
     "setup:SPOT:B:long": "2026-12-22T18:36:33.071627+00:00",
     "setup:SPOT:B_PLUS:long": "2026-12-22T14:37:12.357467+00:00",
     "setup:STXUSD:A_MINUS:short": "2026-12-22T18:57:56.376269+00:00",
@@ -158,7 +152,6 @@
     "setup:XLMUSD:B_PLUS:long": "2026-12-22T23:28:03.765616+00:00",
     "setup:XOM:B:long": "2026-12-22T15:07:01.753512+00:00",
     "setup:XOM:B_PLUS:long": "2026-12-22T15:38:02.957389+00:00",
-    "setup:XRPUSDT:B:short": "2026-12-21T17:23:22.346535+00:00",
     "setup:ZECUSD:B_PLUS:short": "2026-12-22T03:27:37.117003+00:00",
     "weg:AAPL:B": "2026-12-22T15:07:01.753512+00:00",
     "weg:AAVEUSD:A_MINUS": "2026-12-22T20:11:50.018290+00:00",
@@ -434,7 +427,7 @@
     },
     "CCUSD": {
       "richtung": "long",
-      "score": 41.4,
+      "score": 41.0,
       "urteil": "WATCH"
     },
     "CHZUSD": {
@@ -583,9 +576,9 @@
       "urteil": "NO_TRADE"
     },
     "FARTCOINUSD": {
-      "richtung": null,
-      "score": 4.6,
-      "urteil": "NO_TRADE"
+      "richtung": "short",
+      "score": 42.8,
+      "urteil": "WATCH"
     },
     "FCX": {
       "richtung": null,
@@ -594,7 +587,7 @@
     },
     "FETUSD": {
       "richtung": "short",
-      "score": 19.6,
+      "score": 21.3,
       "urteil": "NO_TRADE"
     },
     "FIGHTUSD": {
@@ -1104,7 +1097,7 @@
     },
     "STGUSD": {
       "richtung": "short",
-      "score": 31.0,
+      "score": 31.6,
       "urteil": "WATCH"
     },
     "STRKUSD": {
@@ -1114,7 +1107,7 @@
     },
     "STXUSD": {
       "richtung": "short",
-      "score": 49.7,
+      "score": 50.5,
       "urteil": "WATCH"
     },
     "SUIUSD": {
@@ -1262,11 +1255,6 @@
       "score": 7.6,
       "urteil": "NO_TRADE"
     },
-    "WUSD": {
-      "richtung": "short",
-      "score": 42.8,
-      "urteil": "WATCH"
-    },
     "XCNUSD": {
       "richtung": null,
       "score": 1.8,
@@ -1314,7 +1302,7 @@
     },
     "ZIGUSD": {
       "richtung": "short",
-      "score": 50.9,
+      "score": 47.8,
       "urteil": "WATCH"
     },
     "ZROUSD": {
@@ -2204,6 +2192,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "MS",
-  "stand": "2026-12-23T17:19:38.252106+00:00",
+  "stand": "2026-12-23T17:27:20.611972+00:00",
   "stumme_klassen": []
 }
