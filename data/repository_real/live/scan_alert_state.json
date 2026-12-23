@@ -73,7 +73,6 @@
     "setup:BTCUSD:A_MINUS:short": "2026-12-23T10:57:51.782133+00:00",
     "setup:BTCUSD:B:short": "2026-12-22T02:43:03.314877+00:00",
     "setup:BTCUSD:B_PLUS:short": "2026-12-22T01:13:38.529473+00:00",
-    "setup:CCUSD:B:long": "2026-12-21T23:36:22.405236+00:00",
     "setup:CMCSA:B_PLUS:long": "2026-12-22T20:39:08.758816+00:00",
     "setup:COST:A_MINUS:long": "2026-12-23T15:08:26.209321+00:00",
     "setup:DASHUSD:B:long": "2026-12-23T08:16:07.327604+00:00",
@@ -138,6 +137,7 @@
     "setup:XCNUSD:B_PLUS:long": "2026-12-22T23:45:59.410174+00:00",
     "setup:XLMUSD:B:long": "2026-12-23T13:22:51.083726+00:00",
     "setup:XLMUSD:B_PLUS:long": "2026-12-22T23:28:03.765616+00:00",
+    "setup:XMRUSD:B_PLUS:long": "2026-12-23T23:40:55.724424+00:00",
     "setup:XOM:B:long": "2026-12-22T15:07:01.753512+00:00",
     "setup:XOM:B_PLUS:long": "2026-12-22T15:38:02.957389+00:00",
     "setup:XRPUSD:B:long": "2026-12-23T22:42:48.666445+00:00",
@@ -270,8 +270,8 @@
       "urteil": "NO_TRADE"
     },
     "ALGOUSD": {
-      "richtung": null,
-      "score": 6.2,
+      "richtung": "long",
+      "score": 31.0,
       "urteil": "NO_TRADE"
     },
     "AMAT": {
@@ -521,7 +521,7 @@
     },
     "DOTUSD": {
       "richtung": "long",
-      "score": 23.1,
+      "score": 21.8,
       "urteil": "NO_TRADE"
     },
     "DRVUSD": {
@@ -687,6 +687,11 @@
     "KASUSD": {
       "richtung": "long",
       "score": 25.7,
+      "urteil": "NO_TRADE"
+    },
+    "KATUSD": {
+      "richtung": null,
+      "score": 5.0,
       "urteil": "NO_TRADE"
     },
     "KLAC": {
@@ -926,7 +931,7 @@
     },
     "PLUMEUSD": {
       "richtung": "short",
-      "score": 52.3,
+      "score": 46.1,
       "urteil": "WATCH"
     },
     "POLUSD": {
@@ -935,9 +940,9 @@
       "urteil": "NO_TRADE"
     },
     "PONSUSD": {
-      "richtung": null,
-      "score": 4.3,
-      "urteil": "NO_TRADE"
+      "richtung": "long",
+      "score": 41.9,
+      "urteil": "WATCH"
     },
     "PROSUSD": {
       "richtung": null,
@@ -1235,9 +1240,9 @@
       "urteil": "NO_TRADE"
     },
     "XMRUSD": {
-      "richtung": null,
-      "score": 3.8,
-      "urteil": "NO_TRADE"
+      "richtung": "long",
+      "score": 69.3,
+      "urteil": "B_PLUS"
     },
     "XOM": {
       "richtung": "long",
@@ -1266,7 +1271,7 @@
     },
     "ZIGUSD": {
       "richtung": "short",
-      "score": 48.3,
+      "score": 46.7,
       "urteil": "WATCH"
     },
     "ZROUSD": {
@@ -2156,6 +2161,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "MSFT",
-  "stand": "2026-12-23T23:34:17.537904+00:00",
+  "stand": "2026-12-23T23:40:55.724424+00:00",
   "stumme_klassen": []
 }
