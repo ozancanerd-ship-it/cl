@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from trading_agent.kurzfrist import paper
 from trading_agent.kurzfrist.engine import H4, M15, Einstieg, Reihe, simuliere
@@ -56,3 +57,23 @@ def test_paper_wie_backtest_ohne_doppelte() -> None:
     assert bt, "Testdaten sollten Trades erzeugen"
     assert [x.einstieg_t for x in bt[: len(pt)]] == [x["einstieg_t"] for x in pt]
     assert np.allclose([x.r for x in bt[: len(pt)]], [x["r"] for x in pt], atol=1e-3)
+
+
+def test_verlauf_beschreibt_den_trade_ohne_ihn_zu_aendern() -> None:
+    t, o, h, low, c, v = _markt()
+    start = int(t[0] + 200 * H4)
+    stand: dict = {"start_ms": start}
+    for jetzt in range(int(t[0]) + 230 * H4, int(t[-1]), 2 * 3_600_000):
+        m = t < jetzt
+        stand = paper.schritt(stand, jetzt, _holer_fuer(*(x[m] for x in (t, o, h, low, c, v))))
+    mit = [x for x in stand["trades"] if "mfe_r" in x]
+    assert mit, "die 15M-Kerzen reichen im laufenden Betrieb immer bis zum Einstieg"
+    for x in mit:
+        einheit = abs(x["einstieg"] - x["stop"])
+        r_aus = x["seite"] * (x["ausstieg"] - x["einstieg"]) / einheit
+        # Unterwegs mindestens so gut und so schlecht wie Einstieg und Ausstieg
+        assert x["mfe_r"] >= max(0, r_aus) - 0.01
+        assert x["mae_r"] <= min(0, r_aus) + 0.01
+        assert x["kerzen"][0][0] < x["einstieg_t"] < x["kerzen"][-1][0] + H4
+    s = stand["status"]["BTC"]
+    assert len(s["kerzen"]) == 48 and s["stop_abstand"] == pytest.approx(2 * s["atr_4h"])

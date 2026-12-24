@@ -27,10 +27,12 @@ import numpy as np
 from trading_agent.kurzfrist.engine import (
     H4,
     M15,
+    STANDARD,
     Einstieg,
     Kosten,
     Reihe,
     atr,
+    ema,
     richtung_4h,
     simuliere,
 )
@@ -91,6 +93,38 @@ def _trade_dict(t: Any, k_niedrig: float, k_futures: float = float("nan")) -> di
             "risiko_pct": round(t.risiko_pct, 3), "stunden": round(t.stunden, 1)}
 
 
+def _kerzen(r: Reihe, von: int, bis: int) -> list[list[float]]:
+    """4H-Kerzen [t, o, h, l, c] im Fenster — fuer die Zeichnung in der App."""
+    m = (r.t >= von) & (r.t < bis)
+    return [[int(t), *(float(f"{x:.6g}") for x in z)]
+            for t, *z in zip(r.t[m], r.o[m], r.h[m], r.l[m], r.c[m], strict=True)]
+
+
+def verlauf_ergaenzen(t: dict[str, Any], r4: Reihe, r15: Reihe, jetzt_ms: int) -> None:
+    """Journal-Angaben zu einem abgeschlossenen Trade: bestes/schlechtestes R unterwegs und
+    die Kerzen rund um den Trade. Nur Beschreibung — Ergebnis und Kurse bleiben unberuehrt.
+
+    MFE/MAE kommen aus den 15M-Kerzen; reichen die nicht mehr so weit zurueck (Kraken gibt
+    7,5 Tage), bleiben die Felder leer statt geschaetzt. Der Ausstiegskurs begrenzt die
+    letzte Kerze: was danach in derselben Kerze passierte, gehoert nicht zum Trade."""
+    if t.get("verlauf_fertig"):
+        return
+    ein, aus, s = int(t["einstieg_t"]), int(t["ausstieg_t"]), int(t["seite"])
+    einheit = abs(t["einstieg"] - t["stop"])
+    if "mfe_r" not in t and len(r15.t) and int(r15.t[0]) <= ein and einheit > 0:
+        m = (r15.t >= ein) & (r15.t < aus)
+        guenstig = [t["einstieg"], t["ausstieg"]]
+        schlecht = [t["einstieg"], t["ausstieg"]]
+        if m.any():
+            guenstig.append(float(r15.h[m].max() if s == 1 else r15.l[m].min()))
+            schlecht.append(float(r15.l[m].min() if s == 1 else r15.h[m].max()))
+        t["mfe_r"] = round(max(s * (x - t["einstieg"]) / einheit for x in guenstig), 2)
+        t["mae_r"] = round(min(s * (x - t["einstieg"]) / einheit for x in schlecht), 2)
+    t["kerzen"] = _kerzen(r4, ein - 24 * H4, aus + 7 * H4)
+    if jetzt_ms >= aus + 8 * H4:
+        t["verlauf_fertig"] = True
+
+
 def schritt(
     stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer,
     kandidat: dict[str, Any] | None = None,
@@ -131,6 +165,9 @@ def schritt(
                 tf_ = neu_f.get((t.einstieg_t, t.seite))
                 stand["trades"].append(_trade_dict(t, tn.r if tn else float("nan"), tf_.r if tf_ else float("nan")))
         offen_alle.extend(offene)
+        for td in stand["trades"]:
+            if td["coin"] == coin:
+                verlauf_ergaenzen(td, r4, r15, jetzt_ms)
         ri = richtung_4h(r4)
         a4 = atr(r4)
         f = int(KANDIDAT["p"]["fenster"])
@@ -140,7 +177,14 @@ def schritt(
             "ausbruch_oben": float(r4.h[-f:].max()),
             "ausbruch_unten": float(r4.l[-f:].min()),
             "volumen_noetig": float(1.5 * r4.v[-20:].mean()),
+            "volumen_letzte": float(r4.v[-1]),
             "atr_4h": float(a4[-1]),
+            "ema50": float(ema(r4.c, 50)[-1]),
+            # Stop, wie ihn die Engine beim Ausbruch setzen wuerde (Abstand in Dollar)
+            "stop_abstand": float({**STANDARD["E1"], **KANDIDAT["p"]}["atr_stop"] * a4[-1]),
+            # Tagestrend wie in engine.simuliere: letzter abgeschlossener Tag gegen EMA20
+            "tagestrend": (int(np.sign(rd.c[-1] - ema(rd.c, 20)[-1])) if rd is not None and len(rd.t) else None),
+            "kerzen": _kerzen(r4, int(r4.t[-1]) - 47 * H4, jetzt_ms),
             "letzte_4h": datetime.fromtimestamp((int(r4.t[-1]) + H4) / 1000, UTC).isoformat(),
         }
     stand["trades"].sort(key=lambda t: t["einstieg_t"])
@@ -179,11 +223,14 @@ def main() -> int:
     alt = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     jetzt = int(datetime.now(UTC).timestamp() * 1000)
     neu = schritt(alt, jetzt, kandidat=KANDIDATEN[a.kandidat])
-    text = json.dumps(neu, ensure_ascii=False, indent=1)
+    # Der gespeicherte Stand kommt ohne die laufenden Kerzen: die aendern sich bei jedem
+    # Lauf und wuerden das Repo nur aufblaehen. Die App bekommt sie.
+    sparsam = {**neu, "status": {c: {k: v for k, v in x.items() if k != "kerzen"}
+                                 for c, x in neu["status"].items()}}
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding="utf-8")
+    p.write_text(json.dumps(sparsam, ensure_ascii=False, indent=1), encoding="utf-8")
     Path(a.web).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.web).write_text(text, encoding="utf-8")
+    Path(a.web).write_text(json.dumps(neu, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Paper: {neu['bilanz']['n']} abgeschlossen, {len(neu['offen'])} offen, Fehler: {neu['fehler']}")
     return 0
 

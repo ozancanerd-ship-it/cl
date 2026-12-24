@@ -803,6 +803,33 @@ a{color:var(--accent); text-underline-offset:3px}
 .wk-fb button.on{border-color:var(--accent);color:var(--accent)}
 .fort small{color:var(--ink-3);font-size:11.5px}
 .kv-hinweis{font-size:12px;color:var(--ink-3);line-height:1.5;margin:12px 0 0}
+.kf{margin:0 0 18px} .kf h2,.kf h3{margin:0} .kf h3{margin:22px 0 8px;font-size:14px}
+.kf .up,.kf td.up{color:var(--long)} .kf .dn,.kf td.dn{color:var(--bad)} #marktwarnung:not(:empty){margin-bottom:20px}
+.kf-t{display:flex;align-items:center;gap:9px}
+.kf-test{font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--warn);border:1px solid currentColor;border-radius:5px;padding:2px 6px}
+.kf-satz{font-size:17px;line-height:1.4;margin:10px 0 14px;color:var(--ink)}
+.kf-s{font-size:13px;line-height:1.5;color:var(--ink-2);margin:8px 0} .kf-s.dn{color:var(--bad)}
+.kf-f{font-size:12px;line-height:1.5;color:var(--ink-3);margin:12px 0 0}
+.kf-g{display:grid;gap:12px} @media(min-width:900px){.kf-g{grid-template-columns:repeat(3,1fr);align-items:start}}
+.kf-c{border:1px solid var(--rule);border-radius:14px;padding:14px;background:var(--glass)}
+.kf-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px} .kf-kurs{margin-left:auto;font-size:14px} .kf-kurs small{font-size:9px}
+.kf-p{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--sunk);color:var(--ink-2)}
+.kf-p.lang{color:var(--long);background:var(--long-bg)} .kf-p.kurz{color:var(--bad);background:var(--bad-bg)}
+.kf-svg{display:block;width:100%;height:auto;margin:10px 0 4px} .kf-svg text{font-family:Inter,sans-serif}
+.kf-h{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;line-height:1.45;color:var(--ink-3)}
+.kf-h li{display:flex;gap:8px;padding:2px 0} .kf-h i{font-style:normal;width:12px;flex:none} .kf-h .ok{color:var(--ink-2)} .kf-h .ok i{color:var(--long)}
+.kf-fort{height:6px;border-radius:9px;background:var(--rule);overflow:hidden;margin:12px 0 8px} .kf-fort div{height:100%;background:var(--accent)}
+.kf-kh{display:flex;align-items:center;justify-content:space-between} .kf button{font:inherit;color:inherit;cursor:pointer}
+.kf-kh button{background:none;border:0;font-size:22px;width:44px;height:44px;color:var(--ink-2)}
+.kf-kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px}
+.kf-kal em{font-style:normal;font-size:10.5px;color:var(--ink-3)} .kf-kal span,.kf-kal button{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;color:var(--ink-3)}
+.kf-kal .vor{opacity:.4} .kf-kal button{border:0;color:var(--ink)!important;font-size:12.5px;padding:0} .kf-kal button small{font-size:10px;font-weight:600}
+.kf-kal .plus{background:var(--long-bg)} .kf-kal .plus small{color:var(--long)} .kf-kal .minus{background:var(--bad-bg)} .kf-kal .minus small{color:var(--bad)}
+.kf-j{border-top:1px solid var(--rule)} .kf-j summary{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;list-style:none;font-size:13.5px}
+.kf-j summary::-webkit-details-marker{display:none} .kf-j summary b{margin-left:auto;white-space:nowrap} .kf-j summary small{display:block;color:var(--ink-3);font-size:11.5px}
+.kf-jd{font-size:12px;color:var(--ink-3)} .kf-j[open]{padding-bottom:12px}
+.kf-l{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0} .kf-l button{background:var(--glass);border:1px solid var(--rule-strong);border-radius:10px;padding:11px 14px;font-size:13px}
+details.mehr.alt{margin-top:22px} details.mehr.alt>summary{padding:12px 0;font-size:13.5px}
 .kalk{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
 .kalk th{text-align:left;font-weight:400;color:var(--ink-3);padding:4px 6px 4px 0;vertical-align:top;white-space:nowrap}
 .kalk td{padding:4px 5px;text-align:right;white-space:nowrap;vertical-align:top;border-left:1px solid var(--line,rgba(127,127,127,.18))}
@@ -855,9 +882,15 @@ a{color:var(--accent); text-underline-offset:3px}
 
 <main class="wrap">
   <section class="panel" id="p0" role="tabpanel" aria-labelledby="t0">
-    <div id="marktstatus"></div>
-    <div class="filter" id="filter"></div>
-    <div id="radar"><p class="leer">Scan wird geladen …</p></div>
+    <div id="marktwarnung"></div>
+    <div id="lage"></div>
+    <div id="depotstart"></div>
+    <div id="beobachtung"></div>
+    <details class="mehr alt" id="altmarkt"><summary>Marktbeobachtung: alle gescannten Werte, News-Lage, altes System</summary>
+      <div id="marktstatus"></div>
+      <div class="filter" id="filter"></div>
+      <div id="radar"><p class="leer">Scan wird geladen …</p></div>
+    </details>
   </section>
 
   <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1" hidden>
@@ -920,6 +953,7 @@ a{color:var(--accent); text-underline-offset:3px}
 
 <script id="payload" type="application/json">__DATA__</script>
 <script>__KALKULATOR__</script>
+<script>__KURZFRIST__</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -1238,6 +1272,7 @@ async function ladeScan(){
      ein Fehler im ersten hat alle folgenden mitgenommen, und die App blieb bei
      "Scan wird geladen …" stehen, ohne dass irgendwo etwas davon stand. Genau das ist
      passiert. Jetzt faellt hoechstens ein Kasten aus, und er sagt es. */
+  sicher('Lage', zeichneLage);
   sicher('Status', zeichneStatus);
   sicher('Filter', zeichneFilter);
   sicher('Rangliste', zeichneRadar);
@@ -2274,9 +2309,10 @@ function zeichneStatus(){
   const alter = vorMin(S.erzeugt);
   const fehler = Object.keys(S.fehler||{}).length;
   let feedHtml = ''; try { feedHtml = aktivitaetsKasten(); aktivitaetsLeiste(); } catch(e){ console.error('[Feed]', e); }
+  // Warnungen und das eigene Depot stehen ausserhalb des eingeklappten Teils.
+  $('marktwarnung').innerHTML = altersBanner() + stoerungsBanner();
+  $('depotstart').innerHTML = depotZeile();
   $('marktstatus').innerHTML = `
-    ${altersBanner()}
-    ${stoerungsBanner()}
     ${feedHtml}
     <div class="status">
       <div><div class="k">Gescannt</div><div class="v">${g.length}</div>
@@ -2288,7 +2324,6 @@ function zeichneStatus(){
       <div><div class="k">Scan</div><div class="v ${alter!=null&&alter<90?'gut':'mittel'}">${alter!=null?alter+'′':'—'}</div>
         <div class="n">${zeit(S.erzeugt)} · Profil ${esc(S.profil||'')}</div></div>
     </div>
-    ${depotZeile()}
     ${sicherText(lernKarteStart)}
     ${sicherText(tageshandelZeile)}
     ${sicherText(kaufAlarmLeiste)}
@@ -2437,10 +2472,12 @@ function meineCoinsDaten(){
     if (da){ da.depot = da.depot || depot; return; }
     liste.push({k, r, depot});
   };
-  for (const k of KERN_COINS) dazu(k, false);
   let depot = [];
   try { depot = depotKryptoSymbole(); } catch(e){}
-  for (const d of depot) dazu(d, true);
+  // 24.12.: Bitcoin, Ethereum und Solana stehen nur noch in der Lage (Kurzfrist-Engine).
+  // Zwei Kaesten mit zwei Verfahren sagten zum selben Coin Verschiedenes.
+  const kern = new Set(KERN_COINS.map(_basisCoin));
+  for (const d of depot) if (!kern.has(_basisCoin(d))) dazu(d, true);
   const plan = new Map(((P && P.positions) || []).map(x => [_basisCoin(x.instrument), x]));
   const imPlanUniversum = new Set(['BTC','ETH','BNB']);
   return liste.slice(0, 14).map(({k, r, depot}) => {
@@ -2480,7 +2517,7 @@ function meineCoinsKasten(){
       ${x.planSatz?`<div class="mc-plan">${esc(x.planSatz)}</div>`:''}
     </div>`).join('');
   return `<div class="karte" style="margin:10px 0 0" id="meinecoins">
-    <h3 style="margin-top:0">Deine Coins und die Großen
+    <h3 style="margin-top:0">Deine weiteren Coins
       <span style="float:right;font-weight:400;color:var(--ink-3);font-size:12px">warum (k)ein Signal</span></h3>
     <div class="mc-liste">${zeilen}</div>
     <p style="margin:9px 0 0;font-size:12px;color:var(--ink-3)"><strong>Warum nicht einfach
@@ -3442,6 +3479,11 @@ function zeichneRadar(){
     <p class="leer" style="text-align:left">Diese Werte liegen in deinem Depot und werden weiter analysiert
     (Trend, Struktur, Stops, Warnungen unter Depot). Gehandelt wird aktiv nur Bitcoin, Ethereum und Solana.</p>`
     + beob.map((o, i) => oppZeile(o, i + 1)).join('') : '';
+  $('beobachtung').innerHTML = beobBlock;
+  $('beobachtung').querySelectorAll('.opp').forEach(el => el.addEventListener('click', ev => {
+    if (ev.target.closest && ev.target.closest('.opp-mehr')) return;
+    waehle(el.dataset.sym);
+  }));
   // Ozan hat gefragt, ob er hier oder unter Alarme kauft. Die Frage gehoert einmal
   // beantwortet, und zwar da, wo sie entsteht — nicht in einem Hilfetext irgendwo.
   /* Derselbe Zaehler, dieselbe Quelle wie unter Alarme. Vorher rechnete diese Zeile
@@ -3475,7 +3517,7 @@ function zeichneRadar(){
     <p style="color:var(--ink-3)">Bei <em>noch X %</em> gehört eine <strong>Limit-Order</strong>
     hin: du legst sie zum Einstiegskurs, und wenn der Kurs kommt, wird sie ausgeführt —
     ohne dass du dabei sein musst, und bei Kraken zum günstigeren Gebührensatz.</p></div>`;
-  if (!g.length){ $('radar').innerHTML = kopf + `<p class="leer">Kein Wert in dieser Auswahl.</p>` + beobBlock; return; }
+  if (!g.length){ $('radar').innerHTML = kopf + `<p class="leer">Kein Wert in dieser Auswahl.</p>`; return; }
   /* Die Liste wird bei 60 Zeilen abgeschnitten, sonst scrollt man ewig. Ein Wert, der
      GERADE einsteigbar ist, darf aber nie unter diesen Schnitt fallen — sonst steht er
      unter Alarme und im Markt nicht, und wir haetten die Ungereimtheit nur umgedreht. */
@@ -3492,7 +3534,7 @@ function zeichneRadar(){
     (rest?`<p class="leer">… und ${rest} weitere${nachgezogen > 0
       ? `. ${nachgezogen} Wert${nachgezogen===1?' steht':'e stehen'} weiter hinten in der
          Rangliste, ${nachgezogen===1?'ist':'sind'} aber gerade einsteigbar —
-         ${nachgezogen===1?'er ist':'sie sind'} deshalb oben mit aufgeführt` : ''}.</p>`:'') + beobBlock;
+         ${nachgezogen===1?'er ist':'sie sind'} deshalb oben mit aufgeführt` : ''}.</p>`:'');
   $('radar').querySelectorAll('.opp').forEach(el=>
     el.addEventListener('click',ev=>{
       // Aufklappen der Details ist kein Wechsel in den Chart.
@@ -3502,7 +3544,8 @@ function zeichneRadar(){
 }
 
 function aktualisiereRadarKurse(){
-  document.querySelectorAll('#radar [data-px]').forEach(el=>{
+  lageLive();
+  document.querySelectorAll('#radar [data-px], #beobachtung [data-px]').forEach(el=>{
     const sym = el.getAttribute('data-px'), e = L.get(sym);
     if (!e) return;
     el.innerHTML = `Kurs <b>${num(e.p, digits(e.p))}</b> <span class="${e.pct>=0?'up':'dn'}">${pct(e.pct,2)}</span>`;
@@ -8959,39 +9002,35 @@ function einstiegsRangHtml(liste){
    Der 4H-Ausbruch-Kandidat laeuft auf neuen Live-Daten mit — als TEST. Er hat den
    Backtest nach Kosten nicht bestanden; hier wird gemessen, nicht empfohlen. Kein Push,
    kein Kaufknopf, eindeutig gekennzeichnet. */
-function kurzfristKarte(KP){
-  if (!KP) return '';
-  const eur = v => v == null ? '—' : num(v, digits(v));
-  const NAMEN = {BTC:'Bitcoin', ETH:'Ethereum', SOL:'Solana'};
-  const ri = r => r === 1 ? '<span class="up">nur Long</span>' : r === -1 ? '<span class="dn">nur Short</span>' : 'keine Richtung — kein Trade';
-  const st = KP.status || {};
-  const zeilen = Object.keys(NAMEN).filter(c => st[c]).map(c => {
-    const x = st[c];
-    const ausl = x.richtung === 1 ? `4H-Schluss über ${eur(x.ausbruch_oben)} $ mit erhöhtem Volumen`
-      : x.richtung === -1 ? `4H-Schluss unter ${eur(x.ausbruch_unten)} $ mit erhöhtem Volumen` : '—';
-    return `<tr><th>${NAMEN[c]}</th><td>${eur(x.kurs)} $</td><td>${ri(x.richtung)}</td><td style="text-align:left;white-space:normal">${ausl}</td></tr>`;
-  }).join('');
-  const offen = (KP.offen || []).map(o => {
-    const r = o.letzter_kurs ? o.seite * (o.letzter_kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start) : null;
-    return `<li><b>${NAMEN[o.coin]||o.coin} ${o.seite===1?'Long':'Short'}</b> · Einstieg ${eur(o.einstieg)} $ · Stop jetzt ${eur(o.stop)} $${o.einstand?' (Einstand gesichert)':''}
-      · Stand ${r==null?'—':(r>=0?'+':'')+num(r,2)+' R'} brutto · spätestens raus ${new Date(o.spaetestens_t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</li>`;
-  }).join('');
-  const GR = {stop:'Stop', einstand:'Einstand', zeit:'4 Tage um', ungueltig:'Setup ungültig', ziel:'Ziel'};
-  const fertig = (KP.trades || []).slice(-10).reverse().map(t =>
-    `<li>${new Date(t.einstieg_t).toLocaleDateString('de-DE')} · ${NAMEN[t.coin]||t.coin} ${t.seite===1?'Long':'Short'} · ${GR[t.grund]||t.grund} nach ${num(t.stunden,0)} h ·
-      <b class="${t.r>=0?'up':'dn'}">${t.r>=0?'+':''}${num(t.r,2)} R</b> <small>(mit Futures-Kosten ${t.r_futures==null?'—':(t.r_futures>=0?'+':'')+num(t.r_futures,2)+' R'})</small></li>`).join('');
-  const b = KP.bilanz || {};
-  return `<div class="erw kalkbox" style="border:2px dashed var(--ink-3);margin-bottom:14px">
-    <span class="nt">🧪 TEST · Paper-Phase · keine Kaufempfehlung</span>
-    <p><b>${esc(KP.kandidat||'')}</b> — Bitcoin, Ethereum, Solana; Haltedauer bis 4 Tage, Long und Short.
-      ${esc(KP.hinweis||'')}${KP.backtest?` Backtest: ${esc(KP.backtest)}.`:''}</p>
-    <div style="overflow-x:auto"><table class="kalk"><tr><th></th><td class="kopf">Kurs</td><td class="kopf">Richtung (4H)</td><td class="kopf" style="text-align:left">Test-Auslöser</td></tr>${zeilen}</table></div>
-    <p><b>Offene Test-Positionen:</b> ${offen ? `<ul>${offen}</ul>` : 'keine.'}</p>
-    <p><b>Bilanz seit 17.12.:</b> ${b.n||0} abgeschlossene Test-Trades${b.n?`, Summe ${num(b.summe_r,2)} R, im Schnitt ${num(b.mittel_r,2)} R nach Bybit-EU-Spotkosten`:''}${(KP.bilanz_futures||{}).n?`; mit Futures-Kosten ${num(KP.bilanz_futures.mittel_r,2)} R`:''}. ${esc(b.aussage||'')}</p>
-    ${fertig?`<ul>${fertig}</ul>`:''}
-    <p style="color:var(--ink-3);font-size:11px">Stand ${KP.stand?new Date(KP.stand).toLocaleString('de-DE'):'—'} · ${esc(KP.quelle||'')}${(KP.fehler||[]).length?' · Fehler: '+esc(KP.fehler.join('; ')):''}</p>
-  </div>`;
+const kfLive = () => { const o = {}; for (const [c, k] of [['BTC','BTCUSD'],['ETH','ETHUSD'],['SOL','SOLUSD']]){ const e = L.get(k); if (e && e.p > 0) o[c] = e.p; } return o; };
+let KF_MONAT = null;
+const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: Kalkulator.rechne, jetzt: Date.now(), monat: KF_MONAT });
+function zeichneLage(){
+  const el = $('lage'); if (!el) return;
+  // Aufgeklapptes bleibt beim Nachzeichnen offen, sonst klappt es alle paar Sekunden zu.
+  const offen = new Set([...el.querySelectorAll('.kf-c')].filter(c => c.querySelector('details[open]')).map(c => c.dataset.kfcoin));
+  el.innerHTML = Kurzfrist.lageHtml(KP, KP3, kfOpt()) || '<p class="leer">Die Paper-Phase ist gerade nicht erreichbar. Beim nächsten Laden kommt sie wieder.</p>';
+  offen.forEach(c => { const d = el.querySelector(`[data-kfcoin="${c}"] details`); if (d) d.open = true; });
 }
+let kfTakt = 0;
+function lageLive(){
+  if (Date.now() - kfTakt < 4000 || $('p0').hidden) return;
+  kfTakt = Date.now(); try { zeichneLage(); } catch(e){ console.error('[Lage]', e); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-kftab],[data-kfmonat],[data-kfoeffne]'); if (!t) return;
+  if (t.dataset.kftab != null){ zeigeTab(Number(t.dataset.kftab)); window.scrollTo(0, 0); return; }
+  if (t.dataset.kfmonat != null){
+    const jetzt = KF_MONAT || Kurzfrist.tagKey(Date.now()).slice(0, 7), [j, m] = jetzt.split('-').map(Number);
+    KF_MONAT = new Date(Date.UTC(j, m - 1 + Number(t.dataset.kfmonat), 1)).toISOString().slice(0, 7);
+    const ziel = document.querySelector('[data-kfkal]');
+    if (ziel) ziel.innerHTML = Kurzfrist.kalenderHtml(Kurzfrist.zusammen(KP, KP3), KF_MONAT, (KP3 || KP).start_ms);
+    return;
+  }
+  const treffer = [...document.querySelectorAll(`[data-kftag="${t.dataset.kfoeffne}"]`)];
+  treffer.forEach(d => { d.open = true; });
+  if (treffer[0]) treffer[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
 
 function zeichneAlarme(){
   // Dieselbe Quelle wie der Markt-Reiter — nicht dieselbe Rechnung noch einmal.
@@ -9015,7 +9054,7 @@ function zeichneAlarme(){
   const warten = tot ? [] : signale.filter(x=>x.stufe==='bald'||x.stufe==='beobachten');
   jetzt.forEach(benachrichtige);
 
-  let h = altersBanner() + stoerungsBanner() + sicherText(kaufAlarmLeiste) + sicherText(()=>einstiegsRangHtml(amEinstieg.concat(signale.filter(x=>x.stufe==='bald'&&!tot)))) + pushBlock();
+  let h = altersBanner() + stoerungsBanner() + sicherText(kaufAlarmLeiste) + sicherText(()=>einstiegsRangHtml(amEinstieg.concat(signale.filter(x=>x.stufe==='bald'&&!tot))));
   h += `<details class="mehr" style="margin-bottom:6px"><summary>Wie diese Seite funktioniert — Alarme = handeln, Markt = lesen</summary><div class="note-box" style="border-color:rgba(0,229,255,.28)">
     <span class="nt" style="color:var(--accent)">Hier wird gekauft</span>
     <p style="font-size:13.5px"><strong>Diese Seite ist die Handlungsliste.</strong> Was unter
@@ -9101,7 +9140,10 @@ function zeichneAlarme(){
 
   h += alarmRegelnBlock();
 
-  $('alarme').innerHTML = kurzfristKarte(KP) + kurzfristKarte(KP3) + h;
+  // Das alte Signalsystem ist nach Kosten im Minus. Es bleibt einsehbar, aber eingeklappt —
+  // ausser es steht wirklich etwas am Einstieg oder ein Trade laeuft.
+  const altOffen = jetzt.length > 0;
+  $('alarme').innerHTML = Kurzfrist.testHtml(KP, KP3) + `<details class="mehr alt"${altOffen ? ' open' : ''}><summary>Altes Signalsystem (${jetzt.length ? jetzt.length + ' am Einstieg' : 'gerade nichts am Einstieg'}), nur Test</summary>${h}</details>` + pushBlock();
   $('alarme').querySelectorAll('[data-sym]').forEach(el=>
     el.addEventListener('click',()=>waehle(el.dataset.sym)));
   $('alarme').querySelectorAll('[data-kauf]').forEach(b=>b.addEventListener('click',e=>{
@@ -10569,7 +10611,7 @@ function aktivitaetsLeiste(){
 }
 
 function zeichneBilanz(){
-  let h = laborKasten();
+  let h = `<details class="mehr alt"><summary>Altes Signalsystem: Auswertung der früheren Trades (Archiv)</summary>` + laborKasten();
   h += sicherText(diagnoseKasten);
   h += bilanzKasten();
   h += sicherText(wasFunktioniertKasten);
@@ -10581,7 +10623,7 @@ function zeichneBilanz(){
     <p>Die Bilanz entsteht im Tageslauf aus der Wachliste. Solange kein Signal
     abgeschlossen ist, gibt es hier nichts zu zeigen — und dann steht hier nichts,
     statt einer geschoenten Null.</p></div>`;
-  $('bilanz').innerHTML = h;
+  $('bilanz').innerHTML = Kurzfrist.bilanzHtml(KP, KP3, kfOpt()) + h + '</details>';
 }
 
 /* Wissensbank: kurze Karten zu den Begriffen, die die App benutzt. Keine Statistik-
@@ -12150,7 +12192,7 @@ function lernKarteStart(){
 /* ============================================================ START */
 function start(){
   $('built').textContent = 'Gebaut: ' + (D.built_at || '—') +
-    ' · Setup ' + (D.setup||'') + ' · ' + (D.params_version||'');
+    ' · ' + (D.setup||'');
   zeichnePlan(); zeichneAlarme(); zeichnePortfolio(); zeichneSystem(); zeichneBilanz();
   zeichneNews();
   $('chartansicht').innerHTML = `<p class="leer">Scan wird geladen …</p>`;

@@ -397,6 +397,12 @@ def short_hinweis(w: Wache) -> str:
     return ""
 
 
+TEST_HINWEIS = (
+    "TEST, keine Kaufempfehlung: Diese Setup-Art hat den Langzeittest nach Kosten nicht "
+    "bestanden. Echtgeld ist nicht freigegeben.\n\n"
+)
+
+
 def einstieg_text(
     w: Wache, *, kurs: float | None = None, bestaetigt: str = "", warum: str = "", bilanz: str = ""
 ) -> str:
@@ -886,8 +892,11 @@ class Wachliste:
                             art="EINSTIEG",
                             instrument=name,
                             dringend=True,
-                            titel=(f"{'KAUFEN' if w.long else 'SHORT'}  {w.wer}  {w.note}"),
-                            text=einstieg_text(
+                            # 24.12.2026: kein Setup hat die Pruefung nach Kosten bestanden,
+                            # Echtgeld ist nicht freigegeben. Ein Alarm, auf dem nur
+                            # "KAUFEN" steht, waere eine Empfehlung, die es nicht gibt.
+                            titel=(f"TEST · {'KAUFEN' if w.long else 'SHORT'}  {w.wer}  {w.note}"),
+                            text=TEST_HINWEIS + einstieg_text(
                                 w,
                                 kurs=letzter,
                                 bestaetigt=(b.grund.capitalize() + ".") if b is not None else "",

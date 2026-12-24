@@ -244,7 +244,7 @@ def main() -> int:
         "klasse": KLASSE,
         "journal_days": d["journal_days"],
         "scan_dateien": scan_kopiert,
-        "setup": "TSMOM-Ensemble",
+        "setup": "Kurzfrist-Engine (Paper)",
         "params_version": (
             d["signals"][0].get("params_version", "tsmom-ensemble-1")
             if d.get("signals")
@@ -268,10 +268,14 @@ def main() -> int:
     kalk = (repo / "site" / "kalkulator.js").read_text(encoding="utf-8")
     if "</script" in kalk.lower():
         raise SystemExit("kalkulator.js darf kein </script> enthalten")
+    kurz = (repo / "site" / "kurzfrist.js").read_text(encoding="utf-8")
+    if "</script" in kurz.lower():
+        raise SystemExit("kurzfrist.js darf kein </script> enthalten")
     seite = (
         tpl.replace("__DATA__", blob)
         .replace("__VAPID__", VAPID_PUBLIC)
         .replace("__KALKULATOR__", kalk)
+        .replace("__KURZFRIST__", kurz)
     )
 
     # Eine Kennung der AUSGELIEFERTEN Seite — und zwar nur aus der Vorlage, nicht aus
@@ -283,7 +287,7 @@ def main() -> int:
     # der Laptop nicht kannte. Ein Browser haelt eine einmal geladene Seite fest; ohne
     # ein Signal von aussen merkt er nie, dass es eine neue gibt. Die Seite legt ihre
     # Kennung deshalb daneben ab und vergleicht sie im Betrieb mit der eigenen.
-    kennung = hashlib.sha256(tpl.encode("utf-8")).hexdigest()[:12]
+    kennung = hashlib.sha256((tpl + kalk + kurz).encode("utf-8")).hexdigest()[:12]
     seite = seite.replace("__BAUKENNUNG__", kennung)
     (out / "index.html").write_text(seite, encoding="utf-8")
     (out / "version.json").write_text(
