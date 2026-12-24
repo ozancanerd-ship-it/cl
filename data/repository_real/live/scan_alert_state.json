@@ -12,7 +12,6 @@
     "schub:DASHUSD:5": "2026-12-22T19:20:33.134192+00:00",
     "schub:DASHUSD:6": "2026-12-22T12:37:24.154248+00:00",
     "schub:DCRUSD:5": "2026-12-23T09:23:15.759042+00:00",
-    "schub:DCRUSD:6": "2026-12-22T07:07:51.939046+00:00",
     "schub:ETCUSD:5": "2026-12-23T07:53:26.264184+00:00",
     "schub:ETHUSD:5": "2026-12-24T00:41:18.058261+00:00",
     "schub:GALAUSD:5": "2026-12-23T20:13:58.120302+00:00",
@@ -76,6 +75,7 @@
     "setup:DHR:A_MINUS:long": "2026-12-22T15:38:02.957389+00:00",
     "setup:DOTUSD:B:short": "2026-12-22T13:57:48.037289+00:00",
     "setup:EOG:A_MINUS:long": "2026-12-22T15:07:01.753512+00:00",
+    "setup:ETHUSD:B_PLUS:long": "2026-12-24T07:12:07.662823+00:00",
     "setup:ETHUSD:B_PLUS:short": "2026-12-23T11:53:35.002377+00:00",
     "setup:FCX:B_PLUS:long": "2026-12-22T17:06:11.387497+00:00",
     "setup:FLRUSD:B:long": "2026-12-24T04:13:57.189266+00:00",
@@ -526,9 +526,9 @@
       "urteil": "NO_TRADE"
     },
     "ETHUSD": {
-      "richtung": null,
-      "score": 3.6,
-      "urteil": "NO_TRADE"
+      "richtung": "long",
+      "score": 54.4,
+      "urteil": "B_PLUS"
     },
     "FARTCOINUSD": {
       "richtung": null,
@@ -547,7 +547,7 @@
     },
     "FIGHTUSD": {
       "richtung": "long",
-      "score": 57.7,
+      "score": 58.0,
       "urteil": "WATCH"
     },
     "FILUSD": {
@@ -622,7 +622,7 @@
     },
     "INITUSD": {
       "richtung": "long",
-      "score": 51.8,
+      "score": 42.5,
       "urteil": "WATCH"
     },
     "INJUSD": {
@@ -682,7 +682,7 @@
     },
     "LDOUSD": {
       "richtung": "long",
-      "score": 24.6,
+      "score": 25.9,
       "urteil": "NO_TRADE"
     },
     "LIGHTERUSD": {
@@ -762,7 +762,7 @@
     },
     "MONUSD": {
       "richtung": "long",
-      "score": 46.1,
+      "score": 44.7,
       "urteil": "WATCH"
     },
     "MRK": {
@@ -852,7 +852,7 @@
     },
     "ONDOUSD": {
       "richtung": "short",
-      "score": 57.4,
+      "score": 56.1,
       "urteil": "WATCH"
     },
     "OPUSD": {
@@ -882,7 +882,7 @@
     },
     "PENGUUSD": {
       "richtung": "long",
-      "score": 39.4,
+      "score": 37.8,
       "urteil": "WATCH"
     },
     "PEP": {
@@ -1001,8 +1001,8 @@
       "urteil": "WATCH"
     },
     "SKYUSD": {
-      "richtung": null,
-      "score": 1.8,
+      "richtung": "short",
+      "score": 22.0,
       "urteil": "NO_TRADE"
     },
     "SLB": {
@@ -1018,6 +1018,11 @@
     "SNOW": {
       "richtung": null,
       "score": 6.7,
+      "urteil": "NO_TRADE"
+    },
+    "SOFIDUSD": {
+      "richtung": null,
+      "score": 4.9,
       "urteil": "NO_TRADE"
     },
     "SOLUSD": {
@@ -1042,7 +1047,7 @@
     },
     "STRKUSD": {
       "richtung": "long",
-      "score": 50.3,
+      "score": 49.2,
       "urteil": "WATCH"
     },
     "STXUSD": {
@@ -1167,7 +1172,7 @@
     },
     "VIRTUALUSD": {
       "richtung": "long",
-      "score": 40.0,
+      "score": 39.5,
       "urteil": "WATCH"
     },
     "VRTX": {
@@ -1212,7 +1217,7 @@
     },
     "XLMUSD": {
       "richtung": "long",
-      "score": 46.2,
+      "score": 45.1,
       "urteil": "WATCH"
     },
     "XMRUSD": {
@@ -1247,7 +1252,7 @@
     },
     "ZIGUSD": {
       "richtung": "short",
-      "score": 48.5,
+      "score": 55.0,
       "urteil": "WATCH"
     },
     "ZROUSD": {
@@ -2137,6 +2142,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "MSFT",
-  "stand": "2026-12-24T07:06:03.523686+00:00",
+  "stand": "2026-12-24T07:12:07.662823+00:00",
   "stumme_klassen": []
 }
