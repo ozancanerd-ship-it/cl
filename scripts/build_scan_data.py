@@ -1225,6 +1225,11 @@ async def main() -> int:
     # der Seite und wird nie angeklickt.
     kompakt_alt_frueh = [r for reihen in uebernommen.values() for r in reihen]
     behalten = {c.instrument for c in alle[: args.detail]}
+    # 25.12.2026: Bitcoin, Ethereum und Solana IMMER — sie sind das aktive Universum. Ohne
+    # altes Setup standen sie hinten in der Rangliste, und der Chart-Reiter war genau fuer
+    # die drei Coins leer, um die es geht. Dasselbe gilt fuer alle uebrigen Coins: einer
+    # davon liegt vielleicht im Depot, und welcher, weiss dieser (oeffentliche) Lauf nicht.
+    behalten |= {c.instrument for c in klassen.get("krypto", [])}
     # Detaildateien der uebernommenen Klassen bleiben — sie sind nicht neu gebaut
     # worden, waeren aber sonst weg, und die App zeigte fuer diese Werte nichts mehr.
     behalten |= {str(r.get("instrument")) for r in kompakt_alt_frueh if r.get("instrument")}

@@ -68,7 +68,7 @@ def _lauf(code: str, eingabe: dict) -> dict:
         )
     )
     skript = (
-        "let WL = null;\n" + teile + "\nconst E = JSON.parse(process.argv[1]);\n"
+        "let WL = null; const KERN_KURZ = {BTCUSD:'BTC',ETHUSD:'ETH',SOLUSD:'SOL'}; const kernPlan = () => 'KERN';\n" + teile + "\nconst E = JSON.parse(process.argv[1]);\n"
         "WL = E.wl || null;\n" + code
     )
     aus = subprocess.run(

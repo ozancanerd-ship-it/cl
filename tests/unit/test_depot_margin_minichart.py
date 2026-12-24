@@ -34,9 +34,9 @@ def test_minichart_steht_auf_der_karte_und_holt_kerzen_gepuffert() -> None:
     assert "S.gleichlauf.k" in s
 
 
-def test_depot_grafik_steht_ueber_der_tabelle() -> None:
+def test_depot_grafik_steht_in_den_auswertungen() -> None:
     s = _s()
-    assert "h += depotGrafik(stand);" in s and s.index("h += depotGrafik(stand);") < s.index("h += `<h2>Auf einen Blick</h2>")
+    assert "aus += depotGrafik(stand);" in s  # 25.12.: in den eingeklappten Auswertungen
     assert "Wo dein Geld liegt" in s and "Was jede Position seit Kauf gebracht hat" in s
 
 
@@ -45,7 +45,7 @@ def test_stresstest_kappt_verlust_bei_schein_und_margin() -> None:
     assert "function stresstest(stand)" in s
     assert "eff = -t.gw.kapital" in s  # Knock-out / Liquidation: hoechstens das eigene Geld
     assert "eff = Math.max(eff, -t.gw.kapital)" in s
-    assert "try { h += stresstest(stand); } catch(e){}" in s
+    assert "try { aus += stresstest(stand); } catch(e){}" in s
 
 
 def test_karte_zeigt_btc_beta() -> None:
@@ -55,7 +55,7 @@ def test_karte_zeigt_btc_beta() -> None:
 def test_kapital_ranking_ohne_erfundene_punktzahl() -> None:
     s = _s()
     assert "function kapitalRanking(stand)" in s
-    assert "try { h += kapitalRanking(stand); } catch(e){}" in s
-    assert "try { h += zweitmeinungKasten(); } catch(e){ console.error(e); }\n    h += glKasten(stand);" in s
+    assert "try { aus += kapitalRanking(stand); } catch(e){}" in s
+    assert "try { aus += zweitmeinungKasten(); } catch(e){ console.error(e); }\n    aus += glKasten(stand);" in s
     assert "alarm.ja === true" in s  # neue Chancen nur mit bestandenem Alarm-Tor
     assert "Reihenfolge nach Dringlichkeit, nicht nach einer Punktzahl" in s

@@ -107,7 +107,7 @@ def _besuche(pos: dict, *besuche: dict) -> list[dict]:
              "einstand": None}
     bs = [{**basis, **b} for b in besuche]
     skript = _skript() + (
-        "\nconst besuche = JSON.parse(process.argv[1]);\n"
+        "\nconst ALTES_SYSTEM_KAUFT = false;\nconst besuche = JSON.parse(process.argv[1]);\n"
         "console.log(JSON.stringify(besuche.map(b => positionsAktion(b, null))));"
     )
     aus = subprocess.run([node, "-e", skript, json.dumps(bs)], capture_output=True, text=True, timeout=20)

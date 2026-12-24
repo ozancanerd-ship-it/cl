@@ -18,3 +18,19 @@ def test_neue_version_wird_auch_bei_js_aenderung_erkannt() -> None:
 def test_alter_einstiegsalarm_ist_als_test_gekennzeichnet() -> None:
     quelle = (REPO / "src/trading_agent/scanner/watchlist.py").read_text(encoding="utf-8")
     assert "TEST · {'KAUFEN'" in quelle and "text=TEST_HINWEIS + einstieg_text(" in quelle
+
+
+def test_kern_coins_nehmen_nie_den_plan_des_alten_systems() -> None:
+    a = TPL.index("function chartPlan(sym, c){")
+    kopf = TPL[a : a + 120]
+    assert "if (KERN_KURZ[sym]) return kernPlan(sym);" in kopf
+
+
+def test_altes_system_raet_nicht_zu_kaeufen() -> None:
+    assert "const ALTES_SYSTEM_KAUFT = false;" in TPL
+    assert "const setzt = ALTES_SYSTEM_KAUFT &&" in TPL
+
+
+def test_coins_behalten_ihre_chartdaten_unabhaengig_vom_rang() -> None:
+    bau = (REPO / "scripts/build_scan_data.py").read_text(encoding="utf-8")
+    assert 'behalten |= {c.instrument for c in klassen.get("krypto", [])}' in bau

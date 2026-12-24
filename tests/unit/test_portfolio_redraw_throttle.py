@@ -50,7 +50,7 @@ def _funktion(roh: str, name: str) -> str:
     return roh[start:anfang] + roh[anfang : i + 1]
 
 
-def _lauf(*, p3_hidden: bool, offene_details: bool, aktiv_input: bool, ms_seit_letztem: int) -> dict:
+def _lauf(*, p3_hidden: bool, offene_details: bool, aktiv_input: bool, ms_seit_letztem: int, sichtbar: bool = True) -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node nicht vorhanden")
@@ -61,7 +61,8 @@ def _lauf(*, p3_hidden: bool, offene_details: bool, aktiv_input: bool, ms_seit_l
         + "function zeichnePortfolio(){ gezeichnet++; }\n"
         + f"\nconst _p3 = {{hidden: {str(p3_hidden).lower()}}};\n"
         + f"const _hatOffen = {str(offene_details).lower()};\n"
-        + "const _portfolio = {querySelector: (sel) => _hatOffen && sel === 'details[open]' ? {} : null};\n"
+        + f"const _sichtbar = {str(sichtbar).lower()};\n"
+        + "const _portfolio = {querySelectorAll: (sel) => _hatOffen && sel === 'details[open]' ? [{offsetParent: _sichtbar ? {} : null}] : []};\n"
         + "globalThis.document = {\n"
         + "  getElementById: (id) => id === 'p3' ? _p3 : id === 'portfolio' ? _portfolio : null,\n"
         + '  activeElement: {tagName: ' + json.dumps("INPUT" if aktiv_input else "BODY") + "},\n"
@@ -98,3 +99,10 @@ def test_ohne_offenen_kasten_nach_20_sekunden_wird_neu_gezeichnet():
 def test_waehrend_des_tippens_wird_nicht_neu_gezeichnet():
     r = _lauf(p3_hidden=False, offene_details=False, aktiv_input=True, ms_seit_letztem=999_000)
     assert r["gezeichnet"] == 0
+
+
+def test_offener_kasten_in_einem_geschlossenen_friert_das_depot_nicht_ein():
+    """25.12.: Der Nacht-Plan ist nachts von sich aus offen — auch unsichtbar hielt er die
+    Neuzeichnung an, und das Depot stand still."""
+    r = _lauf(p3_hidden=False, offene_details=True, aktiv_input=False, ms_seit_letztem=21_000, sichtbar=False)
+    assert r["gezeichnet"] == 1

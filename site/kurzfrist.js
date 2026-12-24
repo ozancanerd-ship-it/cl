@@ -150,6 +150,12 @@ const Kurzfrist = (() => {
       <p class="kf-f">Paper-Phase, keine Kaufempfehlung und kein echtes Geld. Kerzen und Marken: Kraken, Stand ${stand ? zeitKurz(stand) : '—'} Uhr. Handeln könntest du die drei Coins auf Bybit gegen Dollar (USDT).</p></section>`;
   }
 
+  /* Eine einzelne Karte fuer den Analyse-Reiter — dieselbe wie in der Lage. */
+  function coinHtml(coin, KP, KP3, opt) {
+    const l = lageCoin(coin, KP, KP3, ((opt || {}).live || {})[coin]);
+    return l ? `<section class="kf"><div class="kf-t"><span class="kf-test">TEST</span> <h2>Lage der Paper-Phase</h2></div>${coinKarte(l, opt || {})}</section>` : '';
+  }
+
   function kurveSvg(a, b) {
     const W = 360, H = 96, alle = [...a, ...b], n = Math.max(a.length, b.length) - 1;
     const lo = Math.min(0, ...alle), hi = Math.max(0, ...alle), sp = hi - lo || 1;
@@ -260,6 +266,6 @@ const Kurzfrist = (() => {
       <p class="kf-l"><button type="button" data-kftab="0">Lage mit Charts</button><button type="button" data-kftab="8">Bilanz und Journal</button></p></section>`;
   }
 
-  return { lageHtml, bilanzHtml, testHtml, kalenderHtml, statistik, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, kopfSatz, tagKey };
+  return { lageHtml, coinHtml, bilanzHtml, testHtml, kalenderHtml, statistik, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, kopfSatz, tagKey };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Kurzfrist;
