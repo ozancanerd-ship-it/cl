@@ -24,7 +24,8 @@ Ergebnis an Claude schicken (Text oder Screenshot). Es enthält keine Geheimniss
 
 ## 5. Erst nach erfolgreichem Test und gelesener Sicherheitsprüfung
 1. **App-Token:** In der App im Reiter **Depot**, Kasten „Bybit EU · Konto (nur lesen)“: erst „Worker-Adresse eintragen“, dann „App-Token erzeugen“. Das Token entsteht auf dem Handy (32 Byte Zufall) und wird nur einmal angezeigt. Im Worker unter **Settings → Variables and Secrets → Add** als Typ **Secret** mit Namen `APP_TOKEN` eintragen.
-2. **Bybit-Lese-Schlüssel:** bybit.eu → API → neuen Schlüssel „System-generated“, Rechte **Read-Only**, keine Auszahlung. Im Worker als **Secret** eintragen: `BYBIT_API_KEY` und `BYBIT_API_SECRET`.
+2. **Bybit-Lese-Schlüssel:** bybit.eu → API → **Create New Key** → „System-generated“ → Verwendung **API Transaction** (nicht „Connect to Third-Party Applications“) → Rechte **Read-Only**, keine Auszahlung. Im Worker als **Secret** eintragen: `BYBIT_API_KEY` und `BYBIT_API_SECRET`.
+   Der Schlüssel lässt sich nur auf der Webseite anlegen, nicht in der Bybit-App, und braucht Google Authenticator.
 3. Nie in den Chat, nie in GitHub.
 
 ## 6. Prüfen

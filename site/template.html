@@ -828,6 +828,9 @@ a{color:var(--accent); text-underline-offset:3px}
 .kf-j{border-top:1px solid var(--rule)} .kf-j summary{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;list-style:none;font-size:13.5px}
 .kf-j summary::-webkit-details-marker{display:none} .kf-j summary b{margin-left:auto;white-space:nowrap} .kf-j summary small{display:block;color:var(--ink-3);font-size:11.5px}
 .kf-jd{font-size:12px;color:var(--ink-3)} .kf-j[open]{padding-bottom:12px}
+.ue-s{margin:12px 0} .ue-k li{align-items:baseline;padding:6px 0;border-bottom:1px solid var(--rule)} .ue-k b{margin-left:auto;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.kf .ue-r{background:none;border:0;text-decoration:underline;padding:0}
+.ue-h{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0 0 18px;padding:15px 16px;border-radius:12px;border:1px solid var(--warn);background:var(--warn-bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}
 .kf-l{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0} .kf-l button{background:var(--glass);border:1px solid var(--rule-strong);border-radius:10px;padding:11px 14px;font-size:13px}
 details.mehr.alt{margin-top:22px} details.mehr.alt>summary{padding:12px 0;font-size:13.5px}
 .kalk{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
@@ -883,6 +886,7 @@ details.mehr.alt{margin-top:22px} details.mehr.alt>summary{padding:12px 0;font-s
 <main class="wrap">
   <section class="panel" id="p0" role="tabpanel" aria-labelledby="t0">
     <div id="marktwarnung"></div>
+    <div id="signalhinweis"></div>
     <div id="lage"></div>
     <div id="depotstart"></div>
     <div id="beobachtung"></div>
@@ -915,6 +919,7 @@ details.mehr.alt{margin-top:22px} details.mehr.alt>summary{padding:12px 0;font-s
   </section>
 
   <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
+    <div id="uebungsplatz"></div>
     <div id="alarme"></div>
   </section>
 
@@ -954,6 +959,7 @@ details.mehr.alt{margin-top:22px} details.mehr.alt>summary{padding:12px 0;font-s
 <script id="payload" type="application/json">__DATA__</script>
 <script>__KALKULATOR__</script>
 <script>__KURZFRIST__</script>
+<script>__UEBUNG__</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -9003,6 +9009,33 @@ function einstiegsRangHtml(liste){
    Backtest nach Kosten nicht bestanden; hier wird gemessen, nicht empfohlen. Kein Push,
    kein Kaufknopf, eindeutig gekennzeichnet. */
 const kfLive = () => { const o = {}; for (const [c, k] of [['BTC','BTCUSD'],['ETH','ETHUSD'],['SOL','SOLUSD']]){ const e = L.get(k); if (e && e.p > 0) o[c] = e.p; } return o; };
+/* Uebungskonto: liegt nur im Speicher dieses Geraets. Es wird nie eine Order gesendet. */
+const UE_KEY = 'uebungskonto_v1';
+function ueLade(){ try { const s = JSON.parse(localStorage.getItem(UE_KEY)); if (s && s.start > 0 && Array.isArray(s.wahl)) return s; } catch(e){} return Uebung.neu(bybitKapital()); }
+function ueSpeichere(s){ try { s ? localStorage.setItem(UE_KEY, JSON.stringify(s)) : localStorage.removeItem(UE_KEY); return true; } catch(e){ alert('Dein Browser lässt gerade kein Speichern zu. Die Entscheidung wurde nicht übernommen.'); return false; } }
+let ueFinger = 0;
+$('uebungsplatz').addEventListener('pointerdown', () => { ueFinger = Date.now(); });
+function zeichneUebung(){
+  const st = ueLade(), live = kfLive(), jetzt = Date.now();
+  const el = $('uebungsplatz');
+  // Waehrend ein Finger auf dem Bereich liegt, nicht neu zeichnen — sonst geht der Tipp verloren.
+  if (el && jetzt - ueFinger > 1200){
+    const neu = Uebung.html(st, KP, KP3, live, jetzt) + Uebung.kriterienHtml(KP3, { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok) });
+    if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
+  }
+  const an = Uebung.anstehend(st, KP, KP3, live, jetzt).filter(s => !s.zu), h = $('signalhinweis');
+  if (h) h.innerHTML = an.length ? `<button type="button" class="ue-h" data-kftab="6"><b>${an.length === 1 ? 'Ein Übungssignal wartet' : an.length + ' Übungssignale warten'}</b><span>Ansehen und entscheiden</span></button>` : '';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ue]'); if (!b) return;
+  if (b.dataset.ue === 'reset'){ if (confirm('Übungskonto löschen und neu anfangen?')){ ueSpeichere(null); ueFinger = 0; zeichneUebung(); } return; }
+  const st = ueLade(), live = kfLive(), jetzt = Date.now();
+  // Beim Klick neu geprueft: zwischen Anzeige und Tipp kann der Kurs weggelaufen sein.
+  const s = Uebung.anstehend(st, KP, KP3, live, jetzt).find(x => x.key === b.dataset.uek); if (!s) return;
+  const neu = Uebung.entscheide(st, s, b.dataset.ue === 'ja', Number(b.dataset.uer), Uebung.stand(st, KP, KP3, live, jetzt).konto, jetzt);
+  if (neu !== st) ueSpeichere(neu);
+  ueFinger = 0; zeichneUebung();
+});
 let KF_MONAT = null;
 const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: Kalkulator.rechne, jetzt: Date.now(), monat: KF_MONAT });
 function zeichneLage(){
@@ -9014,8 +9047,10 @@ function zeichneLage(){
 }
 let kfTakt = 0;
 function lageLive(){
-  if (Date.now() - kfTakt < 4000 || $('p0').hidden) return;
-  kfTakt = Date.now(); try { zeichneLage(); } catch(e){ console.error('[Lage]', e); }
+  if (Date.now() - kfTakt < 4000) return;
+  kfTakt = Date.now(); try { zeichneUebung(); } catch(e){ console.error('[Übung]', e); }
+  if ($('p0').hidden) return;
+  try { zeichneLage(); } catch(e){ console.error('[Lage]', e); }
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-kftab],[data-kfmonat],[data-kfoeffne]'); if (!t) return;
@@ -9142,8 +9177,11 @@ function zeichneAlarme(){
 
   // Das alte Signalsystem ist nach Kosten im Minus. Es bleibt einsehbar, aber eingeklappt —
   // ausser es steht wirklich etwas am Einstieg oder ein Trade laeuft.
-  const altOffen = jetzt.length > 0;
+  // Der Reiter wird alle paar Sekunden neu gezeichnet: Aufgeklapptes bleibt offen.
+  const vorher = $('alarme').querySelector('details.alt');
+  const altOffen = vorher ? vorher.open : jetzt.length > 0;
   $('alarme').innerHTML = Kurzfrist.testHtml(KP, KP3) + `<details class="mehr alt"${altOffen ? ' open' : ''}><summary>Altes Signalsystem (${jetzt.length ? jetzt.length + ' am Einstieg' : 'gerade nichts am Einstieg'}), nur Test</summary>${h}</details>` + pushBlock();
+  zeichneUebung();
   $('alarme').querySelectorAll('[data-sym]').forEach(el=>
     el.addEventListener('click',()=>waehle(el.dataset.sym)));
   $('alarme').querySelectorAll('[data-kauf]').forEach(b=>b.addEventListener('click',e=>{

@@ -271,11 +271,15 @@ def main() -> int:
     kurz = (repo / "site" / "kurzfrist.js").read_text(encoding="utf-8")
     if "</script" in kurz.lower():
         raise SystemExit("kurzfrist.js darf kein </script> enthalten")
+    ueb = (repo / "site" / "uebung.js").read_text(encoding="utf-8")
+    if "</script" in ueb.lower():
+        raise SystemExit("uebung.js darf kein </script> enthalten")
     seite = (
         tpl.replace("__DATA__", blob)
         .replace("__VAPID__", VAPID_PUBLIC)
         .replace("__KALKULATOR__", kalk)
         .replace("__KURZFRIST__", kurz)
+        .replace("__UEBUNG__", ueb)
     )
 
     # Eine Kennung der AUSGELIEFERTEN Seite — und zwar nur aus der Vorlage, nicht aus
@@ -287,7 +291,7 @@ def main() -> int:
     # der Laptop nicht kannte. Ein Browser haelt eine einmal geladene Seite fest; ohne
     # ein Signal von aussen merkt er nie, dass es eine neue gibt. Die Seite legt ihre
     # Kennung deshalb daneben ab und vergleicht sie im Betrieb mit der eigenen.
-    kennung = hashlib.sha256((tpl + kalk + kurz).encode("utf-8")).hexdigest()[:12]
+    kennung = hashlib.sha256((tpl + kalk + kurz + ueb).encode("utf-8")).hexdigest()[:12]
     seite = seite.replace("__BAUKENNUNG__", kennung)
     (out / "index.html").write_text(seite, encoding="utf-8")
     (out / "version.json").write_text(
