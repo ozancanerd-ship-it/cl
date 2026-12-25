@@ -106,7 +106,7 @@ def test_treffer_in_je_position_erscheint_auf_der_karte():
     zm = {"aktiv": True, "je_position": {"METUSD": "Stop zu weit weg, Rückgang ernst nehmen."}}
     r = _lauf(zm, "METUSD")
     assert r["text"] == "Stop zu weit weg, Rückgang ernst nehmen."
-    assert "🤖" in r["karte"]
+    assert "ChatGPT:" in r["karte"]
     assert "ChatGPT" in r["karte"]
     assert "Stop zu weit weg" in r["karte"]
 

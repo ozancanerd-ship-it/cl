@@ -16,7 +16,7 @@ def _s() -> str:
 
 def test_reiter_dock_und_startkarte_vorhanden() -> None:
     s = _s()
-    assert 'id="t12">🎓 Lernen</button>' in s
+    assert 'id="t12">Lernen</button>' in s
     assert 'id="p12"' in s and 'id="lernen"' in s
     assert 'data-dock="12"' in s
     assert "sicherText(lernKarteStart)" in s

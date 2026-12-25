@@ -189,33 +189,6 @@ def _rules(repo: Path) -> dict[str, float]:
     }
 
 
-def _icon_png() -> bytes:
-    """Ein 512er-Quadrat in Akzentgruen — reicht als Homescreen-Symbol, keine Abhaengigkeit.
-
-    Handgeschriebenes PNG statt Pillow: die CI soll fuer ein Icon kein Bildpaket ziehen.
-    """
-    import struct
-    import zlib
-
-    size, rgb = 512, (29, 92, 87)
-    raw = b"".join(b"\x00" + bytes(rgb) * size for _ in range(size))
-
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        return (
-            struct.pack(">I", len(data))
-            + tag
-            + data
-            + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-        )
-
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-        + chunk(b"IDAT", zlib.compress(raw, 9))
-        + chunk(b"IEND", b"")
-    )
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default="_site")
@@ -271,6 +244,9 @@ def main() -> int:
     kurz = (repo / "site" / "kurzfrist.js").read_text(encoding="utf-8")
     if "</script" in kurz.lower():
         raise SystemExit("kurzfrist.js darf kein </script> enthalten")
+    stil = (repo / "site" / "stil.css").read_text(encoding="utf-8")
+    if "</style" in stil.lower():
+        raise SystemExit("stil.css darf kein </style> enthalten")
     ueb = (repo / "site" / "uebung.js").read_text(encoding="utf-8")
     if "</script" in ueb.lower():
         raise SystemExit("uebung.js darf kein </script> enthalten")
@@ -280,6 +256,7 @@ def main() -> int:
         .replace("__KALKULATOR__", kalk)
         .replace("__KURZFRIST__", kurz)
         .replace("__UEBUNG__", ueb)
+        .replace("__STIL__", stil)
     )
 
     # Eine Kennung der AUSGELIEFERTEN Seite — und zwar nur aus der Vorlage, nicht aus
@@ -291,7 +268,7 @@ def main() -> int:
     # der Laptop nicht kannte. Ein Browser haelt eine einmal geladene Seite fest; ohne
     # ein Signal von aussen merkt er nie, dass es eine neue gibt. Die Seite legt ihre
     # Kennung deshalb daneben ab und vergleicht sie im Betrieb mit der eigenen.
-    kennung = hashlib.sha256((tpl + kalk + kurz + ueb).encode("utf-8")).hexdigest()[:12]
+    kennung = hashlib.sha256((tpl + kalk + kurz + ueb + stil).encode("utf-8")).hexdigest()[:12]
     seite = seite.replace("__BAUKENNUNG__", kennung)
     (out / "index.html").write_text(seite, encoding="utf-8")
     (out / "version.json").write_text(
@@ -318,8 +295,8 @@ def main() -> int:
                 "scope": ".",
                 "display": "standalone",
                 "orientation": "any",
-                "background_color": "#05070D",
-                "theme_color": "#05070D",
+                "background_color": "#1B2733",
+                "theme_color": "#1B2733",
                 "icons": [
                     {"src": "icon.png", "sizes": "512x512", "type": "image/png"},
                     {
@@ -334,7 +311,12 @@ def main() -> int:
         ),
         encoding="utf-8",
     )
-    (out / "icon.png").write_bytes(_icon_png())
+    (out / "icon.png").write_bytes((repo / "site" / "icon.png").read_bytes())
+    # Schrift liegt mit auf der Seite: kein Aufruf bei Google, und sie ist auch bei
+    # schlechtem Netz da.
+    (out / "schrift").mkdir(exist_ok=True)
+    for f in sorted((repo / "site" / "schrift").iterdir()):
+        (out / "schrift" / f.name).write_bytes(f.read_bytes())
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
     kb = (out / "index.html").stat().st_size / 1024

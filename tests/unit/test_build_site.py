@@ -40,7 +40,7 @@ def test_rules_come_from_the_real_risk_config() -> None:
 
 
 def test_icon_is_a_valid_png() -> None:
-    png = bs._icon_png()
+    png = (_ROOT / "site" / "icon.png").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert b"IHDR" in png[:20]
     assert png[-8:-4] == b"IEND"

@@ -97,7 +97,7 @@ const Uebung = (() => {
     const zeile = x => `<tr><th>${NAMEN[x.coin]} ${x.seite === 1 ? 'Long' : 'Short'}</th>
       <td>${x.art === 'nein' ? 'abgelehnt' : x.art === 'offen' ? 'offen' : GR[x.grund] || x.grund}</td>
       <td class="${(x.art === 'nein' ? 0 : x.eur) > 0 ? 'up' : (x.art === 'nein' ? 0 : x.eur) < 0 ? 'dn' : ''}">${x.art === 'nein' ? (x.r == null ? 'läuft noch' : `wäre ${x.r > 0 ? '+' : ''}${z(x.r, 2)} R`) : x.eur == null ? '—' : eurV(x.eur)}</td></tr>`;
-    return `<section class="kf" id="uebung"><div class="kf-t"><span class="kf-test">ÜBUNG</span> <h2>Dein Übungskonto</h2></div>
+    return `<section class="kf" id="uebung"><div class="kf-t"><span class="kf-test">Übung</span> <h2>Dein Übungskonto</h2></div>
       <p class="kf-satz">${eur(s.konto)}${s.konto !== st.start ? ` <span class="${s.konto > st.start ? 'up' : 'dn'}">(${eurV(s.konto - st.start)})</span>` : ''}${s.schwebend ? `, offen ${eurV(s.schwebend)}` : ''}</p>
       ${an.map(x => signalKarte(x, s.konto, KP3)).join('')}
       ${an.length ? '' : `<p class="kf-s">Gerade gibt es nichts freizugeben. Signale entstehen nur am Ende einer 4-Stunden-Kerze, das nächste frühestens um ${uhr(naechste)} Uhr. Hier entscheidest du dann mit Spielgeld, genauso wie später mit echtem.</p>`}
