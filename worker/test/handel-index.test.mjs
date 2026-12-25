@@ -110,3 +110,12 @@ test('ausgelieferte Einzeldatei laedt und kennt keine Live-Adresse', async () =>
   const lese = readFileSync(new URL('../dist/worker.js', import.meta.url), 'utf8');
   assert.doesNotMatch(lese, /order\/create/);
 });
+
+test('Sperre loesen: nur mit Bestaetigung und nur Ungeklaertes', async () => {
+  const w = welt(); await freigeben(env, { key: KEY }, w.abh);
+  await w.sp.schreibe('pos:ETH:1:1', { key: 'ETH:1:1', coin: 'ETH', status: 'beginnt', seit: 0 }); await runde(env, w.abh);
+  assert.equal((await zustand(w.sp, Date.now())).abweichung, true);
+  assert.equal((await anfrage(post('/geklaert', {}), env, w.abh)).status, 400);
+  assert.equal((await (await anfrage(post('/geklaert', { geprueft: true }), env, w.abh)).json()).geloest, 1);
+  const z = await zustand(w.sp, Date.now()); assert.equal(z.abweichung, false); assert.deepEqual(z.offen.map(p => p.coin), ['BTC']);
+});

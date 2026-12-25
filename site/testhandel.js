@@ -1,0 +1,55 @@
+/* Testnetz-Bedienung (25.12.2026): Anzeige fuer den Test-Worker (worker/src/handel-index.js).
+
+   Reine Funktion: Zustand rein, HTML raus. Es geht nur um Bybits Testserver; der Worker kennt
+   keine Live-Adresse. Die App schickt nur, WELCHES Signal gemeint ist. */
+const Testhandel = (() => {
+  const NAMEN = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' }, FRIST = 30 * 60000;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const z = (v, d) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const usd = v => z(v, Math.abs(v) >= 10000 ? 0 : 2) + ' $';
+  const GRUND = { stop: 'Stop', engine: 'Engine hat beendet', zeit: '4 Tage um', notaus: 'Not-Aus', 'stop fehlte': 'Stop fehlte' };
+  const SAUBER = new Set(['stop', 'engine', 'zeit']);
+  const key = o => `${o.coin}:${o.einstieg_t}:${o.seite}`;
+  const wort = o => `${NAMEN[o.coin] || esc(o.coin)} ${o.seite === 1 ? 'Long' : 'Short'}`;
+
+  /* Zaehlt fuer das Startkriterium: nur regulaer beendete Trades. */
+  const sauber = stand => ((stand && stand.fertig) || []).filter(t => SAUBER.has(t.grund) && t.zuKurs > 0).length;
+
+  /* Der Worker nimmt Freigaben nur 30 Minuten an. Hier dieselbe Frist, damit kein Knopf
+     erscheint, der sicher abgelehnt wird. Massgeblich bleibt die Pruefung im Worker. */
+  function frei(paper, stand, jetzt) {
+    const da = new Set([...((stand && stand.offen) || []), ...((stand && stand.fertig) || [])].map(p => p.key || key(p)));
+    return ((paper && paper.offen) || []).filter(o => jetzt >= o.einstieg_t && jetzt - o.einstieg_t <= FRIST && !da.has(key(o)));
+  }
+
+  const knopf = (was, text, mehr) => `<button type="button" data-th="${was}"${mehr || ''}>${text}</button>`;
+
+  function html(x, paper, jetzt) {
+    const s = x.stand, bereit = x.url && x.token, laeuft = s && s.ok;
+    const kopf = `<div class="kf-t"><span class="kf-test">Testnetz</span> <h2>Trades auf Bybits Testserver</h2></div>`;
+    const token = x.neuesToken ? `<p class="kf-s"><b>Neues Token. Trage es jetzt in Cloudflare als Secret HANDEL&#95;TOKEN ein:</b><br><code class="th-c">${esc(x.neuesToken)}</code><br>Es wird nur einmal angezeigt. Nicht in Chats kopieren.</p>` : '';
+    const fehler = x.fehler ? `<p class="kf-s dn">${esc(x.fehler)}</p>` : '';
+    const einrichten = `<p class="kf-l">${knopf('url', x.url ? 'Adresse ändern' : 'Worker-Adresse eintragen')}${knopf('token', x.token ? 'Neues Token' : 'Token erzeugen')}</p>`;
+    if (!bereit) return `<section class="kf">${kopf}
+      <p class="kf-s">Noch nicht eingerichtet. Dafür brauchst du einen zweiten Cloudflare-Worker und einen Schlüssel aus Bybits Testnetz. Die Schritte stehen in <a href="https://github.com/ozancanerd-ship-it/cl/blob/main/docs/EINRICHTUNG-TESTHANDEL.md" target="_blank" rel="noopener">der Anleitung</a>. Mach zuerst den Lese-Worker.</p>${einrichten}${token}${fehler}</section>`;
+    const an = laeuft ? frei(paper, s, jetzt) : [];
+    const gesperrt = laeuft && (s.notaus || s.abweichung), offen = laeuft ? s.offen : [], klaer = offen.filter(p => p.status === 'beginnt' || p.status === 'gefahr');
+    return `<section class="kf">${kopf}
+      ${!laeuft ? `<p class="kf-s">${x.laedt ? 'Lädt …' : 'Noch kein Stand geladen.'}</p>` : `
+      ${s.notaus ? '<p class="kf-s dn"><b>Not-Aus ist an.</b> Neue Trades sind gesperrt, offene werden innerhalb einer Minute geschlossen.</p>' : ''}
+      ${s.abweichung ? `<p class="kf-s dn"><b>Gesperrt, bis das geklärt ist:</b> ${esc((s.grund || []).join('; ')) || 'Bestand und Börse stimmen nicht überein'}</p>` : ''}
+      ${an.map(o => `<div class="kf-c ue-s"><div class="kf-k"><b>${wort(o)}</b><span class="mono kf-kurs">${usd(o.einstieg)}</span></div>
+        <p class="kf-s">Stop ${usd(o.stop)}. Der Worker prüft Kurs, Verlustgrenzen und Größe noch einmal selbst.</p>
+        ${gesperrt ? '' : `<p class="kf-l">${knopf('frei', 'Im Testnetz ausführen, 0,5 % Risiko', ` data-key="${esc(key(o))}"${x.laedt ? ' disabled' : ''}`)}</p>`}</div>`).join('')}
+      ${offen.length ? `<table class="kalk"><tr><th>Offen</th><td class="kopf">Einstieg</td><td class="kopf">Stop</td></tr>${offen.map(p => `<tr><th>${wort(p)}${p.status !== 'offen' ? '<br><small class="dn">ungeklärt</small>' : ''}</th><td>${usd(p.einstieg)}</td><td>${usd(p.stop)}</td></tr>`).join('')}</table>`
+        : an.length ? '' : '<p class="kf-s">Keine offene Position und kein frisches Signal. Ausführen geht nur in den ersten 30 Minuten nach einem Signal.</p>'}
+      ${s.fertig.length ? `<table class="kalk"><tr><th>Beendet</th><td class="kopf">Grund</td><td class="kopf">Ergebnis</td></tr>${s.fertig.slice().sort((a, b) => b.zuT - a.zuT).slice(0, 10).map(t => `<tr><th>${wort(t)}</th><td>${esc(GRUND[t.grund] || t.grund)}</td><td class="${t.usd > 0 ? 'up' : 'dn'}">${t.usd > 0 ? '+' : ''}${usd(t.usd)}</td></tr>`).join('')}</table>` : ''}
+      <p class="kf-s">${sauber(s)} von 10 Testnetz-Trades sauber beendet.</p>`}
+      ${fehler}
+      <p class="kf-l">${knopf('stand', 'Stand laden', x.laedt ? ' disabled' : '')}${laeuft && s.notaus ? knopf('aus', 'Not-Aus aufheben') : knopf('notaus', 'Not-Aus', ' class="th-n"')}${klaer.length || (laeuft && s.abweichung && !offen.length) ? knopf('geklaert', 'An der Börse geprüft, Sperre lösen') : ''}</p>
+      <details class="mehr"><summary>Verbindung</summary><p class="kf-s">${esc(x.url)}</p>${einrichten}</details>${token}
+      <p class="kf-f">Nur Testgeld. Dieser Worker kennt keine Adresse, über die echte Orders laufen könnten.</p></section>`;
+  }
+  return { html, frei, sauber, key, FRIST };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Testhandel;

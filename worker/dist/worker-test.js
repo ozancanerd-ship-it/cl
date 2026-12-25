@@ -1,5 +1,5 @@
 /* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme 5fe0f3cbba3ebdd3). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme 10b88d69df1392c9). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
@@ -344,6 +344,15 @@ async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) {
   return { offen: z.offen.length, fehler };
 }
 
+/* Ein Mensch hat an der Boerse nachgesehen. Loest nur ungeklaerte Eintraege; eine normal
+   offene Position bleibt unberuehrt, ihr Stop darf nicht verwaisen. */
+async function geklaert(sp, jetzt) {
+  const weg = (await sp.liste('pos:')).filter(p => p.status === 'beginnt' || p.status === 'gefahr');
+  for (const p of weg) { await sp.schreibe('log:' + jetzt + ':geklaert:' + p.coin, { key: p.key, status: p.status }); await sp.loesche('pos:' + p.key); }
+  await sp.schreibe('abweichung', { an: false, fehler: [], t: jetzt });
+  return { ok: true, geloest: weg.length };
+}
+
 const gleich = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || !b || a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
 
 async function anfrage(req, env, abh = {}) {
@@ -359,6 +368,7 @@ async function anfrage(req, env, abh = {}) {
     const body = await req.json().catch(() => ({}));
     // Not-Aus zuerst und ohne Boerse: Er muss auch gehen, wenn sonst nichts geht.
     if (pfad === '/notaus') { await sp.schreibe('notaus', { an: body.an !== false, t: jetzt }); return antwort({ ok: true, an: body.an !== false }); }
+    if (pfad === '/geklaert') { if (body.geprueft !== true) return antwort({ ok: false, gruende: ['Bestätigung fehlt'] }, 400); return antwort(await geklaert(sp, jetzt)); }
     if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || client(env), fetcher, opt: abh.opt }));
     return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
   } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }

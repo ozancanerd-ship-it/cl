@@ -926,6 +926,7 @@ __STIL__
 
   <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
     <div id="uebungsplatz"></div>
+    <div id="testhandel"></div>
     <div id="alarme"></div>
   </section>
 
@@ -966,6 +967,7 @@ __STIL__
 <script>__KALKULATOR__</script>
 <script>__KURZFRIST__</script>
 <script>__UEBUNG__</script>
+<script>__TESTHANDEL__</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -9067,6 +9069,46 @@ const kfLive = () => { const o = {}; for (const [c, k] of [['BTC','BTCUSD'],['ET
 const UE_KEY = 'uebungskonto_v1';
 function ueLade(){ try { const s = JSON.parse(localStorage.getItem(UE_KEY)); if (s && s.start > 0 && Array.isArray(s.wahl)) return s; } catch(e){} return Uebung.neu(bybitKapital()); }
 function ueSpeichere(s){ try { s ? localStorage.setItem(UE_KEY, JSON.stringify(s)) : localStorage.removeItem(UE_KEY); return true; } catch(e){ alert('Dein Browser lässt gerade kein Speichern zu. Die Entscheidung wurde nicht übernommen.'); return false; } }
+/* Testnetz: Adresse und Token liegen nur auf diesem Geraet. */
+const TH_URL = 'testhandel_url', TH_TOKEN = 'testhandel_token';
+const TH = { stand: null, fehler: '', laedt: false, neuesToken: '' };
+let thFinger = 0;
+$('testhandel').addEventListener('pointerdown', () => { thFinger = Date.now(); });
+function zeichneTesthandel(){
+  const el = $('testhandel'); if (!el || Date.now() - thFinger < 1200 || el.querySelector('details[open]')) return;
+  const neu = Testhandel.html({ ...TH, url: byGet(TH_URL), token: byGet(TH_TOKEN) }, KP3, Date.now());
+  if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
+}
+async function thAbruf(pfad, body){
+  const url = byGet(TH_URL).replace(/\/+$/, '');
+  if (!/^https:\/\/[^/]+/.test(url)) throw new Error('Die Adresse muss mit https:// beginnen.');
+  const r = await fetch(url + pfad, { method: body ? 'POST' : 'GET', cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
+    headers: { Authorization: 'Bearer ' + byGet(TH_TOKEN), ...(body ? { 'Content-Type': 'application/json' } : {}) } })
+    .catch(() => { throw new Error('Der Worker antwortet nicht. Stimmt die Adresse?'); });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error('Token stimmt nicht mit dem in Cloudflare überein.');
+  if (!r.ok || j.ok === false) throw new Error((j.gruende || []).join('; ') || (j.status ? 'Nicht offen: ' + j.status : 'Fehler ' + r.status));
+  return j;
+}
+async function thLauf(tat){
+  if (TH.laedt) return;
+  TH.laedt = true; TH.fehler = ''; thFinger = 0; zeichneTesthandel();
+  try { if (tat) await tat(); } catch(e){ TH.fehler = String(e.message || e); }
+  // Danach immer den echten Stand holen, auch nach einem Fehler: Er sagt, was wirklich gilt.
+  try { TH.stand = await thAbruf('/stand'); TH.neuesToken = ''; } catch(e){ TH.fehler = TH.fehler || String(e.message || e); }
+  TH.laedt = false; thFinger = 0; zeichneTesthandel();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-th]'); if (!b) return;
+  const was = b.dataset.th, neu = () => { thFinger = 0; $('testhandel')._html = ''; $('testhandel').querySelectorAll('details').forEach(d => { d.open = false; }); zeichneTesthandel(); };
+  if (was === 'url'){ const v = prompt('Adresse des Test-Workers:', byGet(TH_URL)); if (v != null){ bySet(TH_URL, v.trim()); TH.stand = null; } return neu(); }
+  if (was === 'token'){ if (byGet(TH_TOKEN) && !confirm('Neues Token erzeugen? Das alte gilt dann nicht mehr, sobald du das neue einträgst.')) return; TH.neuesToken = byToken(); bySet(TH_TOKEN, TH.neuesToken); return neu(); }
+  if (was === 'stand') return thLauf();
+  if (was === 'frei') return thLauf(() => thAbruf('/freigabe', { key: b.dataset.key, risikoPct: 0.5 }));
+  if (was === 'notaus') return thLauf(() => thAbruf('/notaus', { an: true }));
+  if (was === 'aus' && confirm('Not-Aus aufheben und neue Test-Trades wieder erlauben?')) return thLauf(() => thAbruf('/notaus', { an: false }));
+  if (was === 'geklaert' && confirm('Hast du im Testnetz nachgesehen, dass dort keine Position ohne Stop offen ist?')) return thLauf(() => thAbruf('/geklaert', { geprueft: true }));
+});
 let ueFinger = 0;
 $('uebungsplatz').addEventListener('pointerdown', () => { ueFinger = Date.now(); });
 function zeichneUebung(){
@@ -9074,9 +9116,10 @@ function zeichneUebung(){
   const el = $('uebungsplatz');
   // Waehrend ein Finger auf dem Bereich liegt, nicht neu zeichnen — sonst geht der Tipp verloren.
   if (el && jetzt - ueFinger > 1200){
-    const neu = Uebung.html(st, KP, KP3, live, jetzt) + Uebung.kriterienHtml(KP3, { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok) });
+    const neu = Uebung.html(st, KP, KP3, live, jetzt) + Uebung.kriterienHtml(KP3, { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) });
     if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
   }
+  zeichneTesthandel();
   const an = Uebung.anstehend(st, KP, KP3, live, jetzt).filter(s => !s.zu), h = $('signalhinweis');
   if (h) h.innerHTML = an.length ? `<button type="button" class="ue-h" data-kftab="6"><b>${an.length === 1 ? 'Ein Übungssignal wartet' : an.length + ' Übungssignale warten'}</b><span>Ansehen und entscheiden</span></button>` : '';
 }

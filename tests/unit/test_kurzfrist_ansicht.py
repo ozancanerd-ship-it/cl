@@ -12,7 +12,7 @@ def test_lage_steht_vor_dem_alten_markt() -> None:
 
 def test_neue_version_wird_auch_bei_js_aenderung_erkannt() -> None:
     bau = (REPO / "scripts/build_site.py").read_text(encoding="utf-8")
-    assert "sha256((tpl + kalk + kurz + ueb + stil)" in bau
+    assert "sha256((tpl + kalk + kurz + ueb + stil + test)" in bau
 
 
 def test_alter_einstiegsalarm_ist_als_test_gekennzeichnet() -> None:
