@@ -34,5 +34,26 @@ def main() -> None:
     print(f"worker/dist/worker.js ({pruef})")
 
 
+def testhandel() -> None:
+    """Zweiter Worker: fuehrt Test-Trades aus (nur Testserver). Eigene Datei, damit der
+    Lese-Worker keine Zeile Handelscode enthaelt."""
+    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in ("bybit.js", "handel.js", "handel-index.js")]
+    pruef = hashlib.sha256("".join(teile).encode()).hexdigest()[:16]
+    # Aus bybit.js wird nur die Signatur gebraucht. Der Rest (mit der Live-Adresse) bleibt weg.
+    a = teile[0].index("const hex = ")
+    signatur = teile[0][a : teile[0].index("export async function lese(")]
+    code = "\n".join([signatur, teile[1], teile[2]])
+    code = re.sub(r"^import .*?;\n", "", code, flags=re.M)
+    code = re.sub(r"^export (const|async function|function) ", r"\1 ", code, flags=re.M)
+    # Beide Dateien nutzen diese Namen nur einmal; der Test laedt das Ergebnis und prueft es.
+    kopf = (
+        "/* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.\n"
+        f"   Erzeugt aus worker/src (Pruefsumme {pruef}). Nicht hier aendern. */\n"
+    )
+    (W / "dist" / "worker-test.js").write_text(kopf + code, encoding="utf-8")
+    print(f"worker/dist/worker-test.js ({pruef})")
+
+
 if __name__ == "__main__":
     main()
+    testhandel()

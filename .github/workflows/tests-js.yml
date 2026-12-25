@@ -28,8 +28,8 @@ jobs:
           PYTHONPATH: src
         run: |
           export PY_SIGN=$(python -c "from trading_agent.data.providers.bybit_account import sign_v5; print(sign_v5('1700000000000','KEY','5000','accountType=UNIFIED','geheim'))")
-          node --test tests/js/kalkulator.test.mjs tests/js/kurzfrist.test.mjs tests/js/uebung.test.mjs worker/test/bybit.test.mjs worker/test/index.test.mjs worker/test/handel.test.mjs
+          node --test tests/js/kalkulator.test.mjs tests/js/kurzfrist.test.mjs tests/js/uebung.test.mjs worker/test/bybit.test.mjs worker/test/index.test.mjs worker/test/handel.test.mjs worker/test/handel-index.test.mjs
       - name: Einzeldatei fuer Cloudflare aktuell?
         run: |
           python scripts/worker_bundle.py
-          git diff --exit-code worker/dist/worker.js
+          git diff --exit-code worker/dist

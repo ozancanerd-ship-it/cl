@@ -1,0 +1,125 @@
+/* Testnetz-Worker (25.12.2026) — fuehrt freigegebene Test-Trades aus. EIGENER Worker, getrennt
+   vom Lese-Worker: eigener Schluessel, eigenes Token. Kennt nur Testserver (handel.js).
+
+   Die App schickt nur, WELCHES Signal freigegeben wird. Kurse, Stop und Richtung holt der
+   Worker selbst aus der veroeffentlichten Paper-Datei — eine manipulierte Anfrage kann
+   also keinen anderen Trade ausloesen als den, den die Engine gemeldet hat.
+
+   Secrets: TEST_API_KEY, TEST_API_SECRET, HANDEL_TOKEN. Variablen: HANDEL_MODUS
+   (testnet|demo), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
+import { COINS, GRENZEN, abgleich, client, einsteigen, planen, regeln, verwalten } from './handel.js';
+
+const PAPER = 'https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json';
+const APP = 'https://ozancanerd-ship-it.github.io';
+const TAG = 864e5;
+
+/* D1 statt KV: KV liefert bis zu einer Minute alte Werte, ein Not-Aus muss aber sofort gelten.
+   Jede Position hat ihre eigene Zeile, damit Freigabe und Zeitplan sich nicht ueberschreiben. */
+export function speicher(db) {
+  let da = null;
+  const bereit = () => (da ||= db.prepare('CREATE TABLE IF NOT EXISTS eintraege (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run());
+  return {
+    async lese(k) { await bereit(); const r = await db.prepare('SELECT v FROM eintraege WHERE k = ?').bind(k).first(); return r ? JSON.parse(r.v) : null; },
+    async schreibe(k, v) { await bereit(); await db.prepare('INSERT INTO eintraege (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2').bind(k, JSON.stringify(v)).run(); },
+    async neu(k, v) { await bereit(); const r = await db.prepare('INSERT OR IGNORE INTO eintraege (k, v) VALUES (?1, ?2)').bind(k, JSON.stringify(v)).run(); return r.meta.changes === 1; },
+    async loesche(k) { await bereit(); await db.prepare('DELETE FROM eintraege WHERE k = ?').bind(k).run(); },
+    async liste(p) { await bereit(); const r = await db.prepare('SELECT v FROM eintraege WHERE k >= ?1 AND k < ?2 ORDER BY k').bind(p, p + '~').all(); return r.results.map(x => JSON.parse(x.v)); },
+  };
+}
+
+const schluessel = s => `${s.coin}:${s.einstieg_t}:${s.seite}`;
+const kursVon = async (api, symbol) => { const r = await api('GET', '/v5/market/tickers', { category: 'spot', symbol }); return Number(r.list && r.list[0] && r.list[0].lastPrice); };
+const wallet = async api => { const r = await api('GET', '/v5/account/wallet-balance', { accountType: 'UNIFIED' }); return (r.list && r.list[0]) || {}; };
+
+async function paper(fetcher) {
+  const r = await fetcher(PAPER + '?t=' + Date.now()); if (!r.ok) throw new Error(`Paper-Daten HTTP ${r.status}`);
+  return r.json();
+}
+
+export async function zustand(sp, jetzt) {
+  const [notaus, sperre, offen, fertig] = await Promise.all([sp.lese('notaus'), sp.lese('abweichung'), sp.liste('pos:'), sp.liste('zu:')]);
+  const summe = ab => fertig.filter(t => t.zuT >= jetzt - ab).reduce((a, t) => a + (t.pct || 0), 0);
+  return { notaus: !!(notaus && notaus.an), abweichung: !!(sperre && sperre.an), grund: sperre && sperre.an ? sperre.fehler : [], offen, fertig, tagPct: summe(TAG), wochePct: summe(7 * TAG) };
+}
+
+export async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(), opt }) {
+  const p = await paper(fetcher), s0 = (p.offen || []).find(o => schluessel(o) === String(body.key));
+  if (!s0) return { ok: false, gruende: ['Dieses Signal gibt es nicht (mehr)'] };
+  if (!COINS[s0.coin]) return { ok: false, gruende: ['Coin nicht erlaubt'] };
+  const symbol = COINS[s0.coin], [kurs, regel, w] = await Promise.all([kursVon(api, symbol), regeln(api, symbol), wallet(api)]);
+  // Im Testnetz stehen Fantasiekurse. Dort werden die Marken im Verhaeltnis uebertragen;
+  // "demo" hat echte Kurse, da bleibt alles wie gemeldet.
+  const faktor = env.HANDEL_MODUS === 'testnet' ? kurs / s0.einstieg : 1;
+  const s = { coin: s0.coin, seite: s0.seite, einstieg_t: s0.einstieg_t, einstieg: s0.einstieg * faktor, stop: s0.stop * faktor };
+  const kapital = Math.min(Number(w.totalEquity) || 0, Number(env.KAPITAL_USD) || 330);
+  const plan = planen({ signal: s, kurs, kapital, regel, jetzt, zustand: await zustand(sp, jetzt), risikoPct: body.risikoPct });
+  if (!plan.ok) return { ok: false, gruende: plan.gruende };
+  // Vormerken, bevor etwas gesendet wird: Bricht der Worker mitten im Einstieg ab, findet der
+  // Zeitplan den Trade und raeumt auf. Ein zweiter Klick scheitert hier.
+  const k = 'pos:' + schluessel(s0);
+  if (!await sp.neu(k, { ...s, symbol, key: schluessel(s0), faktor, regel, kapital, status: 'beginnt', seit: jetzt })) return { ok: false, gruende: ['Schon freigegeben'] };
+  const e = await einsteigen(api, s, plan, regel, opt);
+  await sp.schreibe('log:' + jetzt + ':' + s.coin, { key: schluessel(s0), status: e.status, protokoll: e.protokoll });
+  if (e.position) await sp.schreibe(k, { ...e.position, key: schluessel(s0), faktor, regel, kapital, status: e.status });
+  else if (e.status === 'unklar') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Einstieg ungeklaert`] });
+  else await sp.loesche(k);
+  if (e.status === 'gefahr') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Position ohne bestaetigten Stop`] });
+  return { ok: e.status === 'offen', status: e.status, protokoll: e.protokoll };
+}
+
+/* Jede Minute: Positionen an die Engine angleichen und den Bestand pruefen. */
+export async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) {
+  const z = await zustand(sp, jetzt), fehler = [];
+  if (!z.offen.length) return { offen: 0, fehler };
+  // Fehlen die Paper-Daten, wird nichts geschlossen: Der Stop liegt an der Boerse.
+  const p = await paper(fetcher).catch(e => { fehler.push(e.message); return null; });
+  for (const pos of z.offen) {
+    const k = 'pos:' + pos.key;
+    try {
+      if (pos.status === 'beginnt') {
+        if (jetzt - pos.seit < 3 * 60000) continue;               // die Freigabe laeuft vielleicht noch
+        fehler.push(`${pos.coin}: Einstieg wurde unterbrochen, bitte an der Boerse nachsehen`); continue;
+      }
+      const o = p && (p.offen || []).find(x => schluessel(x) === pos.key), t = p && (p.trades || []).find(x => schluessel(x) === pos.key);
+      const v = await verwalten(api, pos, { notaus: z.notaus, beendet: !!t, stop: o ? o.stop * pos.faktor : null }, pos.regel, jetzt, opt);
+      if (v.status === 'geschlossen') {
+        const kosten = GRENZEN.kostenSeitePct / 100 * (1 + (v.kurs || pos.stop) / pos.einstieg);
+        const usd = pos.menge * pos.einstieg * (pos.seite * ((v.kurs || pos.stop) - pos.einstieg) / pos.einstieg - kosten);
+        await sp.schreibe('zu:' + pos.key, { ...pos, zuT: jetzt, zuKurs: v.kurs, grund: v.grund, usd, pct: usd / pos.kapital * 100 });
+        await sp.loesche(k);
+      } else {
+        if (v.status === 'gefahr') fehler.push(`${pos.coin}: liess sich nicht schliessen (${v.grund})`);
+        await sp.schreibe(k, { ...(v.position || pos), status: v.status, hinweis: v.hinweis });
+      }
+    } catch (e) { fehler.push(`${pos.coin}: ${e.message}`); }
+  }
+  try { fehler.push(...abgleich((await sp.liste('pos:')).filter(x => x.menge), (await wallet(api)).coin).fehler); }
+  catch (e) { fehler.push('Bestand nicht lesbar: ' + e.message); }
+  await sp.schreibe('abweichung', { an: fehler.length > 0, fehler, t: jetzt });
+  return { offen: z.offen.length, fehler };
+}
+
+const gleich = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || !b || a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
+
+export async function anfrage(req, env, abh = {}) {
+  const kopf = { 'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' };
+  const antwort = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: kopf });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: kopf });
+  if (!gleich((req.headers.get('Authorization') || '').replace(/^Bearer\s+/, ''), env.HANDEL_TOKEN)) return antwort({ ok: false, gruende: ['nicht berechtigt'] }, 401);
+  const pfad = new URL(req.url).pathname, jetzt = Date.now();
+  try {
+    const sp = abh.sp || speicher(env.DB), fetcher = abh.fetcher || ((...a) => fetch(...a));
+    if (req.method === 'GET' && pfad === '/stand') { const z = await zustand(sp, jetzt); return antwort({ ok: true, modus: env.HANDEL_MODUS, ...z }); }
+    if (req.method !== 'POST') return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
+    const body = await req.json().catch(() => ({}));
+    // Not-Aus zuerst und ohne Boerse: Er muss auch gehen, wenn sonst nichts geht.
+    if (pfad === '/notaus') { await sp.schreibe('notaus', { an: body.an !== false, t: jetzt }); return antwort({ ok: true, an: body.an !== false }); }
+    if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || client(env), fetcher, opt: abh.opt }));
+    return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
+  } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }
+}
+
+export default {
+  fetch: (req, env) => anfrage(req, env),
+  scheduled: (ev, env, ctx) => ctx.waitUntil(runde(env, { sp: speicher(env.DB), api: client(env), fetcher: (...a) => fetch(...a) })),
+};
