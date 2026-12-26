@@ -11,7 +11,6 @@ const Uebung = (() => {
   const key = t => `${t.coin}:${t.einstieg_t}:${t.seite}`;
   const z = (v, d) => Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
   const eur = v => (v < 0 ? '−' : '') + z(Math.abs(v), 2) + ' €';
-  const eurV = v => (v > 0 ? '+' : '') + eur(v);
   const usd = v => z(v, v >= 10000 ? 0 : 2) + ' $';
   const uhr = t => new Date(t).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
   const neu = kapital => ({ start: kapital, seit: null, wahl: [] });

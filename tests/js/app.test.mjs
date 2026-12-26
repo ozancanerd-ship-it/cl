@@ -81,3 +81,10 @@ test('Zeitebenen: jede Ebene sichtbar, Erklaerung nur zur gewaehlten, keine kapu
 test('kein Fazit, solange Zeitebenen fehlen', () => {
   const h = A.coin(x({ ebenen: [{ id: '1m', name: '1 Min.', richtung: 1, struktur: 1, rsi: 50, atrPct: 1, vol: 1, oben: null, unten: null, hochs: [], tiefs: [] }], ebenenLaedt: true })); assert.match(h, /Das Fazit kommt/); assert.doesNotMatch(h, /klare Richtung|einheitlich/);
 });
+test('Stops ohne Broker-Order verhindern die Entwarnung', () => {
+  const h = A.depot(x({ depot: depot([pos()]), stopOffen: 2 })); assert.match(h, /2 Stops liegen noch nicht beim Broker/); assert.doesNotMatch(h, /Nichts zu tun/);
+});
+test('Tagesschluss nennt die richtige Seite, fuer Long und Short', () => {
+  const w = (richtung, tagestrend) => A.schritte(req('../../site/kurzfrist.js').lageCoin('BTC', null, paket({}, { BTC: st({ richtung, tagestrend }) }), 100))[1];
+  assert.deepEqual([w(1, 1), w(1, -1), w(-1, -1), w(-1, 1)].map(s => [s.ok, s.w]), [[true, 'über Schnitt 20'], [false, 'unter Schnitt 20'], [true, 'unter Schnitt 20'], [false, 'über Schnitt 20']]);
+});

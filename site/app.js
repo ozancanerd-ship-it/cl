@@ -56,8 +56,8 @@ const App = (() => {
   function schritte(l) {
     if (!l) return [];
     const x = l.x, vol = x.volumen_noetig > 0 ? x.volumen_letzte / x.volumen_noetig * 1.5 : null, auf = l.s === 1;
-    if (!l.s) return [{ ok: false, t: '4-Stunden-Trend', w: 'unklar' }, { ok: false, t: 'Tagestrend', w: '—' }, { ok: false, t: 'Ausbruch', w: '—' }, { ok: false, t: 'Volumen', w: '—' }];
-    return [{ ok: true, t: '4-Stunden-Trend', w: auf ? 'steigt' : 'fällt' }, { ok: l.tag === true, t: 'Tagestrend', w: l.tag == null ? '—' : l.tag ? 'passt' : 'dagegen' },
+    if (!l.s) return [{ ok: false, t: '4-Stunden-Schnitt 50', w: 'unklar' }, { ok: false, t: 'Tagesschluss', w: '—' }, { ok: false, t: 'Ausbruch', w: '—' }, { ok: false, t: 'Volumen', w: '—' }];
+    return [{ ok: true, t: '4-Stunden-Schnitt 50', w: auf ? 'steigt' : 'fällt' }, { ok: l.tag === true, t: 'Tagesschluss', w: l.tag == null ? '—' : l.tag === auf ? 'über Schnitt 20' : 'unter Schnitt 20' },
       { ok: false, t: 'Ausbruch', w: l.ueber ? `Schluss ${l.schluss ? uhr(l.schluss) : ''} zählt` : `noch ${z(l.abstand, 1)} %` },
       { ok: false, t: 'Volumen', w: vol == null ? '—' : `${z(vol, 1)} von 1,5` }];
   }
@@ -147,7 +147,7 @@ const App = (() => {
       <div class="zg">${g.gruppen.map(q => `<div><small>${q.name}</small><b class="${halb ? '' : TK(q.richtung)}">${q.n && !halb ? (q.richtung ? TREND(q.richtung) : 'gemischt') : '—'}</b></div>`).join('')}</div>
       <p class="zb">${bild}</p>
       <div class="zk"><span>Ebene</span><span>Trend</span><span>RSI 0 bis 100</span></div>${Z.TF.map(([id, , n]) => { const e = da.find(q => q.id === id); return e ? zeile(e) : `<div class="ze leer2"><b>${n}</b><span>${x.ebenenLaedt ? 'lädt' : 'zu wenig Daten'}</span></div>`; }).join('')}
-      <p class="kl">Tippe auf eine Ebene für Chart und Erklärung. ${g.auf} zeigen aufwärts, ${g.ab} abwärts, ${g.n - g.auf - g.ab} unklar.</p></div>
+      <p class="kl">Hier zählt ein Trend erst, wenn auch die Durchschnitte 20 und 50 geordnet sind. Das ist strenger als der Signal-Check. Tippe auf eine Ebene für Chart und Erklärung. ${g.auf} zeigen aufwärts, ${g.ab} abwärts, ${g.n - g.auf - g.ab} unklar.</p></div>
       <div class="ka3"><h2>Wichtige Marken</h2><div class="zm">${mk('Darüber', m.oben, 'minus')}${mk('Darunter', m.unten, 'plus')}</div>
         <p class="kl">Marken sind frühere Hochs und Tiefs, an denen der Kurs schon gedreht hat. ${m.oben[1] ? `Über ${usd(m.oben[0].p)} liegt die nächste bei ${usd(m.oben[1].p)}. ` : ''}${m.unten[1] ? `Unter ${usd(m.unten[0].p)} liegt die nächste bei ${usd(m.unten[1].p)}.` : ''}</p></div>
       ${me ? `<div class="ka3"><h2>Wie viel ist das wert?</h2><p class="zb">Seit 2024 gab es ${z(me[0], 0)} ähnliche Lagen bei Bitcoin, Ethereum und Solana. Vier Tage später stand der Kurs in <b>${me[1]} %</b> davon höher, im Schnitt ${mit(me[2], 2, ' %')} vor Kosten.</p><p class="kl">Das ist fast ein Münzwurf. Die Zeitebenen zeigen dir, wo du stehst. Ein Signal entsteht nur, wenn der Signal-Check oben alle vier Punkte erfüllt.</p></div>` : ''}`;
@@ -182,7 +182,7 @@ const App = (() => {
       if (!an.length) h += `<div class="uh"><small>Nächste Entscheidung</small><strong>${dauer(naechste(x.jetzt) - x.jetzt)}</strong><span>um ${uhr(naechste(x.jetzt))} Uhr, am Ende der 4-Stunden-Kerze</span></div>`;
       h += `<div class="ti">${Object.keys(COINS).map(c => { const l = lage(x, c); if (!l) return ''; const st = schritte(l);
         return `<button type="button" class="tk" data-coin-auf="${c}"><header>${marke(c)}<b>${l.name}</b><span class="ri">${l.offen ? 'Position offen' : l.s ? `${st.filter(q => q.ok).length} von 4 für ${l.s === 1 ? 'Long' : 'Short'}` : 'kein Trend'}</span></header>
-          <div class="tk-b">${st.map(s => `<span class="${s.ok ? 'an' : ''}"><i></i><small>${s.t.replace('4-Stunden-Trend', '4-Std.-Trend')}</small><b>${s.w}</b></span>`).join('')}</div></button>`; }).join('')}</div>`;
+          <div class="tk-b">${st.map(s => `<span class="${s.ok ? 'an' : ''}"><i></i><small>${s.t.replace('4-Stunden-Schnitt 50', '4 Stunden').replace('Tagesschluss', 'Tag')}</small><b>${s.w}</b></span>`).join('')}</div></button>`; }).join('')}</div>`;
     } else if (teil === 'uebung') {
       const u = x.ueb, d = u.konto - u.start;
       h = `${kopfWert('Übungskonto', eur(u.konto), `<span class="${farbe(d)}">${d ? `${mit(d, 2, ' €')} (${mit(d / u.start * 100, 1, ' %')})` : 'Startkapital, reines Spielgeld'}</span>`)}
@@ -207,6 +207,7 @@ const App = (() => {
       ${ok(d.wert) ? `<div class="vt">${top.map((q, i) => `<i style="width:${(q.eur / d.wert * 100).toFixed(2)}%;background:${F5[i]}"></i>`).join('')}${rest > 0 ? `<i style="width:${(rest / d.wert * 100).toFixed(2)}%;background:var(--g6)"></i>` : ''}</div>
       <ul class="vl">${top.map((q, i) => `<li><i style="background:${F5[i]}"></i>${esc(q.name)}<b>${z(q.eur / d.wert * 100, 0)} %</b></li>`).join('')}${rest > 0 ? `<li><i style="background:var(--g6)"></i>Rest<b>${z(rest / d.wert * 100, 0)} %</b></li>` : ''}</ul>` : ''}</div>
       <div class="neben">${x.todo.length ? abschnitt(`Zu tun`, `<div class="li">${x.todo.map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : !x.geladen ? '<div class="gut offen"><span><b>Prüfung läuft noch</b><small>Ohne frische Analyse gibt es keine Entwarnung.</small></span></div>'
+        : !x.ohneStop && x.stopOffen ? `<button type="button" class="gut offen" data-seite="17">${icon('schild')}<span><b>${x.stopOffen === 1 ? 'Ein Stop liegt' : x.stopOffen + ' Stops liegen'} noch nicht beim Broker</b><small>Die App warnt nur. Verkauft wird erst mit einer Order.</small></span>${icon('rechts')}</button>`
         : `<div class="gut${x.ohneStop ? ' offen' : ''}">${x.ohneStop ? icon('schild') : icon('ok')}<span><b>${x.ohneStop ? `${x.ohneStop === 1 ? 'Eine Position hat' : x.ohneStop + ' Positionen haben'} keinen Stop` : 'Nichts zu tun'}</b><small>${x.ohneStop ? 'Dort kann die App dich nicht warnen, wenn es eng wird.' : 'Kein Stop gerissen, kein Ziel erreicht.'}</small></span></div>`}
       ${abschnitt('Positionen', `<div class="li">${p.map(q => `<button type="button" class="zl" data-pos="${esc(q.key)}">${marke(q.basis, q.name)}<span class="zl-n"><b>${esc(q.name)}</b><small>${esc(q.konto || 'ohne Konto')}, ${(x.todo.find(t => t.key === q.key) || {}).text ? 'siehe Zu tun' : q.stopWeg != null ? `Stop ${z(q.stopWeg, 1)} % weg` : 'kein Stop'}</small></span><span class="zl-w"><b>${eur(q.eur, q.eur < 100 ? 2 : 0)}</b><small class="${farbe(q.gvPct)}">${mit(q.gvPct, 1, ' %')}</small></span></button>`).join('')}</div>`, `<button type="button" class="rund" data-seite="17" data-eingabe="1" aria-label="Position hinzufügen">${icon('plus')}</button>`)}
       <button type="button" class="kn zweit" data-seite="17">Stops und Auswertungen</button></div></div>`;

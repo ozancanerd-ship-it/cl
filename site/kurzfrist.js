@@ -9,9 +9,7 @@
 const Kurzfrist = (() => {
   const NAMEN = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' };
   const H4 = 4 * 3600e3;
-  const MINDEST = 30;              // ab hier darf eine Bilanz etwas aussagen
   const TREFFER_BACKTEST = 0.31;   // V3 B4-X2, Pruefzeitraum 2024–2026
-  const TRADES_JAHR = 119;         // V3 B4-X2, ebenda
   const GRUND = { stop: 'Stop', einstand: 'Einstand', zeit: '4 Tage um', ungueltig: 'Setup ungültig', ziel: 'Ziel' };
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -203,13 +201,6 @@ const Kurzfrist = (() => {
     return `<div class="kf-kh"><button type="button" data-kfmonat="-1" aria-label="Monat zurück">‹</button><b>${titel}</b><button type="button" data-kfmonat="1" aria-label="Monat vor">›</button></div>
       <div class="kf-kal">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<em>${w}</em>`).join('')}${zellen}</div>
       <p class="kf-s">${anzahl ? `${anzahl} Trade${anzahl > 1 ? 's' : ''} beendet, zusammen ${rText(summe)}. Tag antippen öffnet den Trade.` : 'In diesem Monat wurde kein Test-Trade beendet.'}</p>`;
-  }
-
-  function gruppen(trades) {
-    const zeile = (n, l) => { const s = statistik(l); return s.n ? `<tr><th>${n}</th><td>${s.n}</td><td>${s.gewinner}</td><td class="${kl(s.summe)}">${rText(s.summe)}</td></tr>` : ''; };
-    return `<table class="kalk"><tr><th></th><td class="kopf">Trades</td><td class="kopf">im Plus</td><td class="kopf">Summe</td></tr>
-      ${Object.keys(NAMEN).map(c => zeile(NAMEN[c], trades.filter(t => t.coin === c))).join('')}
-      ${zeile('Long', trades.filter(t => t.seite === 1))}${zeile('Short', trades.filter(t => t.seite === -1))}</table>`;
   }
 
   return { coinHtml, kalenderHtml, statistik, einordnung, tradeHtml, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, tagKey };

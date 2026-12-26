@@ -1132,7 +1132,6 @@ function vorMin(iso){ if (!iso) return null;
 const NAMEN = {};
 function merkeNamen(rows){ for (const o of (rows||[])) if (o && o.instrument && o.name) NAMEN[o.instrument] = o.name; }
 function name(sym){ return NAMEN[sym] || (D.names && D.names[sym]) || sym; }
-function kuerzel(sym){ return String(sym||'').replace(/-YFD$/,'').replace(/USDT$/,''); }
 
 let PF = null;
 let NB = null;                // notenbanken.json — Fed/EZB/BoE-Beschluesse
@@ -1801,7 +1800,6 @@ function pruefeTerminAlarme(){
   }
 }
 function abonniere(sym){ /* miniTicker liefert alle Symbole; nichts zu tun. */ }
-function livePreis(sym){ const e = L.get(sym); return e ? e.p : null; }
 
 /* ================================================================
    CHART — eigener Renderer auf Canvas.
@@ -2447,39 +2445,6 @@ function tageshandelZeile(){
       ? 'Die Ausbruchswelle läuft — Einstiegs-Alarme kommen nur für klare Ausbrüche.'
       : `Keine Welle (Alarm ab ${min} von 24 Coins). Kein Tageshandel nötig — warten ist hier die Strategie.`}
       ${t0 ? ` Nächster wichtiger US-Termin für Gold: <b>${esc(t0.titel)}</b>, ${zeit(t0.zeitpunkt)}.` : ''}</p>
-  </div>`;
-}
-function depotZeile(){
-  let pos;
-  try { pos = ladePositionen(); } catch(e){ return ''; }
-  if (!pos.length) return '';
-  let bew;
-  try { bew = pos.map(bewertePosition); } catch(e){ return ''; }
-  const kursEU = (S && S.eurusd) || null;
-  const euro = (b, v) => v == null ? null : (b.w === 'EUR' || !kursEU ? v : v / kursEU);
-  const wert = bew.reduce((s,b)=>s + (euro(b,b.wert)||0), 0);
-  const einstand = bew.reduce((s,b)=>s + (euro(b,b.einstand)||0), 0);
-  const gv = bew.reduce((s,b)=>s + (euro(b,b.gv)||0), 0);
-  const zaehl = (...u) => bew.filter(b=>u.includes(b.urteil)).length;
-  const halten = zaehl('STARK HALTEN','HALTEN');
-  const schauen = zaehl('BEOBACHTEN');
-  const raus = zaehl('REDUZIEREN','GEGEN DIE THESE');
-  const ohneStop = bew.filter(b=>b.kurs != null && !(b.pos.plan && b.pos.plan.stop != null)).length;
-  return `<div class="karte ${raus?'bad':(schauen?'warn':'gut')}" style="margin:10px 0 0;cursor:pointer" id="depotzeile">
-    <h3>Dein Depot <span style="float:right;font-weight:400;color:var(--ink-3);font-size:12.5px">
-      ${bew.length} Positionen · zum Reiter →</span></h3>
-    <div class="kpi">
-      <span>Wert <b>${num(wert,0)} €</b></span>
-      <span>G/V <b class="${gv>=0?'up':'dn'}">${num(gv,0)} €${einstand?` (${pct(gv/einstand*100,1)})`:''}</b></span>
-      <span>Halten <b class="up">${halten}</b></span>
-      <span>Beobachten <b class="${schauen?'nu':''}">${schauen}</b></span>
-      <span>Reduzieren <b class="${raus?'dn':''}">${raus}</b></span>
-    </div>
-    ${ohneStop ? `<p style="margin:8px 0 0;font-size:12.5px;color:var(--ink-2)">
-      <strong>${ohneStop}</strong> Position${ohneStop===1?'':'en'} ohne Stop — dort meldet sich
-      die App nicht, wenn es eng wird. Im Depot-Reiter in einem Klick nachtragen.</p>` : ''}
-    <p style="margin:8px 0 0;font-size:12.5px;color:var(--ink-3)">Bewertet nach relativer
-      Stärke in der eigenen Klasse, nicht nach Einstiegs-Score — läuft bei jedem Kurs neu.</p>
   </div>`;
 }
 
@@ -4985,37 +4950,32 @@ function stopKasten(geschehen, bew){
   if (broker.length){
     h += `<div class="note-box warn" style="margin:10px 0 0">
       <span class="nt">Beim Broker eintragen</span>
-      <p style="font-size:13.5px"><strong>Die App hat ${broker.length}
-      ${broker.length===1?'Stop':'Stops'} gesetzt beziehungsweise nachgezogen.</strong>
-      Sie überwacht sie ab sofort und meldet sich, wenn einer fällt — <strong>aber die
-      Order liegt bei deinem Broker, nicht hier.</strong> Solange sie dort nicht liegt,
-      schützt nur der Alarm, und der braucht dich. Diese Marken gehören eingetragen:</p>
+      <p style="font-size:14px">Die App hat ${broker.length === 1 ? 'diesen Stop' : 'diese Stops'} nur berechnet.
+      <strong>Verkauft wird erst automatisch, wenn die Order bei deinem Broker liegt.</strong></p>
       ${broker.map(b => {
         const o = b.pos.plan.broker_offen;
         if (o.ebene === 'basis'){
           const bn = esc(b.pos.plan.basis_name || 'Basiswert');
           const zb = b.pos.plan.waehrung === 'EUR' ? ' €' : ' $';
           const db = digits(o.stop || 1);
-          return `<p style="margin:8px 0 0;font-size:13px">
+          return `<div class="bz"><p>
           <strong>${esc(posName(b))}</strong> — Marke auf ${bn} ${o.von != null
             ? `von ${num(o.von,db)}${zb} auf <strong>${num(o.stop,db)}${zb}</strong> nachgezogen`
             : `bei <strong>${num(o.stop,db)}${zb}</strong>`}
           <span style="color:var(--ink-3)">· Für den Schein gibt es beim Broker keine Order
-            auf den Basiswert — die App und der Wächter melden sich, wenn ${bn} darunter fällt.</span>
-          <button class="btn" data-brokerok="${esc(posSchluessel(b.pos))}"
-                  style="margin-left:8px;padding:3px 9px;font-size:12px">verstanden</button></p>`;
+            auf den Basiswert — die App und der Wächter melden sich, wenn ${bn} darunter fällt.</span></p>
+          <button class="btn" data-brokerok="${esc(posSchluessel(b.pos))}">verstanden</button></div>`;
         }
         const d = digits(b.kurs || o.stop || 1);
         const z = waehrungsZeichen(b.w);
-        return `<p style="margin:8px 0 0;font-size:13px">
+        return `<div class="bz"><p>
           <strong>${esc(posName(b))}</strong> — Stop ${o.korrektur
             ? `von ${num(o.von,d)}${z} auf <strong>${num(o.stop,d)}${z}</strong> setzen (weiter weg — Korrektur)`
             : o.von != null
             ? `von ${num(o.von,d)}${z} auf <strong>${num(o.stop,d)}${z}</strong> nachziehen`
             : `neu auf <strong>${num(o.stop,d)}${z}</strong>`}
-          <span style="color:var(--ink-3)">· ${esc(o.grund||'')}</span>
-          <button class="btn" data-brokerok="${esc(posSchluessel(b.pos))}"
-                  style="margin-left:8px;padding:3px 9px;font-size:12px">eingetragen</button></p>`;
+          <span style="color:var(--ink-3)">· ${esc(o.grund||'')}</span></p>
+          <button class="btn" data-brokerok="${esc(posSchluessel(b.pos))}">eingetragen</button></div>`;
       }).join('')}
       <p style="margin:10px 0 0"><button class="btn" id="pf_broker_alle">Alle eingetragen</button></p>
     </div>`;
@@ -6938,16 +6898,6 @@ function zahlenHinweis(b){
    Ozan, 30.09.: „brauche Live-Update bei meinem Portfolio." Live ist nur, was der
    Kraken-Stream in den letzten zwei Minuten geliefert hat; alles andere steht mit dem
    Alter seines Kurses da, statt so zu tun, als waere es live. */
-function kursQuelleMarke(b){
-  const l = L.get(b.pos.sym) || (b.row ? L.get(b.row.instrument) : null);
-  if (l && Date.now() - l.t < 120000)
-    return `<span class="mini-tag" title="Livekurs von Kraken">LIVE</span>`;
-  if (b.row && S && S.erzeugt){
-    const min = Math.round((Date.now() - Date.parse(S.erzeugt)) / 60000);
-    if (isFinite(min)) return `<span class="nu" style="font-size:10.5px">Scan vor ${min} Min</span>`;
-  }
-  return `<span class="nu" style="font-size:10.5px">Kurs von Hand</span>`;
-}
 /* ============================================================ MINI-CHART JE POSITION
    Ozan, 07.10.: „Ich will die Analysen auch grafisch sehen." Jede Krypto-Position bekommt
    unter den Zahlen einen Verlauf der letzten 90 Tage mit ihren Marken: Einstieg, Stop,
@@ -7810,11 +7760,7 @@ function zeichnePortfolio(){
         : nah.length
         ? `<div class="karte warn"><h3>Nichts zu tun — aber ${nah.length === 1 ? 'ein Stop ist' : nah.length + ' Stops sind'} nah</h3>
        <p style="margin:4px 0 0;font-size:13px">Kein Stop gerissen, kein Ziel erreicht, kein Knock-out.${nahSatz}</p></div>`
-        : `<div class="karte gut"><h3>Nichts zu tun</h3>
-       <p style="margin:4px 0 0;font-size:13px">Keine Position verlangt gerade eine Handlung.
-       Kein Stop gerissen, kein Ziel erreicht, kein Knock-out, der jetzt Handeln verlangt — und nichts,
-       wo sich Nachlegen rechnen würde. Die Stops stehen und werden nachgezogen; Nichtstun
-       ist hier das Ergebnis, nicht die Lücke.</p></div>`; })();
+        : `<div class="karte gut"><h3>Kein Stop gerissen, kein Ziel erreicht</h3></div>`; })();
 
     h += '<div id="pf_waechter"></div>';
     h += stopKasten(stopLauf, bew);
@@ -9127,6 +9073,7 @@ function apZustand(){
   for (const c of Object.keys(App.COINS)){ const e = L.get(c + 'USD'); if (e && e.p > 0) live[c] = e; }
   const ue = Uebung.stand(st, KP, KP3, lk, jetzt), tag = t => new Date(t).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit' });
   return { jetzt, live, KP, KP3, depot: d, todo: apZuTun(d), geladen: !!S && !scanTot(),
+    stopOffen: d ? d.pos.filter(p => p.b.pos.plan && p.b.pos.plan.broker_offen && p.b.pos.plan.broker_offen.ebene !== 'basis').length : 0,
     ohneStop: d ? d.pos.filter(p => !p.bar && p.stopWeg == null && p.kurs != null && p.b.pos.ko == null).length : 0,
     ueb: { ...ue, start: st.start }, anstehend: Uebung.anstehend(st, KP, KP3, lk, jetzt),
     krit: { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) },
@@ -9569,10 +9516,6 @@ async function pruefeFassung(){
   } catch(e){}
 }
 
-function b64url(buf){
-  const b = String.fromCharCode.apply(null, new Uint8Array(buf));
-  return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
 function vapidBytes(s){
   const pad = '='.repeat((4 - s.length % 4) % 4);
   const roh = atob((s + pad).replace(/-/g,'+').replace(/_/g,'/'));
