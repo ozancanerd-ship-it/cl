@@ -13,6 +13,10 @@ const PAPER = 'https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json';
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
 
+/* Probe-Trade: prueft den ganzen Weg (Kauf, Stop, Stop nachziehen, Verkauf), ohne auf ein Signal
+   zu warten. Nur auf Testservern, sehr klein, endet von selbst. Sagt nichts ueber die Strategie. */
+export const PROBE = Object.freeze({ risikoPct: 0.1, stopPct: 1, engerPct: 0.5, engerNachMs: 2 * 60000, dauerMs: 5 * 60000 });
+
 /* D1 statt KV: KV liefert bis zu einer Minute alte Werte, ein Not-Aus muss aber sofort gelten.
    Jede Position hat ihre eigene Zeile, damit Freigabe und Zeitplan sich nicht ueberschreiben. */
 export function speicher(db) {
@@ -38,7 +42,7 @@ async function paper(fetcher) {
 
 export async function zustand(sp, jetzt) {
   const [notaus, sperre, offen, fertig] = await Promise.all([sp.lese('notaus'), sp.lese('abweichung'), sp.liste('pos:'), sp.liste('zu:')]);
-  const summe = ab => fertig.filter(t => t.zuT >= jetzt - ab).reduce((a, t) => a + (t.pct || 0), 0);
+  const summe = ab => fertig.filter(t => !t.probe && t.zuT >= jetzt - ab).reduce((a, t) => a + (t.pct || 0), 0);
   return { notaus: !!(notaus && notaus.an), abweichung: !!(sperre && sperre.an), grund: sperre && sperre.an ? sperre.fehler : [], offen, fertig, tagPct: summe(TAG), wochePct: summe(7 * TAG) };
 }
 
@@ -51,16 +55,29 @@ export async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(
   // "demo" hat echte Kurse, da bleibt alles wie gemeldet.
   const faktor = env.HANDEL_MODUS === 'testnet' ? kurs / s0.einstieg : 1;
   const s = { coin: s0.coin, seite: s0.seite, einstieg_t: s0.einstieg_t, einstieg: s0.einstieg * faktor, stop: s0.stop * faktor };
+  return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct }, { sp, api, jetzt, opt });
+}
+
+export async function probe(env, body, { sp, api, jetzt = Date.now(), opt }) {
+  const coin = String(body.coin), seite = body.seite === -1 ? -1 : 1;
+  if (!Object.hasOwn(COINS, coin)) return { ok: false, gruende: ['Coin nicht erlaubt'] };
+  const [kurs, regel, w] = await Promise.all([kursVon(api, COINS[coin]), regeln(api, COINS[coin]), wallet(api)]);
+  const s = { coin, seite, einstieg_t: jetzt, einstieg: kurs, stop: kurs * (1 - seite * PROBE.stopPct / 100) };
+  return ausfuehren(env, s, { kurs, regel, w, faktor: 1, risikoPct: PROBE.risikoPct, mehr: { probe: true } }, { sp, api, jetzt, opt });
+}
+
+async function ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct, mehr }, { sp, api, jetzt, opt }) {
+  const key = schluessel(s), symbol = COINS[s.coin];
   const kapital = Math.min(Number(w.totalEquity) || 0, Number(env.KAPITAL_USD) || 330);
-  const plan = planen({ signal: s, kurs, kapital, regel, jetzt, zustand: await zustand(sp, jetzt), risikoPct: body.risikoPct });
+  const plan = planen({ signal: s, kurs, kapital, regel, jetzt, zustand: await zustand(sp, jetzt), risikoPct });
   if (!plan.ok) return { ok: false, gruende: plan.gruende };
   // Vormerken, bevor etwas gesendet wird: Bricht der Worker mitten im Einstieg ab, findet der
   // Zeitplan den Trade und raeumt auf. Ein zweiter Klick scheitert hier.
-  const k = 'pos:' + schluessel(s0);
-  if (!await sp.neu(k, { ...s, symbol, key: schluessel(s0), faktor, regel, kapital, status: 'beginnt', seit: jetzt })) return { ok: false, gruende: ['Schon freigegeben'] };
+  const k = 'pos:' + key;
+  if (!await sp.neu(k, { ...s, ...mehr, symbol, key, faktor, regel, kapital, status: 'beginnt', seit: jetzt })) return { ok: false, gruende: ['Schon freigegeben'] };
   const e = await einsteigen(api, s, plan, regel, opt);
-  await sp.schreibe('log:' + jetzt + ':' + s.coin, { key: schluessel(s0), status: e.status, protokoll: e.protokoll });
-  if (e.position) await sp.schreibe(k, { ...e.position, key: schluessel(s0), faktor, regel, kapital, status: e.status });
+  await sp.schreibe('log:' + jetzt + ':' + s.coin, { key, status: e.status, protokoll: e.protokoll });
+  if (e.position) await sp.schreibe(k, { ...e.position, ...mehr, key, faktor, regel, kapital, status: e.status });
   else if (e.status === 'unklar') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Einstieg ungeklaert`] });
   else await sp.loesche(k);
   if (e.status === 'gefahr') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Position ohne bestaetigten Stop`] });
@@ -72,7 +89,7 @@ export async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) 
   const z = await zustand(sp, jetzt), fehler = [];
   if (!z.offen.length) return { offen: 0, fehler };
   // Fehlen die Paper-Daten, wird nichts geschlossen: Der Stop liegt an der Boerse.
-  const p = await paper(fetcher).catch(e => { fehler.push(e.message); return null; });
+  const p = z.offen.every(x => x.probe) ? null : await paper(fetcher).catch(e => { fehler.push(e.message); return null; });
   for (const pos of z.offen) {
     const k = 'pos:' + pos.key;
     try {
@@ -81,7 +98,10 @@ export async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) 
         fehler.push(`${pos.coin}: Einstieg wurde unterbrochen, bitte an der Boerse nachsehen`); continue;
       }
       const o = p && (p.offen || []).find(x => schluessel(x) === pos.key), t = p && (p.trades || []).find(x => schluessel(x) === pos.key);
-      const v = await verwalten(api, pos, { notaus: z.notaus, beendet: !!t, stop: o ? o.stop * pos.faktor : null }, pos.regel, jetzt, opt);
+      const alter = jetzt - pos.einstieg_t;
+      const soll = pos.probe ? { beendet: alter >= PROBE.dauerMs, stop: alter >= PROBE.engerNachMs ? pos.einstieg * (1 - pos.seite * PROBE.engerPct / 100) : null }
+        : { beendet: !!t, stop: o ? o.stop * pos.faktor : null };
+      const v = await verwalten(api, pos, { ...soll, notaus: z.notaus }, pos.regel, jetzt, opt);
       if (v.status === 'geschlossen') {
         const kosten = GRENZEN.kostenSeitePct / 100 * (1 + (v.kurs || pos.stop) / pos.einstieg);
         const usd = pos.menge * pos.einstieg * (pos.seite * ((v.kurs || pos.stop) - pos.einstieg) / pos.einstieg - kosten);
@@ -125,6 +145,7 @@ export async function anfrage(req, env, abh = {}) {
     if (pfad === '/notaus') { await sp.schreibe('notaus', { an: body.an !== false, t: jetzt }); return antwort({ ok: true, an: body.an !== false }); }
     if (pfad === '/geklaert') { if (body.geprueft !== true) return antwort({ ok: false, gruende: ['Bestätigung fehlt'] }, 400); return antwort(await geklaert(sp, jetzt)); }
     if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || client(env), fetcher, opt: abh.opt }));
+    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || client(env), opt: abh.opt }));
     return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
   } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }
 }

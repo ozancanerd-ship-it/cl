@@ -20,3 +20,11 @@ test('Text vom Worker wird maskiert, nichts Undefiniertes', () => {
   const a = h({ stand: st({ abweichung: true, grund: ['<img>'], offen: [{ key: 'x', coin: 'ETH', seite: -1, status: 'beginnt' }], fertig: [{ ...o, zuT: 1, usd: -2, grund: 'stop', zuKurs: 1 }] }), fehler: '<b>' });
   assert.doesNotMatch(a, /<img>|undefined|NaN/); assert.match(a, /data-th="geklaert"/);
 });
+test('Probe-Trade: Knopf ohne Signal da, bei Sperre oder offener Position nicht; zaehlt nicht fuer das Startkriterium', () => {
+  const p = { ...o, probe: true, grund: 'engine', zuKurs: 1, zuT: 1, usd: -0.1 };
+  assert.match(h({ stand: st() }, { offen: [] }), /data-th="probe" data-coin="SOL"/);
+  assert.doesNotMatch(h({ stand: st({ notaus: true }) }, { offen: [] }), /data-th="probe"/);
+  assert.doesNotMatch(h({ stand: st({ offen: [{ ...p, key: 'x', status: 'offen' }] }) }, { offen: [] }), /data-th="probe"/);
+  assert.equal(H.sauber(st({ fertig: [p] })), 0); assert.equal(H.proben(st({ fertig: [p] })), 1);
+  assert.match(h({ stand: st({ fertig: [p] }) }, { offen: [] }), /planmäßig/);
+});

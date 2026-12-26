@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { anfrage, freigeben, runde, speicher, zustand } from '../src/handel-index.js';
+import { anfrage, freigeben, probe, runde, speicher, zustand } from '../src/handel-index.js';
 
 /* Echte SQLite-Datenbank hinter der D1-Schnittstelle: So werden auch die Abfragen geprueft. */
 function d1() {
@@ -118,4 +118,26 @@ test('Sperre loesen: nur mit Bestaetigung und nur Ungeklaertes', async () => {
   assert.equal((await anfrage(post('/geklaert', {}), env, w.abh)).status, 400);
   assert.equal((await (await anfrage(post('/geklaert', { geprueft: true }), env, w.abh)).json()).geloest, 1);
   const z = await zustand(w.sp, Date.now()); assert.equal(z.abweichung, false); assert.deepEqual(z.offen.map(p => p.coin), ['BTC']);
+});
+
+test('Probe-Trade: Kauf, Stop nachgezogen, nach 5 Minuten zu; zaehlt nicht in die Verlustgrenzen', async () => {
+  const w = welt(); w.paperTot = true;                       // braucht die Paper-Daten nicht
+  const t0 = Date.now(), m = 60000, r = await probe(env, { coin: 'BTC' }, { ...w.abh, jetzt: t0 });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.ok(w.btc * 50000 < 25);
+  assert.equal((await probe(env, { coin: 'BTC' }, { ...w.abh, jetzt: t0 + 1 })).ok, false);   // schon offen
+  assert.deepEqual((await runde(env, { ...w.abh, jetzt: t0 + m })).fehler, []);
+  assert.equal((await zustand(w.sp, t0)).offen[0].stop, 49500);
+  await runde(env, { ...w.abh, jetzt: t0 + 2 * m }); assert.equal((await zustand(w.sp, t0)).offen[0].stop, 49750);
+  await runde(env, { ...w.abh, jetzt: t0 + 5 * m });
+  const z = await zustand(w.sp, t0 + 5 * m);
+  assert.equal(z.offen.length, 0); assert.equal(z.fertig[0].probe, true); assert.equal(z.fertig[0].grund, 'engine');
+  assert.equal(z.tagPct, 0); assert.equal(z.abweichung, false); assert.ok(Math.abs(w.btc) < 1e-9);
+});
+test('Probe-Trade: fremder Coin, Not-Aus und Live-Modus werden abgelehnt', async () => {
+  const w = welt();
+  assert.equal((await probe(env, { coin: 'DOGE' }, w.abh)).ok, false);
+  assert.equal((await probe(env, { coin: 'constructor' }, w.abh)).ok, false);
+  await w.sp.schreibe('notaus', { an: true }); assert.match((await probe(env, { coin: 'BTC' }, w.abh)).gruende.join(), /Not-Aus/);
+  const live = await (await anfrage(post('/probe', { coin: 'BTC' }), { ...env, HANDEL_MODUS: 'live' }, { ...w.abh, api: undefined })).json();
+  assert.equal(live.ok, false); assert.match(live.gruende.join(), /gesperrt/); assert.equal(w.n, 0);
 });

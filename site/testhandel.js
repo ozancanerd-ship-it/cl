@@ -13,7 +13,8 @@ const Testhandel = (() => {
   const wort = o => `${NAMEN[o.coin] || esc(o.coin)} ${o.seite === 1 ? 'Long' : 'Short'}`;
 
   /* Zaehlt fuer das Startkriterium: nur regulaer beendete Trades. */
-  const sauber = stand => ((stand && stand.fertig) || []).filter(t => SAUBER.has(t.grund) && t.zuKurs > 0).length;
+  const sauber = stand => ((stand && stand.fertig) || []).filter(t => !t.probe && SAUBER.has(t.grund) && t.zuKurs > 0).length;
+  const proben = stand => ((stand && stand.fertig) || []).filter(t => t.probe && SAUBER.has(t.grund) && t.zuKurs > 0).length;
 
   /* Der Worker nimmt Freigaben nur 30 Minuten an. Hier dieselbe Frist, damit kein Knopf
      erscheint, der sicher abgelehnt wird. Massgeblich bleibt die Pruefung im Worker. */
@@ -43,15 +44,18 @@ const Testhandel = (() => {
       ${an.map(o => `<div class="kf-c ue-s"><div class="kf-k"><b>${wort(o)}</b><span class="mono kf-kurs">${usd(o.einstieg)}</span></div>
         <p class="kf-s">Stop ${usd(o.stop)}. Der Worker prüft Kurs, Verlustgrenzen und Größe noch einmal selbst.</p>
         ${gesperrt ? '' : `<p class="kf-l">${knopf('frei', 'Im Testnetz ausführen, 0,5 % Risiko', ` data-key="${esc(key(o))}"${x.laedt ? ' disabled' : ''}`)}</p>`}</div>`).join('')}
-      ${offen.length ? `<table class="kalk"><tr><th>Offen</th><td class="kopf">Einstieg</td><td class="kopf">Stop</td></tr>${offen.map(p => `<tr><th>${wort(p)}${p.status !== 'offen' ? '<br><small class="dn">ungeklärt</small>' : ''}</th><td>${usd(p.einstieg)}</td><td>${usd(p.stop)}</td></tr>`).join('')}</table>`
+      ${offen.length ? `<table class="kalk"><tr><th>Offen</th><td class="kopf">Einstieg</td><td class="kopf">Stop</td></tr>${offen.map(p => `<tr><th>${wort(p)}${p.probe ? '<br><small>Probe</small>' : ''}${p.status !== 'offen' ? '<br><small class="dn">ungeklärt</small>' : ''}</th><td>${usd(p.einstieg)}</td><td>${usd(p.stop)}</td></tr>`).join('')}</table>`
         : an.length ? '' : '<p class="kf-s">Keine offene Position und kein frisches Signal. Ausführen geht nur in den ersten 30 Minuten nach einem Signal.</p>'}
-      ${s.fertig.length ? `<table class="kalk"><tr><th>Beendet</th><td class="kopf">Grund</td><td class="kopf">Ergebnis</td></tr>${s.fertig.slice().sort((a, b) => b.zuT - a.zuT).slice(0, 10).map(t => `<tr><th>${wort(t)}</th><td>${esc(GRUND[t.grund] || t.grund)}</td><td class="${t.usd > 0 ? 'up' : 'dn'}">${t.usd > 0 ? '+' : ''}${usd(t.usd)}</td></tr>`).join('')}</table>` : ''}
-      <p class="kf-s">${sauber(s)} von 10 Testnetz-Trades sauber beendet.</p>`}
+      ${s.fertig.length ? `<table class="kalk"><tr><th>Beendet</th><td class="kopf">Grund</td><td class="kopf">Ergebnis</td></tr>${s.fertig.slice().sort((a, b) => b.zuT - a.zuT).slice(0, 10).map(t => `<tr><th>${wort(t)}${t.probe ? '<br><small>Probe</small>' : ''}</th><td>${esc(t.probe && t.grund === 'engine' ? 'planmäßig' : GRUND[t.grund] || t.grund)}</td><td class="${t.usd > 0 ? 'up' : 'dn'}">${t.usd > 0 ? '+' : ''}${usd(t.usd)}</td></tr>`).join('')}</table>` : ''}
+      <p class="kf-s">${sauber(s)} von 10 Testnetz-Trades nach echtem Signal sauber beendet.</p>
+      ${gesperrt || offen.length ? '' : `<div class="kf-c ue-s"><b>Ablauf jetzt ausprobieren</b>
+        <p class="kf-s">Ein kleiner Trade mit Spielgeld: Kauf, Stop setzen, Stop nachziehen, nach etwa 5 Minuten Verkauf. Er prüft nur die Technik, nicht die Strategie.${proben(s) ? ` Bisher ${proben(s)} sauber durchgelaufen.` : ''}</p>
+        <p class="kf-l">${['BTC', 'ETH', 'SOL'].map(c => knopf('probe', NAMEN[c], ` data-coin="${c}"${x.laedt ? ' disabled' : ''}`)).join('')}</p></div>`}`}
       ${fehler}
       <p class="kf-l">${knopf('stand', 'Stand laden', x.laedt ? ' disabled' : '')}${laeuft && s.notaus ? knopf('aus', 'Not-Aus aufheben') : knopf('notaus', 'Not-Aus', ' class="th-n"')}${klaer.length || (laeuft && s.abweichung && !offen.length) ? knopf('geklaert', 'An der Börse geprüft, Sperre lösen') : ''}</p>
       <details class="mehr"><summary>Verbindung</summary><p class="kf-s">${esc(x.url)}</p>${einrichten}</details>${token}
       <p class="kf-f">Nur Testgeld. Dieser Worker kennt keine Adresse, über die echte Orders laufen könnten.</p></section>`;
   }
-  return { html, frei, sauber, key, FRIST };
+  return { html, frei, sauber, proben, key, FRIST };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Testhandel;

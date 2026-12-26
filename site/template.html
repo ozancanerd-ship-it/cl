@@ -9020,6 +9020,7 @@ document.addEventListener('click', e => {
   if (was === 'token'){ if (byGet(TH_TOKEN) && !confirm('Neues Token erzeugen? Das alte gilt dann nicht mehr, sobald du das neue einträgst.')) return; TH.neuesToken = byToken(); bySet(TH_TOKEN, TH.neuesToken); return neu(); }
   if (was === 'stand') return thLauf();
   if (was === 'frei') return thLauf(() => thAbruf('/freigabe', { key: b.dataset.key, risikoPct: 0.5 }));
+  if (was === 'probe' && confirm('Probe-Trade mit Spielgeld im Testnetz starten?')) return thLauf(() => thAbruf('/probe', { coin: b.dataset.coin }));
   if (was === 'notaus') return thLauf(() => thAbruf('/notaus', { an: true }));
   if (was === 'aus' && confirm('Not-Aus aufheben und neue Test-Trades wieder erlauben?')) return thLauf(() => thAbruf('/notaus', { an: false }));
   if (was === 'geklaert' && confirm('Hast du im Testnetz nachgesehen, dass dort keine Position ohne Stop offen ist?')) return thLauf(() => thAbruf('/geklaert', { geprueft: true }));
