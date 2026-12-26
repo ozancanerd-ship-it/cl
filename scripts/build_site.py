@@ -265,6 +265,9 @@ def main() -> int:
     app = (repo / "site" / "app.js").read_text(encoding="utf-8")
     if "</script" in app.lower():
         raise SystemExit("app.js darf kein </script> enthalten")
+    ana = (repo / "site" / "analyse.js").read_text(encoding="utf-8")
+    if "</script" in ana.lower():
+        raise SystemExit("analyse.js darf kein </script> enthalten")
     seite = (
         tpl.replace("__DATA__", blob)
         .replace("__VAPID__", VAPID_PUBLIC)
@@ -274,6 +277,7 @@ def main() -> int:
         .replace("__STIL__", stil)
         .replace("__TESTHANDEL__", test)
         .replace("__APP__", app)
+        .replace("__ANALYSE__", ana)
     )
 
     # Eine Kennung der AUSGELIEFERTEN Seite — und zwar nur aus der Vorlage, nicht aus
@@ -286,7 +290,7 @@ def main() -> int:
     # ein Signal von aussen merkt er nie, dass es eine neue gibt. Die Seite legt ihre
     # Kennung deshalb daneben ab und vergleicht sie im Betrieb mit der eigenen.
     kennung = hashlib.sha256(
-        (tpl + kalk + kurz + ueb + stil + test + app).encode("utf-8")
+        (tpl + kalk + kurz + ueb + stil + test + app + ana).encode("utf-8")
     ).hexdigest()[:12]
     seite = seite.replace("__BAUKENNUNG__", kennung)
     (out / "index.html").write_text(seite, encoding="utf-8")

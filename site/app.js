@@ -6,9 +6,9 @@ const App = (() => {
   const F = typeof Kurzfrist !== 'undefined' ? Kurzfrist : require('./kurzfrist.js');
   const U = typeof Uebung !== 'undefined' ? Uebung : require('./uebung.js');
   const K = typeof Kalkulator !== 'undefined' ? Kalkulator : require('./kalkulator.js');
+  const Z = typeof Zeitebenen !== 'undefined' ? Zeitebenen : require('./analyse.js');
   const COINS = { BTC: ['Bitcoin', '₿', '#F7931A'], ETH: ['Ethereum', 'Ξ', '#7C8FF0'], SOL: ['Solana', 'S', '#19C39A'] };
   const H4 = 4 * 3600e3;
-  const RAUM = { '1T': ['M15', 96], '1W': ['H1', 168], '1M': ['H4', 180], '3M': ['D1', 90], Max: ['D1', 400] };
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ok = v => typeof v === 'number' && isFinite(v);
@@ -120,21 +120,57 @@ const App = (() => {
       </div></div>`;
   }
 
+  /* Gemessen in docs/ZEITEBENEN-2026-12-ERGEBNIS.json (ab 2024, vier Tage voraus, ohne Kosten). */
+  const MESSUNG = { alle_auf: [325, 52, 0.75], eher_auf: [1098, 46, 0.05], gemischt: [426, 49, -0.06], eher_ab: [1134, 52, 0.33], alle_ab: [200, 52, -0.52] };
+  const messLage = es => { const s = ['1h', '4h', '1T', '1W'].map(id => (es.find(e => e && e.id === id) || {}).richtung); if (s.some(v => v == null)) return null; const n = s.reduce((a, b) => a + b, 0); return n === 4 ? 'alle_auf' : n === -4 ? 'alle_ab' : n > 0 ? 'eher_auf' : n < 0 ? 'eher_ab' : 'gemischt'; };
+  const TREND = r => r === 1 ? 'aufwärts' : r === -1 ? 'abwärts' : 'unklar', TK = r => r === 1 ? 'plus' : r === -1 ? 'minus' : '';
+  function lesung(e, kurs) {
+    const t = [];
+    t.push(e.richtung ? `Der Schlusskurs liegt ${e.richtung === 1 ? 'über' : 'unter'} beiden Durchschnitten, und der schnelle liegt ${e.richtung === 1 ? 'über' : 'unter'} dem langsamen.` : 'Kurs und Durchschnitte sind sich nicht einig. Ein klarer Trend fehlt.');
+    t.push(e.struktur === 1 ? 'Hochs und Tiefs steigen.' : e.struktur === -1 ? 'Hochs und Tiefs fallen.' : 'Hochs und Tiefs zeigen keine einheitliche Folge.');
+    if (e.richtung && e.struktur === -e.richtung) t.push('Das passt nicht zum Trend.');
+    if (e.rsi != null) t.push(e.rsi >= 70 ? `RSI ${z(e.rsi, 0)}: stark gelaufen.` : e.rsi <= 30 ? `RSI ${z(e.rsi, 0)}: stark gefallen.` : `RSI ${z(e.rsi, 0)}: im mittleren Bereich.`);
+    if (e.vol != null) t.push(e.vol >= 1.5 ? `Viel Volumen, ${z(e.vol, 1)}-mal so viel wie üblich.` : e.vol < 0.6 ? `Wenig Volumen, nur ${z(e.vol, 1)}-mal so viel wie üblich.` : 'Volumen im üblichen Rahmen.');
+    return `<p>${t.join(' ')}</p><dl><dt>Widerstand darüber</dt><dd>${e.oben ? `${usd(e.oben)} (${mit((e.oben / kurs - 1) * 100, 1, ' %')})` : 'keiner in Sicht'}</dd><dt>Unterstützung darunter</dt><dd>${e.unten ? `${usd(e.unten)} (${mit((e.unten / kurs - 1) * 100, 1, ' %')})` : 'keine in Sicht'}</dd><dt>Übliche Schwankung je Kerze</dt><dd>${z(e.atrPct, 2)} %</dd></dl>`;
+  }
+  function analyse(x, l) {
+    const es = x.ebenen || [], da = es.filter(Boolean);
+    if (!da.length) return `<div class="ka3"><h2>Analyse aller Zeitebenen</h2><p class="kl">${x.ebenenFehler ? esc(x.ebenenFehler) : 'Kerzen werden geladen …'}</p></div>`;
+    const g = Z.gesamt(es), m = Z.marken(es, l.kurs), [, ku, gr] = g.gruppen, ml = messLage(es), me = ml && MESSUNG[ml];
+    const halb = x.ebenenLaedt && da.length < Z.TF.length;
+    const bild = halb ? 'Die Zeitebenen werden geladen. Das Fazit kommt, wenn alle da sind.' : gr.richtung && ku.richtung === gr.richtung ? `Kurze und große Ebenen zeigen beide ${TREND(gr.richtung)}. Das Bild ist einheitlich.`
+      : gr.richtung && ku.richtung === -gr.richtung ? `Kurz geht es ${TREND(ku.richtung)}, im großen Bild ${TREND(gr.richtung)}. Ein Trade in die kurze Richtung läuft also gegen das große Bild.`
+      : gr.richtung ? `Das große Bild zeigt ${TREND(gr.richtung)}, die kurzen Ebenen sind gemischt.` : ku.richtung ? `Kurz geht es ${TREND(ku.richtung)}, im großen Bild fehlt eine klare Richtung.` : 'Weder kurz noch groß gibt es eine klare Richtung. Abwarten ist hier normal.';
+    const zeile = e => { const auf = x.tf === e.id; return `<button type="button" class="ze${auf ? ' offen' : ''}" data-tf="${e.id}" aria-expanded="${auf}"><b>${e.name}</b><span class="${TK(e.richtung)}">${TREND(e.richtung)}</span><span class="zr"><i style="left:${e.rsi == null ? 50 : z(Math.max(2, Math.min(98, e.rsi)), 0)}%"${e.rsi == null ? ' hidden' : ''}></i></span><em>${e.rsi == null ? '—' : z(e.rsi, 0)}</em></button>${auf ? `<div class="zt2">${lesung(e, l.kurs)}</div>` : ''}`; };
+    const mk = (t, li, k) => `<div><small>${t}</small>${li.length ? li.map(q => `<span><b class="${k}">${usd(q.p)}</b><small>${mit((q.p / l.kurs - 1) * 100, 1, ' %')}, ${q.von}</small></span>`).join('') : '<span>keine in Sicht</span>'}</div>`;
+    return `<div class="ka3"><header><h2>Analyse aller Zeitebenen</h2></header>
+      <div class="zg">${g.gruppen.map(q => `<div><small>${q.name}</small><b class="${halb ? '' : TK(q.richtung)}">${q.n && !halb ? (q.richtung ? TREND(q.richtung) : 'gemischt') : '—'}</b></div>`).join('')}</div>
+      <p class="zb">${bild}</p>
+      <div class="zk"><span>Ebene</span><span>Trend</span><span>RSI 0 bis 100</span></div>${Z.TF.map(([id, , n]) => { const e = da.find(q => q.id === id); return e ? zeile(e) : `<div class="ze leer2"><b>${n}</b><span>${x.ebenenLaedt ? 'lädt' : 'zu wenig Daten'}</span></div>`; }).join('')}
+      <p class="kl">Tippe auf eine Ebene für Chart und Erklärung. ${g.auf} zeigen aufwärts, ${g.ab} abwärts, ${g.n - g.auf - g.ab} unklar.</p></div>
+      <div class="ka3"><h2>Wichtige Marken</h2><div class="zm">${mk('Darüber', m.oben, 'minus')}${mk('Darunter', m.unten, 'plus')}</div>
+        <p class="kl">Marken sind frühere Hochs und Tiefs, an denen der Kurs schon gedreht hat. ${m.oben[1] ? `Über ${usd(m.oben[0].p)} liegt die nächste bei ${usd(m.oben[1].p)}. ` : ''}${m.unten[1] ? `Unter ${usd(m.unten[0].p)} liegt die nächste bei ${usd(m.unten[1].p)}.` : ''}</p></div>
+      ${me ? `<div class="ka3"><h2>Wie viel ist das wert?</h2><p class="zb">Seit 2024 gab es ${z(me[0], 0)} ähnliche Lagen bei Bitcoin, Ethereum und Solana. Vier Tage später stand der Kurs in <b>${me[1]} %</b> davon höher, im Schnitt ${mit(me[2], 2, ' %')} vor Kosten.</p><p class="kl">Das ist fast ein Münzwurf. Die Zeitebenen zeigen dir, wo du stehst. Ein Signal entsteht nur, wenn der Signal-Check oben alle vier Punkte erfüllt.</p></div>` : ''}`;
+  }
+
   function coin(x) {
-    const c = x.coin, l = lage(x, c); if (!l) return `<div class="leerk"><b>Keine Daten</b><p>Die Kurse für diesen Coin sind gerade nicht erreichbar.</p></div>`;
-    const pct = (x.live[c] || {}).pct, st = schritte(l), n = st.filter(s => s.ok).length, o = l.offen, wort = l.s === 1 ? 'Long' : 'Short', ks = x.kerzenDa;
+    const c = x.coin, l = lage(x, c); if (!l) return `${warnung(x)}<div class="leerk"><b>Keine Daten</b><p>Die Kurse für diesen Coin sind gerade nicht erreichbar.</p></div>`;
+    const pct = (x.live[c] || {}).pct, st = schritte(l), n = st.filter(s => s.ok).length, o = l.offen, wort = l.s === 1 ? 'Long' : 'Short';
     const g = l.marke && !o ? K.rechne({ kapital: x.ueb.konto, risikoPct: x.risiko, einstieg: l.marke, stop: l.stop, richtung: l.s === 1 ? 'long' : 'short', annahmen: { maxHebel: 3 } }) : null;
     return `<div class="sp"><div class="haupt"><div class="ck">${marke(c)}<div class="gw"><small>Live-Kurs</small><strong>${usd(l.kurs)}</strong><span class="${farbe(pct)}">${proz(pct)} in 24 Std.</span></div>
         <button type="button" class="rund" data-typ aria-label="${x.typ === 'kerzen' ? 'Als Linie zeigen' : 'Als Kerzen zeigen'}">${icon(x.typ === 'kerzen' ? 'chart' : 'kerzen')}</button></div>
-      ${ks ? '<canvas class="gch gross" data-chart="coin" data-h="300" style="height:300px"></canvas>' : '<div class="gch gross laedt">Chart lädt</div>'}${raumWahl('coin', x.craum, Object.keys(RAUM))}</div>
+      ${x.kerzenDa ? '<canvas class="gch gross" data-chart="coin" data-h="300" style="height:300px"></canvas>' : `<div class="gch gross laedt">${x.ebenenFehler ? 'Kerzen gerade nicht erreichbar' : 'Chart lädt'}</div>`}
+      <div class="rw tfs">${Z.TF.map(([id, , n]) => `<button type="button" aria-pressed="${id === x.tf}" aria-label="${n}" data-tf="${id}">${id === '1M' ? '1Mo' : id}</button>`).join('')}</div>
+      ${x.typ === 'kerzen' ? '<p class="kl leg"><i style="background:var(--g3)"></i>Durchschnitt 20 <i style="background:var(--g4)"></i>Durchschnitt 50</p>' : ''}</div>
       <div class="neben">${warnung(x)}${o ? `<div class="ka3"><h2>Test-Position</h2><dl><dt>Einstieg</dt><dd>${usd(o.einstieg)}</dd><dt>Stop</dt><dd>${usd(o.stop)}</dd><dt>Stand</dt><dd class="${farbe(o.seite * (l.kurs - o.einstieg))}">${mit(o.seite * (l.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start), 2, ' R')}</dd></dl></div>` : ''}
       <div class="ka3"><header><h2>Signal-Check</h2><b class="zahl">${n}/4</b></header><ol class="st">${st.map(s => `<li class="${s.ok ? 'an' : ''}"><i>${s.ok ? icon('ok') : ''}</i><span>${s.t}</span><b>${s.w}</b></li>`).join('')}</ol>
         <p class="kl">${l.s ? `Erst wenn alle vier stimmen, entsteht ein Test-Signal. Entscheidung am Ende der 4-Stunden-Kerze um ${uhr(naechste(x.jetzt))} Uhr.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
+      ${analyse(x, l)}
       ${g ? `<div class="ka3"><header><h2>So sähe der Trade aus</h2><span class="ri ${l.s === 1 ? 'plus' : 'minus'}">${wort}</span></header>
         <div class="dr"><div><small>Auslöser</small><b>${usd(l.marke)}</b></div><div><small>Stop</small><b class="minus">${usd(l.stop)}</b></div><div><small>Abstand</small><b>${z(l.stopPct, 1)} %</b></div></div>
         <label class="rg">Risiko <output data-r="risiko">${z(x.risiko, 1)} %</output><input type="range" min="0.5" max="2" step="0.5" value="${x.risiko}" data-risiko aria-label="Risiko je Trade in Prozent"></label>
         <dl data-r="rechnung">${rechnung(g)}</dl><p class="kl">Gerechnet mit ${eur(x.ueb.konto, 0)} Spielgeld und den Gebühren von Bybit EU. Kein Kaufrat.</p></div>` : ''}
-      <button type="button" class="kn zweit" data-profi="${c}">Profi-Chart und Analyse</button></div></div>`;
+      <button type="button" class="kn zweit" data-profi="${c}">Profi-Chart mit Zonen</button></div></div>`;
   }
   const rechnung = g => `<dt>Einsatz</dt><dd>${eur(g.positionEur, 0)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${eur(g.verlustStopEur)}</dd><dt>davon Gebühren</dt><dd>${eur(g.verlustStopEur * g.kostenAnteilR)}</dd><dt>Hebel</dt><dd>${g.geliehenEur > 0 ? z(g.hebel, 1) + 'x, geliehen' : 'keiner'}</dd>`;
 
@@ -156,6 +192,7 @@ const App = (() => {
       const l = U.kriterien(x.KP3, x.krit), n = l.filter(k => k.ok).length;
       h = `<div class="uh"><small>Bis zum ersten echten Trade</small><strong>${n} von ${l.length}</strong><span class="balken"><i style="width:${n / l.length * 100}%"></i></span></div>
         <ol class="st gr">${l.map(k => `<li class="${k.ok ? 'an' : ''}"><i>${k.ok ? icon('ok') : ''}</i><span>${k.t}</span><b>${k.w}</b></li>`).join('')}</ol>
+        ${x.krit.verbunden ? '' : '<button type="button" class="kn" data-seite="19">Bybit verbinden</button>'}
         <p class="kl">Echtgeld bleibt gesperrt, bis alle Punkte stehen und du ausdrücklich zustimmst. Auch dann ist ein Gewinn nicht sicher.</p>`;
     }
     return seg + `<div class="teil" data-t="${teil}">${teil === 'signale' && !x.wartet ? warnung(x) : ''}${h}</div>`;
@@ -172,7 +209,7 @@ const App = (() => {
       <div class="neben">${x.todo.length ? abschnitt(`Zu tun`, `<div class="li">${x.todo.map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : !x.geladen ? '<div class="gut offen"><span><b>Prüfung läuft noch</b><small>Ohne frische Analyse gibt es keine Entwarnung.</small></span></div>'
         : `<div class="gut${x.ohneStop ? ' offen' : ''}">${x.ohneStop ? icon('schild') : icon('ok')}<span><b>${x.ohneStop ? `${x.ohneStop === 1 ? 'Eine Position hat' : x.ohneStop + ' Positionen haben'} keinen Stop` : 'Nichts zu tun'}</b><small>${x.ohneStop ? 'Dort kann die App dich nicht warnen, wenn es eng wird.' : 'Kein Stop gerissen, kein Ziel erreicht.'}</small></span></div>`}
       ${abschnitt('Positionen', `<div class="li">${p.map(q => `<button type="button" class="zl" data-pos="${esc(q.key)}">${marke(q.basis, q.name)}<span class="zl-n"><b>${esc(q.name)}</b><small>${esc(q.konto || 'ohne Konto')}, ${(x.todo.find(t => t.key === q.key) || {}).text ? 'siehe Zu tun' : q.stopWeg != null ? `Stop ${z(q.stopWeg, 1)} % weg` : 'kein Stop'}</small></span><span class="zl-w"><b>${eur(q.eur, q.eur < 100 ? 2 : 0)}</b><small class="${farbe(q.gvPct)}">${mit(q.gvPct, 1, ' %')}</small></span></button>`).join('')}</div>`, `<button type="button" class="rund" data-seite="17" data-eingabe="1" aria-label="Position hinzufügen">${icon('plus')}</button>`)}
-      <button type="button" class="kn zweit" data-seite="17">Stops, Auswertungen, Bybit</button></div></div>`;
+      <button type="button" class="kn zweit" data-seite="17">Stops und Auswertungen</button></div></div>`;
   }
 
   function position(x) {
@@ -199,9 +236,27 @@ const App = (() => {
   function mehr(x) {
     const g = [['Analyse', [[1, 'chart', 'Profi-Chart', 'Zonen, Swings, RSI'], [2, 'lupe', 'Analyse', 'Zeitebenen und Muster'], [16, 'liste', 'Marktbeobachtung', 'Alle gescannten Werte'], [7, 'news', 'Termine', 'Was den Markt bewegt']]],
       ['Lernen', [[12, 'buch', 'Lernen', 'Begriffe, Quiz, Übungen'], [9, 'chat', 'Chat', 'Fragen zur App']]],
-      ['Einrichten', [[15, 'glocke', 'Meldungen', x.push ? 'Eingerichtet' : 'Auf diesem Gerät noch aus'], [17, 'depot', 'Depot und Bybit', 'Positionen, Stops, Konto'], [4, 'sync', 'Geräte abgleichen', 'Depot auf iPhone und Mac'], [10, 'system', 'System', 'Läuft alles?'], [18, 'archiv', 'Archiv', 'Auswertung des alten Systems']]]];
+      ['Einrichten', [[15, 'glocke', 'Meldungen', x.push ? 'Eingerichtet' : 'Auf diesem Gerät noch aus'], [17, 'depot', 'Depot-Details', 'Stops, Auswertungen, Eingabe'], [19, 'schild', 'Bybit verbinden', x.krit.verbunden ? 'Verbunden, nur lesen' : 'In vier Schritten'], [4, 'sync', 'Geräte abgleichen', 'Depot auf iPhone und Mac'], [10, 'system', 'System', 'Läuft alles?'], [18, 'archiv', 'Archiv', 'Auswertung des alten Systems']]]];
     return g.map(([t, l]) => abschnitt(t, `<div class="li">${l.map(([i, ic, n, u]) => `<button type="button" class="zl" data-dock="${i}"><span class="mi">${icon(ic)}</span><span class="zl-n"><b>${n}</b><small>${u}</small></span>${icon('rechts')}</button>`).join('')}</div>`)).join('')
       + `<button type="button" class="kn zweit" data-hell>${x.hell ? 'Dunkles Design' : 'Helles Design'}</button><p class="kl">Testbetrieb. Die App führt keine echten Käufe oder Verkäufe aus.</p>`;
+  }
+
+  /* Gefuehrte Verbindung zu Bybit. Der Bybit-Schluessel kommt erst nach bestandenem Test
+     dran und wird nie in der App eingegeben, sondern nur bei Cloudflare. */
+  const ANLEGEN = 'https://deploy.workers.cloudflare.com/?url=https://github.com/ozancanerd-ship-it/cl/tree/main/worker/einrichten/';
+  function verbinden(x) {
+    const b = x.by, fertig = !!(b.konto && b.konto.ok), dran = fertig ? 6 : !b.token ? 1 : !b.url ? 2 : !(b.test && b.test.ok) ? 3 : 4;
+    const schritt = (n, titel, innen) => `<li class="vs ${n < dran ? 'an' : n === dran ? 'dran' : ''}"><i>${n < dran ? icon('ok') : n}</i><div><b>${titel}</b>${n === dran ? innen : ''}</div></li>`;
+    const adresse = `<label class="vf">Adresse aus Cloudflare<input type="url" data-by-url inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="trading-bybit.dein-name.workers.dev" value="${esc(b.url)}"></label><button type="button" class="kn" data-by="test"${b.laedt ? ' disabled' : ''}>${b.laedt ? 'Testet …' : 'Speichern und testen'}</button>`;
+    const gesperrt = b.test && !b.test.ok ? `<p class="hin">Bybit EU lehnt diesen Weg ab (Antwort ${esc(b.test.bybit_eu)}, Rechenzentrum ${esc(b.test.ort || 'unbekannt')}). Trag bitte keinen Bybit-Schlüssel ein. Schick Claude einen Screenshot davon.</p>` : '';
+    return `${fertig ? `<div class="gut">${icon('ok')}<span><b>Bybit ist verbunden</b><small>Nur lesen. Die App kann nichts kaufen, verkaufen oder auszahlen.</small></span></div>` : `<div class="uh"><small>Bybit verbinden, nur lesen</small><strong>Schritt ${dran} von 4</strong><span>Dauert etwa zehn Minuten und kostet nichts.</span></div>`}
+      ${b.fehler ? `<p class="hin">${esc(b.fehler)}</p>` : ''}
+      <ol class="vl2">${schritt(1, 'Zugangscode erzeugen', `<p>Damit darf nur dieses Handy deinen Worker fragen. Der Code hat nichts mit Bybit zu tun.</p><button type="button" class="kn" data-by="token">Code erzeugen und kopieren</button>`)}
+      ${schritt(2, 'Bei Cloudflare anlegen', `<p>Der Knopf öffnet Cloudflare. Melde dich dort an oder leg ein kostenloses Konto an, verbinde GitHub, füg den Code bei <b>APP&#95;TOKEN</b> ein und tippe auf „Deploy“.</p><button type="button" class="kn zweit" data-by="kopie">Code noch einmal kopieren</button><a class="kn" href="${ANLEGEN}lesen" target="_blank" rel="noopener">Cloudflare öffnen</a><p>Danach zeigt Cloudflare eine Adresse mit <b>workers.dev</b> am Ende.</p>${adresse}`)}
+      ${schritt(3, 'Verbindung testen', `${gesperrt}${adresse}`)}
+      ${schritt(4, 'Bybit-Schlüssel eintragen', `<p class="gutt">Test bestanden: Bybit EU antwortet über ${esc((b.test || {}).ort || 'Cloudflare')}.</p><p>1. Auf bybit.eu im Browser: API, neuer Schlüssel, „System-generated“, Verwendung „API Transaction“, Rechte <b>Read-Only</b>. Keine Auszahlung, kein Handel.</p><p>2. In Cloudflare beim Worker unter Settings, Variables and Secrets, zwei Einträge vom Typ Secret: <b>BYBIT&#95;API&#95;KEY</b> und <b>BYBIT&#95;API&#95;SECRET</b>.</p><p>Gib den Schlüssel nur dort ein, nie im Chat und nicht hier.</p><button type="button" class="kn" data-by="konto"${b.laedt ? ' disabled' : ''}>${b.laedt ? 'Lädt …' : 'Konto laden'}</button>`)}</ol>
+      ${fertig ? '' : `<details class="mehr"><summary>Was der Worker darf und was nicht</summary><p>Er liest Kontostand, offene Orders, Ausführungen und Gebühr. Er enthält keine Funktion zum Kaufen, Verkaufen oder Auszahlen. Hat dein Schlüssel versehentlich mehr Rechte, zeigt die App eine Warnung statt der Daten. Ohne deinen Zugangscode antwortet er niemandem, und Protokolle sind aus. <a href="https://github.com/ozancanerd-ship-it/cl/blob/main/worker/einrichten/lesen/src/worker.js" target="_blank" rel="noopener">Code ansehen</a></p></details>`}
+      ${b.url || b.token ? '<button type="button" class="kn text" data-by="neu">Einrichtung neu beginnen</button>' : ''}`;
   }
 
   const KLASSEN = [['alle', 'Alle'], ['depot', 'Depot'], ['krypto', 'Krypto'], ['aktien', 'Aktien']];
@@ -237,9 +292,11 @@ const App = (() => {
       g.beginPath(); p.forEach((q, i) => i ? g.lineTo(X(i), Y(q.c)) : g.moveTo(0, Y(q.c))); g.strokeStyle = f; g.lineWidth = 2.2; g.lineJoin = 'round'; g.stroke();
       g.lineTo(W, H); g.lineTo(0, H); g.closePath(); const v = g.createLinearGradient(0, oben, 0, H); v.addColorStop(0, f); v.addColorStop(1, 'transparent'); g.globalAlpha = 0.2; g.fillStyle = v; g.fill(); g.globalAlpha = 1;
     }
+    for (const d of o.kurven || []) { g.beginPath(); let an = false; d.w.forEach((v, i) => { const y = Y(v); if (y < oben - 6 || y > H) { an = false; return; } if (an) g.lineTo(X(i), y); else g.moveTo(X(i), y); an = true; }); g.strokeStyle = F1(d.f); g.lineWidth = 1.5; g.stroke(); }
     g.font = '600 12px Figtree, sans-serif';
-    for (const l of linien) { if (l.p < lo || l.p > hi) continue; const y = Y(l.p), c = F1(l.f); g.strokeStyle = c; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
-      const w = g.measureText(l.t).width + 14; g.fillStyle = c; g.beginPath(); if (g.roundRect) g.roundRect(4, y - 10, w, 20, 5); else g.rect(4, y - 10, w, 20); g.fill(); g.fillStyle = F1('--bg'); g.textBaseline = 'middle'; g.fillText(l.t, 11, y + 0.5); }
+    const belegt = [];
+    for (const l of linien) { if (l.p < lo || l.p > hi) continue; const y = Y(l.p); let ty = y; for (const b of belegt) if (Math.abs(b - ty) < 23) ty = b + (y >= b ? 23 : -23); ty = Math.max(11, Math.min(H - 11, ty)); belegt.push(ty); const c = F1(l.f); g.strokeStyle = c; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
+      const w = g.measureText(l.t).width + 14; g.fillStyle = c; g.beginPath(); if (g.roundRect) g.roundRect(4, ty - 10, w, 20, 5); else g.rect(4, ty - 10, w, 20); g.fill(); g.fillStyle = F1('--bg'); g.textBaseline = 'middle'; g.fillText(l.t, 11, ty + 0.5); }
     if (o.finger != null) { const i = Math.max(0, Math.min(p.length - 1, Math.round(kerzen ? o.finger / W * p.length - 0.5 : o.finger / W * (p.length - 1)))), q = p[i];
       g.strokeStyle = F1('--ink-3'); g.lineWidth = 1; g.beginPath(); g.moveTo(X(i), 0); g.lineTo(X(i), H); g.stroke(); g.fillStyle = F1('--ink'); g.beginPath(); g.arc(X(i), Y(q.c), 5, 0, 7); g.fill(); return q; }
     if (!kerzen) { g.fillStyle = f; g.beginPath(); g.arc(W - 4, Y(p[p.length - 1].c), 4, 0, 7); g.fill(); }
@@ -265,8 +322,7 @@ const App = (() => {
       a.slice(b.length).forEach(o => o.remove());
     })(el, v.content);
   }
-  const punkteAus = (zeichnung, raum) => { const r = RAUM[raum] || RAUM['1M'], k = ((zeichnung || {})[r[0]] || {}).kerzen; return k && k.length > 1 ? k.slice(-r[1]).map(a => ({ t: Date.parse(a[0]), o: a[1], h: a[2], l: a[3], c: a[4] })) : null; };
 
-  return { COINS, start, coin, handeln, depot, position, verlauf, mehr, markt, marktListe, rechnung, schritte, depotVerlauf, zeichneChart, abgleich, punkteAus, naechste, dauer, marke, usd, eur, icon };
+  return { COINS, start, coin, handeln, depot, position, verlauf, mehr, markt, marktListe, verbinden, ANLEGEN, rechnung, schritte, depotVerlauf, zeichneChart, abgleich, naechste, dauer, marke, usd, eur, icon };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = App;

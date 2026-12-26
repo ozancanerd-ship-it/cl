@@ -871,6 +871,7 @@ __STIL__
       <button class="tab" role="tab" aria-selected="false" aria-controls="p16" id="t16">Marktbeobachtung</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p17" id="t17">Depot-Details</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p18" id="t18">Archiv</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p19" id="t19">Bybit verbinden</button>
     </div>
   </div>
 </header>
@@ -954,7 +955,6 @@ __STIL__
   <section class="panel" id="p17" role="tabpanel" aria-labelledby="t17" hidden>
     <div class="app" data-app="position"></div>
     <div id="portfolio"></div>
-    <div id="bybit"></div>
   </section>
 
   <section class="panel" id="p18" role="tabpanel" aria-labelledby="t18" hidden>
@@ -964,6 +964,11 @@ __STIL__
       <div id="radar"><p class="leer">Scan wird geladen …</p></div>
       <div id="marktstatus"></div>
     </details>
+  </section>
+
+  <section class="panel" id="p19" role="tabpanel" aria-labelledby="t19" hidden>
+    <div class="app" data-app="verbinden"></div>
+    <div id="bybit"></div>
   </section>
 </main>
 
@@ -979,6 +984,7 @@ __STIL__
 <script>__KURZFRIST__</script>
 <script>__UEBUNG__</script>
 <script>__TESTHANDEL__</script>
+<script>__ANALYSE__</script>
 <script>__APP__</script>
 <script>
 'use strict';
@@ -1335,7 +1341,10 @@ async function ladeScan(){
      die diese App machen kann. */
   sicher('Depot', zeichnePortfolio);
   sicher('Bybit', zeichneBybit);
+  // Eingerichtet: Konto bei jedem Laden mitholen, damit „verbunden“ den echten Stand meint.
+  if (byGet('bybit_test_ok') && byGet(BY_TOKEN_KEY)) byLade().then(() => { zeichneBybit(); zeichneApp(); });
   pruefeFassung();
+  if (!S) return;   // ein zweiter Ladevorgang hat den Stand inzwischen verworfen
   const start = scanRow('BTCUSD') || (S.gesamt||[])[0];
   if (start && !AKTIV) waehle(start.instrument, false);
   starteLive();
@@ -3428,6 +3437,7 @@ function oppZeile(o, rang){
    Spricht den eigenen Cloudflare-Worker an (docs/EINRICHTUNG-CLOUDFLARE-WORKER.md).
    Der Bybit-Schluessel liegt NUR im Worker. Auf dem Handy liegen Worker-Adresse und ein
    zufaelliges App-Token, das hier erzeugt und einmal in Cloudflare eingetragen wird. */
+/* Einrichtung: App.verbinden, Bereich p19. */
 const BY_URL_KEY = 'bybit_worker_url', BY_TOKEN_KEY = 'bybit_app_token';
 const byGet = k => { try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } };
 const bySet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch(e){} };
@@ -3466,47 +3476,40 @@ function zeichneBybit(){
   } else if (k && !k.ok){
     inhalt = `<p class="dn">${esc((k.fehler||[]).join('; '))}</p>`;
   }
-  el.innerHTML = `<div class="erw kalkbox" style="margin-bottom:14px">
-    <span class="nt">Bybit EU · Konto (nur lesen)</span>
-    ${!url ? `<p>Noch nicht verbunden. Erst den Worker einrichten (Anleitung im Projekt), dann hier die Adresse eintragen.</p>` : ''}
-    <p style="font-size:12px">Worker: ${url ? esc(url) : '—'} · App-Token: ${tok ? 'gesetzt' : 'fehlt'}</p>
-    <p>
-      <button class="lnk" data-by="url">Worker-Adresse ${url ? 'ändern' : 'eintragen'}</button> ·
-      <button class="lnk" data-by="token">${tok ? 'neues App-Token' : 'App-Token erzeugen'}</button> ·
-      <button class="lnk" data-by="pruefung">Verbindung zu Bybit prüfen</button>
-      ${url && tok ? ' · <button class="lnk" data-by="konto">Konto laden</button>' : ''}
-    </p>
-    ${BY_STAND.neuesToken ? `<p><b>Neues App-Token — jetzt in Cloudflare als Secret <code>APP&#95;TOKEN</code> eintragen:</b><br>
-      <code style="word-break:break-all;user-select:all">${BY_STAND.neuesToken}</code><br>
-      <small>Wird nur einmal angezeigt. Nicht in Chats oder Mails kopieren.</small></p>` : ''}
-    ${p ? `<p>Verbindungstest: ${p.ok ? '<span class="up">Bybit EU erreichbar</span>' : '<span class="dn">Bybit EU nicht erreichbar (' + esc(String(p.bybit_eu)) + ')</span>'} · Rechenzentrum ${esc(p.ort||'?')} (${esc(p.land||'?')})</p>` : ''}
-    ${BY_STAND.laedt ? '<p>lädt …</p>' : ''}
-    ${BY_STAND.fehler ? `<p class="dn">${esc(BY_STAND.fehler)}</p>` : ''}
-    ${inhalt}
-  </div>`;
+  el.innerHTML = inhalt ? `<div class="erw kalkbox" style="margin-top:18px"><span class="nt">Dein Konto bei Bybit EU</span>${inhalt}<p><button class="btn" data-by="konto">Neu laden</button></p></div>` : '';
+}
+async function byKopiere(){
+  try { await navigator.clipboard.writeText(byGet(BY_TOKEN_KEY)); return true; }
+  catch(e){ prompt('Kopier diesen Code:', byGet(BY_TOKEN_KEY)); return false; }
+}
+/* Nur Adressen bei Cloudflare: Der Zugangscode soll nirgendwo anders hingehen. */
+function byAdresse(roh){
+  const m = String(roh || '').trim().replace(/^https?:\/\//i, '').match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)*\.workers\.dev)(?:\/.*)?$/i);
+  return m ? 'https://' + m[1].toLowerCase() : null;
+}
+async function byLade(){
+  try { BY_STAND.konto = await byAbruf('/konto', true); } catch(err){ BY_STAND.fehler = String(err.message || err); }
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('[data-by]');
-  if (!b) return;
-  const was = b.dataset.by;
+  if (!b || BY_STAND.laedt) return;
+  const was = b.dataset.by, zeige = () => { zeichneBybit(); zeichneApp(true); };
   BY_STAND.fehler = '';
-  if (was === 'url'){
-    const v = prompt('Adresse deines Workers (z. B. https://trading-bybit.NAME.workers.dev):', byGet(BY_URL_KEY));
-    if (v != null) bySet(BY_URL_KEY, v.trim());
-  } else if (was === 'token'){
-    if (byGet(BY_TOKEN_KEY) && !confirm('Neues Token erzeugen? Das alte funktioniert dann nicht mehr, bis du das neue in Cloudflare einträgst.')) return;
-    const t = byToken(); bySet(BY_TOKEN_KEY, t); BY_STAND.neuesToken = t;
-  } else {
-    BY_STAND.laedt = true; zeichneBybit();
-    try {
-      if (was === 'pruefung') BY_STAND.pruefung = await byAbruf('/pruefung', false);
-      if (was === 'konto') { BY_STAND.konto = await byAbruf('/konto', true); BY_STAND.neuesToken = ''; }
-    } catch(err){ BY_STAND.fehler = String(err.message || err); }
+  if (was === 'token'){ bySet(BY_TOKEN_KEY, byToken()); await byKopiere(); }
+  else if (was === 'kopie'){ if (await byKopiere()) b.textContent = 'Kopiert'; return; }
+  else if (was === 'neu'){
+    if (!confirm('Adresse und Zugangscode auf diesem Gerät löschen und neu beginnen?')) return;
+    for (const k of [BY_URL_KEY, BY_TOKEN_KEY, 'bybit_test_ok']) bySet(k, ''); BY_STAND.pruefung = BY_STAND.konto = null;
+  } else if (was === 'test'){
+    const url = byAdresse(($('p19').querySelector('[data-by-url]') || {}).value);
+    if (!url){ BY_STAND.fehler = 'Das ist keine Adresse von Cloudflare. Sie endet auf workers.dev.'; return zeige(); }
+    bySet(BY_URL_KEY, url); bySet('bybit_test_ok', ''); BY_STAND.laedt = true; zeige();
+    try { BY_STAND.pruefung = await byAbruf('/pruefung', false); if (BY_STAND.pruefung.ok) bySet('bybit_test_ok', BY_STAND.pruefung.ort || 'Cloudflare'); }
+    catch(err){ BY_STAND.pruefung = null; BY_STAND.fehler = 'Unter dieser Adresse antwortet nichts. Stimmt sie, und ist der Worker schon fertig? (' + String(err.message || err) + ')'; }
     BY_STAND.laedt = false;
-  }
-  zeichneBybit();
+  } else if (was === 'konto'){ BY_STAND.laedt = true; zeige(); await byLade(); BY_STAND.laedt = false; }
+  zeige();
 });
-
 /* Gehaltene Werte ausser Bitcoin, Ethereum, Solana: Stand, Trend, Abstand zum Stop. Bewusst
    ohne Einstieg, Ziele und Score — sie werden beobachtet, nicht gehandelt. */
 function zeichneRadar(){
@@ -9092,8 +9095,8 @@ const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: Kalkulat
    Baut den Zustand fuer App.* zusammen und zeichnet immer nur den sichtbaren Bereich.
    Neu gezeichnet wird nur bei Aenderung und nie, solange ein Finger auf der Seite liegt. */
 let apWisch = null;   // laufendes Wischen im Chart
-const APP = { coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', suche: '', klasse: 'alle', nur: null, finger: 0, kerzen: {}, pkte: {} };
-const APP_SEITEN = { 0: 'start', 3: 'depot', 6: 'handeln', 8: 'verlauf', 13: 'coin', 14: 'mehr', 16: 'markt', 17: 'position' };
+const APP = { coin: 'BTC', raum: '1M', tf: '4h', typ: 'kerzen', teil: 'signale', vteil: 'uebersicht', suche: '', klasse: 'alle', nur: null, finger: 0, pkte: {} };
+const APP_SEITEN = { 0: 'start', 3: 'depot', 6: 'handeln', 8: 'verlauf', 13: 'coin', 14: 'mehr', 16: 'markt', 17: 'position', 19: 'verbinden' };
 const apRisiko = () => { const v = Number(byGet('desk.risiko')); return v >= 0.5 && v <= 2 ? v : 1; };
 function apDepot(){
   const st = depotStand(); if (!st || !st.bew.length) return null;
@@ -9130,7 +9133,8 @@ function apZustand(){
     termine: ((S && S.makro && S.makro.termine) || []).filter(t => t.wirkung === 'High' && Date.parse(t.zeitpunkt) > jetzt).sort((a, b) => Date.parse(a.zeitpunkt) - Date.parse(b.zeitpunkt)).map(t => ({ titel: t.titel, land: t.land, wann: tag(Date.parse(t.zeitpunkt)) })),
     wartet: !S && !APP.versucht,
     alt: S && scanVeraltet() ? `Analyse ist ${altersText()} alt. Live-Kurse laufen weiter.` : '',
-    coin: APP.coin, raum: APP.raum, craum: APP.craum, typ: APP.typ, teil: APP.teil, vteil: APP.vteil, monat: KF_MONAT, risiko: apRisiko(), kerzenDa: !!APP.kerzen[APP.coin],
+    coin: APP.coin, raum: APP.raum, tf: APP.tf, typ: APP.typ, teil: APP.teil, vteil: APP.vteil, monat: KF_MONAT, risiko: apRisiko(), ...kzStand(APP.coin, jetzt),
+    by: { ...BY_STAND, url: byGet(BY_URL_KEY), token: byGet(BY_TOKEN_KEY), test: BY_STAND.pruefung || (byGet('bybit_test_ok') ? { ok: true, ort: byGet('bybit_test_ok') } : null) },
     push: !!byGet('push_abo'), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
 }
 function apMarkt(){
@@ -9147,7 +9151,8 @@ function apMarkt(){
 function apPunkte(x, was){
   const jetzt = Date.now();
   if (was === 'coin'){
-    const p = App.punkteAus(APP.kerzen[x.coin], x.craum); if (!p) return null;
+    const alle = kzReihe(x.coin, x.tf); if (!alle || alle.length < 2) return null;
+    const p = alle.slice(-KZ_ZEIGEN);
     const k = (x.live[x.coin] || {}).p, q = p[p.length - 1];
     if (k > 0) p[p.length - 1] = { ...q, c: k, h: Math.max(q.h, k), l: Math.min(q.l, k) };
     return p;
@@ -9164,21 +9169,53 @@ function apCharts(x, wurzel, finger){
   let treffer = null;
   wurzel.querySelectorAll('canvas[data-chart]').forEach(cv => {
     const was = cv.dataset.chart, p = APP.pkte[was] = apPunkte(x, was); if (!p) return;
-    let linien = [], typ = 'linie';
+    let linien = [], typ = 'linie', kurven = [];
     if (was === 'coin'){
-      typ = x.typ; const l = Kurzfrist.lageCoin(x.coin, KP, KP3, (x.live[x.coin] || {}).p);
+      typ = x.typ;
+      if (typ === 'kerzen'){ const c = kzReihe(x.coin, x.tf).map(q => q.c); c[c.length - 1] = p[p.length - 1].c; if (c.length >= 60) kurven = [[20, '--g3'], [50, '--g4']].map(([n, f]) => ({ w: Zeitebenen.ema(c, n).slice(-KZ_ZEIGEN), f })); }
+      const l = Kurzfrist.lageCoin(x.coin, KP, KP3, (x.live[x.coin] || {}).p);
       if (l && l.offen) linien = [{ p: l.offen.einstieg, t: 'Einstieg', f: '--accent' }, { p: l.offen.stop, t: 'Stop', f: '--bad' }];
       else if (l && l.marke) linien = [{ p: l.marke, t: 'Auslöser', f: '--accent' }, { p: l.stop, t: 'Stop dann', f: '--bad' }];
     }
     if (was === 'pos') linien = [{ p: x.nur.einstieg, t: 'Kauf', f: '--accent' }, { p: x.nur.stop, t: 'Stop', f: '--bad' }];
-    const q = App.zeichneChart(cv, p, { typ, linien, finger: finger && finger.cv === cv ? finger.x : null, farbe: was === 'paper' ? '--accent' : null });
+    const q = App.zeichneChart(cv, p, { typ, linien, kurven, finger: finger && finger.cv === cv ? finger.x : null, farbe: was === 'paper' ? '--accent' : null });
     if (q) treffer = { q, erst: p[0] };
   });
   return treffer;
 }
+/* Kerzen aller Zeitebenen direkt von Kraken (oeffentlich, ohne Schluessel). Kraken bremst
+   schnelle Abfragen, deshalb nacheinander und je Ebene nur so oft, wie sich etwas aendert. */
+const KZ = {}, KZ_PAAR = { BTC: 'XBTUSD', ETH: 'ETHUSD', SOL: 'SOLUSD' }, KZ_ZEIGEN = 110;
+const kzVon = c => KZ[c] || (KZ[c] = { d: {}, t: {}, laeuft: false, fehler: '' });
+const kzReihe = (c, tf) => tf === '1M' ? (kzVon(c).d['1T'] ? Zeitebenen.monate(kzVon(c).d['1T']) : null) : kzVon(c).d[tf] || null;
+function kzStand(c, jetzt){
+  const k = kzVon(c);
+  return { kerzenDa: !!kzReihe(c, APP.tf), ebenen: Zeitebenen.TF.map(([id]) => Zeitebenen.ebene(id, kzReihe(c, id), jetzt)), ebenenLaedt: k.laeuft, ebenenFehler: k.fehler };
+}
+async function kzHole(c, id, minuten){
+  const r = await fetch(`https://api.kraken.com/0/public/OHLC?pair=${KZ_PAAR[c]}&interval=${minuten}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(); if (j.error && j.error.length) throw new Error(j.error[0]);
+  const l = Object.entries(j.result).find(([k]) => k !== 'last')[1];
+  kzVon(c).d[id] = l.map(a => ({ t: a[0] * 1000, o: +a[1], h: +a[2], l: +a[3], c: +a[4], v: +a[6] })); kzVon(c).t[id] = Date.now();
+}
 async function apKerzen(c){
-  const d = await ladeDetail(c + 'USD');
-  if (d && d.zeichnung && d.zeichnung !== APP.kerzen[c]){ APP.kerzen[c] = d.zeichnung; if (SEITE === 13 && APP.coin === c) zeichneApp(true); }
+  const k = kzVon(c); if (k.laeuft || document.hidden) return;
+  const jetzt = Date.now();
+  // Faellig: neue Kerze abgeschlossen, spaetestens aber nach 15 Minuten. Zuerst die sichtbare Ebene.
+  const l = Zeitebenen.TF.filter(([id, m]) => id !== '1M' && (!k.t[id] || Math.floor(jetzt / (m * 6e4)) !== Math.floor(k.t[id] / (m * 6e4)) || jetzt - k.t[id] > 9e5) && jetzt - (k.t[id] || 0) > 2e4 && jetzt - (k.pause || 0) > 0);
+  if (!l.length) return;
+  const zuerst = APP.tf === '1M' ? '1T' : APP.tf; l.sort((a, b) => (b[0] === zuerst) - (a[0] === zuerst));
+  k.laeuft = true; let fehl = 0;
+  for (const [id, m] of l){
+    if (SEITE !== 13 || APP.coin !== c) break;
+    try { await kzHole(c, id, m); } catch(e){ fehl++; console.warn('[Kerzen]', id, e.message); if (fehl > 1) break; }
+    if (SEITE === 13 && APP.coin === c) zeichneApp();
+    await new Promise(r => setTimeout(r, 350));
+  }
+  k.laeuft = false; k.pause = fehl ? Date.now() + 15000 : 0;
+  k.fehler = fehl && !Object.keys(k.d).length ? 'Kraken antwortet gerade nicht. Neuer Versuch in 15 Sekunden.' : '';
+  if (SEITE === 13 && APP.coin === c) zeichneApp();
 }
 function zeichneApp(sofort){
   const n = APP_SEITEN[SEITE]; if (!n || apWisch || Date.now() - APP.finger < 6000 || (n === 'position' && !APP.nur)) { if (n === 'position' && !APP.nur) $('p17').querySelector('.app').innerHTML = ''; return; }
@@ -9207,9 +9244,10 @@ function nurPosition(){
 }
 new MutationObserver(nurPosition).observe($('portfolio'), { childList: true });
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-coin-auf],[data-seite],[data-seg],[data-raum],[data-typ],[data-pos],[data-profi],[data-profi-sym],[data-hell]'); if (!b) return;
+  const b = e.target.closest && e.target.closest('[data-coin-auf],[data-tf],[data-seite],[data-seg],[data-raum],[data-typ],[data-pos],[data-profi],[data-profi-sym],[data-hell]'); if (!b) return;
   const d = b.dataset;
   if (d.coinAuf){ APP.coin = d.coinAuf; zeigeTab(13); }
+  else if (d.tf){ APP.tf = d.tf; zeichneApp(true); }
   else if (d.pos != null){ APP.nur = d.pos; zeichnePortfolio(); nurPosition(); zeigeTab(17); }
   else if (d.seite != null){
     if (d.teil) APP.teil = d.teil;
@@ -9218,7 +9256,7 @@ document.addEventListener('click', e => {
     if (d.eingabe){ const f = $('pf_schnell'); for (let k = f; k; k = k.parentElement) if (k.tagName === 'DETAILS') k.open = true; if (f) f.scrollIntoView({ block: 'center' }); }
   }
   else if (d.seg){ const [g, k] = d.seg.split(':'); if (g === 'handeln') APP.teil = k; else if (g === 'markt') APP.klasse = k; else APP.vteil = k; zeichneApp(true); }
-  else if (d.raum){ const [g, k] = d.raum.split(':'); if (g === 'coin') APP.craum = k; else APP.raum = k; zeichneApp(true); }
+  else if (d.raum){ const k = d.raum.split(':')[1]; APP.raum = k; zeichneApp(true); }
   else if (d.typ != null){ APP.typ = APP.typ === 'kerzen' ? 'linie' : 'kerzen'; zeichneApp(true); }
   else if (d.profi) waehle(d.profi + 'USD');
   else if (d.profiSym){ const c = KERN_KURZ[d.profiSym]; if (c){ APP.coin = c; zeigeTab(13); } else waehle(d.profiSym); }
@@ -9241,7 +9279,7 @@ function apScrub(e){
   const w = wurzel.querySelector('.gw strong'), z = wurzel.querySelector('.gw > span'), was = cv.dataset.chart;
   if (!apWisch.alt) apWisch.alt = [w.textContent, z.textContent, z.className];
   w.textContent = was === 'coin' ? App.usd(t.q.c) : was === 'paper' ? num(t.q.c, 2) + ' R' : was === 'pos' ? num(t.q.c) : App.eur(t.q.c);
-  z.className = ''; z.textContent = t.q.t ? new Date(t.q.t).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: 'short', ...(was === 'coin' && APP.craum !== '3M' && APP.craum !== 'Max' ? { hour: '2-digit', minute: '2-digit' } : {}) }) : 'Beginn';
+  z.className = ''; z.textContent = t.q.t ? new Date(t.q.t).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: 'short', ...(was === 'coin' && ['1T', '1W', '1M'].includes(APP.tf) ? { year: 'numeric' } : was === 'coin' ? { hour: '2-digit', minute: '2-digit' } : {}) }) : 'Beginn';
 }
 document.addEventListener('pointerdown', e => {
   if (e.target.closest && e.target.closest('.app')) APP.finger = Date.now();

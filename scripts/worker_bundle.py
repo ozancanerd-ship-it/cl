@@ -13,6 +13,7 @@ eingefuegte Fassung zum Repo passt.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -54,6 +55,65 @@ def testhandel() -> None:
     print(f"worker/dist/worker-test.js ({pruef})")
 
 
+HERKUNFT = "https://ozancanerd-ship-it.github.io"
+ORDNER: dict[str, dict] = {
+    "lesen": {
+        "quelle": "worker.js",
+        "titel": "Bybit EU, nur lesen",
+        "wrangler": {
+            "name": "trading-bybit",
+            "main": "src/worker.js",
+            "compatibility_date": "2026-12-01",
+            "observability": {"enabled": False},
+            "vars": {"HERKUNFT": HERKUNFT},
+        },
+        # Bewusst OHNE Bybit-Schluessel: der kommt erst nach dem Verbindungstest dazu.
+        "geheim": {"APP_TOKEN": "Der Zugangscode aus der App (Mehr, Bybit verbinden, Schritt 1). Kein Bybit-Schlüssel."},
+    },
+    "testnetz": {
+        "quelle": "worker-test.js",
+        "titel": "Bybit-Testserver, nur Spielgeld",
+        "wrangler": {
+            "name": "trading-bybit-test",
+            "main": "src/worker.js",
+            "compatibility_date": "2026-12-01",
+            "observability": {"enabled": False},
+            "vars": {"HANDEL_MODUS": "testnet", "KAPITAL_USD": "330"},
+            "triggers": {"crons": ["* * * * *"]},
+            "d1_databases": [{"binding": "DB", "database_name": "trading-test"}],
+        },
+        "geheim": {
+            "HANDEL_TOKEN": "Der Zugangscode aus der App (Handeln, Testnetz).",
+            "TEST_API_KEY": "Schlüssel von testnet.bybit.com. NIE der Schlüssel des echten Kontos.",
+            "TEST_API_SECRET": "Das Secret zu diesem Test-Schlüssel.",
+        },
+    },
+}
+
+
+def ordner() -> None:
+    """In sich geschlossene Ordner fuer Cloudflares Deploy-Knopf: Er legt Worker, Datenbank,
+    Zeitplan und Einstellungen selbst an und fragt nur die Geheimnisse ab."""
+    for name, o in ORDNER.items():
+        ziel = W / "einrichten" / name
+        (ziel / "src").mkdir(parents=True, exist_ok=True)
+        (ziel / "src" / "worker.js").write_text((W / "dist" / o["quelle"]).read_text(encoding="utf-8"), encoding="utf-8")
+        dateien = {
+            "wrangler.json": json.dumps(o["wrangler"], ensure_ascii=False, indent=2) + "\n",
+            "package.json": json.dumps({
+                "name": o["wrangler"]["name"], "private": True, "type": "module",
+                "scripts": {"deploy": "wrangler deploy"}, "devDependencies": {"wrangler": "^4.0.0"},
+                "cloudflare": {"bindings": {k: {"description": v} for k, v in o["geheim"].items()}},
+            }, ensure_ascii=False, indent=2) + "\n",
+            ".dev.vars.example": "".join(f"{k}=\n" for k in o["geheim"]),
+            "README.md": f"# {o['titel']}\n\nErzeugt von scripts/worker_bundle.py. Nicht hier ändern.\n",
+        }
+        for d, text in dateien.items():
+            (ziel / d).write_text(text, encoding="utf-8")
+        print(f"worker/einrichten/{name}")
+
+
 if __name__ == "__main__":
     main()
     testhandel()
+    ordner()

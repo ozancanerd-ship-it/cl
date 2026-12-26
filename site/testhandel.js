@@ -31,7 +31,9 @@ const Testhandel = (() => {
     const fehler = x.fehler ? `<p class="kf-s dn">${esc(x.fehler)}</p>` : '';
     const einrichten = `<p class="kf-l">${knopf('url', x.url ? 'Adresse ändern' : 'Worker-Adresse eintragen')}${knopf('token', x.token ? 'Neues Token' : 'Token erzeugen')}</p>`;
     if (!bereit) return `<section class="kf">${kopf}
-      <p class="kf-s">Noch nicht eingerichtet. Dafür brauchst du einen zweiten Cloudflare-Worker und einen Schlüssel aus Bybits Testnetz. Die Schritte stehen in <a href="https://github.com/ozancanerd-ship-it/cl/blob/main/docs/EINRICHTUNG-TESTHANDEL.md" target="_blank" rel="noopener">der Anleitung</a>. Mach zuerst den Lese-Worker.</p>${einrichten}${token}${fehler}</section>`;
+      <p class="kf-s">Noch nicht eingerichtet. Verbinde zuerst Bybit nur zum Lesen, danach geht es hier so weiter:</p>
+      <ol class="kf-o"><li>Auf testnet.bybit.com ein Testkonto anlegen, Testguthaben holen und einen Schlüssel mit Spot-Handel erstellen. <b>Nie den Schlüssel deines echten Kontos.</b></li><li>Hier „Token erzeugen“ antippen und den Code kopieren.</li>
+      <li><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/ozancanerd-ship-it/cl/tree/main/worker/einrichten/testnetz" target="_blank" rel="noopener">Bei Cloudflare anlegen</a>, dort Code und Testschlüssel eintragen. Datenbank und Zeitplan entstehen von selbst.</li><li>Die Adresse hier eintragen.</li></ol>${einrichten}${token}${fehler}</section>`;
     const an = laeuft ? frei(paper, s, jetzt) : [];
     const gesperrt = laeuft && (s.notaus || s.abweichung), offen = laeuft ? s.offen : [], klaer = offen.filter(p => p.status === 'beginnt' || p.status === 'gefahr');
     return `<section class="kf">${kopf}

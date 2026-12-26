@@ -9,7 +9,7 @@ const st = o => Object.assign({ kurs: 100, richtung: 1, ausbruch_oben: 102, ausb
 const paket = (mehr, status) => Object.assign({ start_ms: Date.UTC(2026, 11, 17), stand: new Date(JETZT - 10 * 60000).toISOString(), trades: [], offen: [], fehler: [], status: status || { BTC: st(), ETH: st({ richtung: 0 }), SOL: st({ richtung: -1, tagestrend: 1 }) } }, mehr);
 const x = (o = {}) => { const KP3 = 'KP3' in o ? o.KP3 : paket(), ub = U.neu(311);
   return Object.assign({ jetzt: JETZT, live: { BTC: { p: 101, pct: 1 } }, KP: null, KP3, depot: null, todo: [], geladen: true, ohneStop: 0, ueb: { ...U.stand(ub, null, KP3, {}, JETZT), start: 311 },
-    anstehend: U.anstehend(ub, null, KP3, { BTC: 101 }, JETZT), krit: {}, termine: [], alt: '', coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', monat: null, risiko: 1, kerzenDa: true, push: false, hell: false, nur: null }, o); };
+    anstehend: U.anstehend(ub, null, KP3, { BTC: 101 }, JETZT), krit: {}, termine: [], alt: '', coin: 'BTC', raum: '1M', tf: '4h', ebenen: [], ebenenFehler: '', ebenenLaedt: false, typ: 'linie', teil: 'signale', vteil: 'uebersicht', monat: null, by: {}, risiko: 1, kerzenDa: true, push: false, hell: false, nur: null }, o); };
 const pos = o => Object.assign({ key: 'NVDA|tr', name: 'NVIDIA', basis: 'NVDA', konto: 'TR', menge: 2, einstieg: 80, eur: 200, gv: 40, gvPct: 25, w: 'EUR', kurs: 100, stop: 90, scan: 'NVDA', stopWeg: 10 }, o);
 const depot = l => ({ pos: l, wert: l.reduce((a, p) => a + (p.eur || 0), 0), gv: 40, gvPct: 25, verlauf: null });
 const alle = z => ['start', 'coin', 'depot', 'position', 'verlauf', 'mehr'].map(n => A[n](z)).concat(['signale', 'uebung', 'testnetz', 'echt'].map(teil => A.handeln({ ...z, teil })), ['kalender', 'trades'].map(vteil => A.verlauf({ ...z, vteil })));
@@ -63,4 +63,21 @@ test('Chart waechst beim Nachzeichnen nicht (iPhone, 3-fache Aufloesung)', () =>
   globalThis.devicePixelRatio = 3; globalThis.document = { documentElement: {} }; globalThis.getComputedStyle = () => ({ getPropertyValue: () => '#fff' });
   for (let i = 0; i < 5; i++) A.zeichneChart(cv, [{ t: 1, c: 1 }, { t: 2, c: 2 }], { typ: 'linie', linien: [{ p: 1.5, t: 'x', f: '--a' }] });
   assert.equal(cv.height, 900); assert.equal(cv.width, 1179);
+});
+test('Bybit verbinden: Schluessel erst nach bestandenem Test, nie Eingabe in der App', () => {
+  const v = by => A.verbinden(x({ by: { url: '', token: '', test: null, konto: null, laedt: false, fehler: '', ...by } }));
+  const T = 'geheim123', U1 = 'https://a.b.workers.dev';
+  assert.match(v({}), /Schritt 1 von 4/); assert.match(v({ token: T }), /einrichten\/lesen"/); assert.doesNotMatch(v({ token: T }), /BYBIT&#95;API/);
+  const zu = v({ token: T, url: U1, test: { ok: false, bybit_eu: 403, ort: 'FRA' } }); assert.match(zu, /keinen Bybit-Schlüssel ein/); assert.doesNotMatch(zu, /BYBIT&#95;API/);
+  const auf = v({ token: T, url: U1, test: { ok: true, ort: 'FRA' } }); assert.match(auf, /BYBIT&#95;API&#95;KEY/); assert.match(auf, /Read-Only/);
+  assert.match(v({ token: T, url: U1, test: { ok: true }, konto: { ok: true } }), /Bybit ist verbunden/);
+  for (const h of [zu, auf]) { assert.doesNotMatch(h, new RegExp(T)); assert.doesNotMatch(h, /undefined|NaN/); assert.equal((h.match(/<input/g) || []).length, h === zu ? 1 : 0); }
+});
+test('Zeitebenen: jede Ebene sichtbar, Erklaerung nur zur gewaehlten, keine kaputten Werte', () => {
+  const Z = req('../../site/analyse.js'), e = Z.TF.map(([id, , name], i) => ({ id, name, n: 100, schluss: 100, richtung: i % 3 - 1, struktur: 0, rsi: id === '1M' ? null : 50, atrPct: 1, vol: i ? 1 : null, oben: i ? 110 : null, unten: i ? null : 90, hochs: [110, 120], tiefs: i ? [90] : [] }));
+  for (const [id] of Z.TF) { const h = A.coin(x({ ebenen: e, tf: id })); assert.doesNotMatch(h, /undefined|NaN|\[object|null|Infinity/); assert.equal((h.match(/class="ze/g) || []).length, 9); assert.equal((h.match(/class="zt2"/g) || []).length, 1); }
+  const l = A.coin(x({ ebenen: e.map((q, i) => i > 6 ? null : q) })); assert.match(l, /zu wenig Daten/); assert.doesNotMatch(l, /Münzwurf/);
+});
+test('kein Fazit, solange Zeitebenen fehlen', () => {
+  const h = A.coin(x({ ebenen: [{ id: '1m', name: '1 Min.', richtung: 1, struktur: 1, rsi: 50, atrPct: 1, vol: 1, oben: null, unten: null, hochs: [], tiefs: [] }], ebenenLaedt: true })); assert.match(h, /Das Fazit kommt/); assert.doesNotMatch(h, /klare Richtung|einheitlich/);
 });

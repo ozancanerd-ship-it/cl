@@ -15,7 +15,7 @@ def test_start_zeigt_die_neue_app_und_nicht_das_alte_system() -> None:
 
 def test_neue_version_wird_auch_bei_js_aenderung_erkannt() -> None:
     bau = (REPO / "scripts/build_site.py").read_text(encoding="utf-8")
-    assert "(tpl + kalk + kurz + ueb + stil + test + app)" in bau
+    assert "(tpl + kalk + kurz + ueb + stil + test + app + ana)" in bau
 
 
 def test_alter_einstiegsalarm_ist_als_test_gekennzeichnet() -> None:

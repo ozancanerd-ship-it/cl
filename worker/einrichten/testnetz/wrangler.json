@@ -1,0 +1,23 @@
+{
+  "name": "trading-bybit-test",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "HANDEL_MODUS": "testnet",
+    "KAPITAL_USD": "330"
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "trading-test"
+    }
+  ]
+}
