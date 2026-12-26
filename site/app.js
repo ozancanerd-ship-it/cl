@@ -214,7 +214,7 @@ const App = (() => {
   }
   function markt(x) {
     return `<input type="search" class="su" data-suche placeholder="Name suchen, z. B. Nvidia" aria-label="Wert suchen" value="${esc(x.suche)}" autocomplete="off">${segment('markt', x.klasse, KLASSEN)}
-      <p class="kl">Veränderung über einen Monat. Nur zur Beobachtung: Signale gibt es für Bitcoin, Ethereum und Solana.</p><div class="li" data-liste>${marktListe(x)}</div>`;
+      <p class="kl">Veränderung über einen Monat. Nur zur Beobachtung: Bei anderen Coins haben beide geprüften Regeln in den Tests Geld verloren, deshalb gibt es Signale nur für Bitcoin, Ethereum und Solana.</p><div class="li" data-liste>${marktListe(x)}</div>`;
   }
 
   /* ---- Chart: Flaeche oder Kerzen, mit Fadenkreuz beim Wischen. p = [{t, o, h, l, c}] ---- */
