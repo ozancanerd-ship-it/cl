@@ -96,3 +96,23 @@ def test_v3_retest_und_teilverkauf() -> None:
     # Teilverkauf aendert nur das Ergebnis, nicht die Einstiege
     x3 = simuliere("T", r4, r4, r15, Einstieg("E1", {"fenster": 12}), "X3", Kosten(0.3, 0.05), von, bis, H4)
     assert [t.einstieg_t for t in x3] == [t.einstieg_t for t in basis]
+
+
+def test_v6_zusaetze_maske_frueh_limit() -> None:
+    r4, r15 = _zufallsmarkt()
+    von, bis = int(r4.t[100]), int(r4.t[-1])
+    e, k = Einstieg("E1", {"fenster": 12}), Kosten(0.10, 0.0, limit_pct=0.02)
+    basis = simuliere("T", r4, r4, r15, e, "X2", k, von, bis, H4)
+    assert basis
+    assert simuliere("T", r4, r4, r15, e, "X2", k, von, bis, H4, maske=np.zeros(len(r4.t), bool)) == []
+    assert simuliere("T", r4, r4, r15, e, "X2", k, von, bis, H4, maske=np.ones(len(r4.t), bool)) == basis
+    for t in simuliere("T", r4, r4, r15, e, "X2", k, von, bis, H4, frueh_h=24):
+        if t.grund == "frueh":
+            assert t.stunden == 24 and t.brutto_pct < 0
+    # Limit: Einstieg genau zum Signalschluss, und der Kurs hat ihn in der 1. Stunde durchschritten
+    lim = simuliere("T", r4, r4, r15, e, "X2", k, von, bis, H4, limit_schluss=True)
+    assert lim
+    for t in lim:
+        assert t.einstieg == r4.c[np.searchsorted(r4.t, t.einstieg_t - H4)]
+        i = np.searchsorted(r15.t, t.einstieg_t)
+        assert (r15.l[i : i + 4].min() < t.einstieg) if t.seite == 1 else (r15.h[i : i + 4].max() > t.einstieg)

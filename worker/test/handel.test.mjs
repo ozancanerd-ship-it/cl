@@ -165,3 +165,15 @@ test('Short-Rueckkauf deckt die Schuld trotz Gebuehr im Coin', async () => {
   assert.ok(Number(k.qty) * (1 - 0.0025) >= pos.menge - 1e-9);
   assert.ok(Number(k.qty) < pos.menge * 1.003);
 });
+
+test('Abgewiesene Order wird mit derselben Kennung wiederholt, ein echter Fehler nicht', async () => {
+  const { client } = await import('../src/handel.js');
+  const env = { HANDEL_MODUS: 'testnet', TEST_API_KEY: 'k', TEST_API_SECRET: 's' }, opt = { schlaf: async () => {} };
+  const lauf = codes => { const gesendet = []; return { gesendet, f: async (u, o) => { gesendet.push(JSON.parse(o.body).orderLinkId); const c = codes[gesendet.length - 1]; return { ok: true, json: async () => ({ retCode: c, retMsg: 'x', result: {} }) }; } }; };
+  const a = lauf([10009, 0]); await client(env, a.f, opt)('POST', '/v5/order/create', { orderLinkId: 'A' });
+  assert.deepEqual(a.gesendet, ['A', 'A']);
+  const b = lauf([170131]); await assert.rejects(() => client(env, b.f, opt)('POST', '/v5/order/create', { orderLinkId: 'B' }), /170131/);
+  assert.equal(b.gesendet.length, 1);
+  let n = 0; await assert.rejects(() => client(env, async () => { n++; throw new Error('Netz weg'); }, opt)('POST', '/v5/order/create', {}), /Netz weg/);
+  assert.equal(n, 1);
+});

@@ -1,11 +1,25 @@
 /* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme 10b88d69df1392c9). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme fde4191bcdfb1a2b). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(ts + key + recv + payload)));
+}
+
+/* Cloudflare-Adressen teilen sich viele Nutzer. Bybit weist deshalb einzelne Aufrufe ab, obwohl
+   mit dem Schluessel alles stimmt (gesehen 26.12.2026: 10009 "IP has been banned" bei einem von
+   sechs gleichzeitigen Aufrufen). Eine solche Abweisung kommt vor der Verarbeitung und darf
+   nach kurzer Pause wiederholt werden. Andere Fehler werden NIE wiederholt. */
+const VORUEBERGEHEND = new Set([10006, 10009, 10018]);
+async function mitGeduld(tun, { versuche = 4, schlaf = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try { return await tun(); } catch (e) {
+      if (i >= versuche || !VORUEBERGEHEND.has(e.code)) throw e;
+      await schlaf(250 * 2 ** (i - 1) + Math.random() * 150);
+    }
+  }
 }
 
 
@@ -90,9 +104,12 @@ function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risikoPct, gr
 }
 
 /* Signierter Aufruf. GET signiert den Query-String, POST den Body — genau so, wie gesendet. */
-function client(env, fetcher = fetch) {
+function client(env, fetcher = fetch, opt) {
   const url = basis(env);
-  return async (methode, pfad, daten = {}) => {
+  // Wiederholt wird nur, was Bybit vor der Verarbeitung abgewiesen hat. Eine Order traegt dabei
+  // immer dieselbe orderLinkId, kann also auch dann nicht doppelt entstehen.
+  return (methode, pfad, daten = {}) => mitGeduld(() => rufe(methode, pfad, daten), opt);
+  async function rufe(methode, pfad, daten) {
     const post = methode === 'POST', nutz = post ? JSON.stringify(daten) : new URLSearchParams(daten).toString();
     const ts = String(Date.now());
     const r = await fetcher(url + pfad + (!post && nutz ? '?' + nutz : ''), {
@@ -104,7 +121,7 @@ function client(env, fetcher = fetch) {
     const j = await r.json();
     if (j.retCode !== 0) throw Object.assign(new Error(`Bybit ${j.retCode}: ${j.retMsg}`), { code: j.retCode });
     return j.result;
-  };
+  }
 }
 
 async function regeln(api, symbol) {

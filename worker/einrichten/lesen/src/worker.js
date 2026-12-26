@@ -1,5 +1,5 @@
 /* trading-bybit Worker — Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme 90318ac8a473ee40). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme a8b28a832f778ee1). Nicht hier aendern. */
 /* Bybit-EU-Client fuer den Worker (16.12.2026) — Stufe B: NUR LESEN.
 
    Signatur Bybit v5: hex(HMAC-SHA256(secret, timestamp + apiKey + recvWindow + payload)),
@@ -28,8 +28,26 @@ async function signiere(secret, ts, key, recv, payload) {
   return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(ts + key + recv + payload)));
 }
 
-async function lese(env, pfad, params = {}, fetcher = fetch) {
+/* Cloudflare-Adressen teilen sich viele Nutzer. Bybit weist deshalb einzelne Aufrufe ab, obwohl
+   mit dem Schluessel alles stimmt (gesehen 26.12.2026: 10009 "IP has been banned" bei einem von
+   sechs gleichzeitigen Aufrufen). Eine solche Abweisung kommt vor der Verarbeitung und darf
+   nach kurzer Pause wiederholt werden. Andere Fehler werden NIE wiederholt. */
+const VORUEBERGEHEND = new Set([10006, 10009, 10018]);
+async function mitGeduld(tun, { versuche = 4, schlaf = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try { return await tun(); } catch (e) {
+      if (i >= versuche || !VORUEBERGEHEND.has(e.code)) throw e;
+      await schlaf(250 * 2 ** (i - 1) + Math.random() * 150);
+    }
+  }
+}
+
+async function lese(env, pfad, params = {}, fetcher = fetch, opt) {
   if (!ERLAUBT.has(pfad)) throw new Error(`Pfad nicht erlaubt: ${pfad}`);
+  return mitGeduld(() => leseEinmal(env, pfad, params, fetcher), opt);
+}
+
+async function leseEinmal(env, pfad, params, fetcher) {
   const qs = new URLSearchParams(params).toString();
   const ts = String(Date.now());
   const sign = await signiere(env.BYBIT_API_SECRET, ts, env.BYBIT_API_KEY, RECV, qs);
@@ -41,7 +59,7 @@ async function lese(env, pfad, params = {}, fetcher = fetch) {
   });
   if (!r.ok) throw new Error(`Bybit HTTP ${r.status} bei ${pfad}`);
   const j = await r.json();
-  if (j.retCode !== 0) throw new Error(`Bybit retCode ${j.retCode} bei ${pfad}: ${j.retMsg}`);
+  if (j.retCode !== 0) throw Object.assign(new Error(`Bybit retCode ${j.retCode} bei ${pfad}: ${j.retMsg}`), { code: j.retCode });
   return j.result;
 }
 
@@ -75,7 +93,7 @@ async function konto(env, fetcher = fetch) {
   };
   const [wallet, gebuehr, offen, fills, margin] = await Promise.all([
     teil('Konto', '/v5/account/wallet-balance', { accountType: 'UNIFIED' }),
-    teil('Gebühr', '/v5/account/fee-rate', { category: 'spot', symbol: 'BTCUSDT' }),
+    teil('Gebühr', '/v5/account/fee-rate', { category: 'spot', symbol: 'BTCUSDC' }),   // Bybit EU: USDC statt USDT
     teil('Offene Orders', '/v5/order/realtime', { category: 'spot', limit: '50' }),
     teil('Ausführungen', '/v5/execution/list', { category: 'spot', limit: '100' }),
     teil('Margin', '/v5/spot-margin-trade/state', {}),

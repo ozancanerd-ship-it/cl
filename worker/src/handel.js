@@ -10,7 +10,7 @@
    Reihenfolge beim Einstieg:
      pruefen -> Order mit fester Kennung -> Ausfuehrung abwarten -> Stop an die Boerse ->
      Stop bestaetigen. Kommt der Stop nicht zustande, wird die Position sofort geschlossen. */
-import { signiere } from './bybit.js';
+import { mitGeduld, signiere } from './bybit.js';
 
 export const TESTSERVER = Object.freeze({
   testnet: 'https://api-testnet.bybit.com',
@@ -80,9 +80,12 @@ export function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risiko
 }
 
 /* Signierter Aufruf. GET signiert den Query-String, POST den Body — genau so, wie gesendet. */
-export function client(env, fetcher = fetch) {
+export function client(env, fetcher = fetch, opt) {
   const url = basis(env);
-  return async (methode, pfad, daten = {}) => {
+  // Wiederholt wird nur, was Bybit vor der Verarbeitung abgewiesen hat. Eine Order traegt dabei
+  // immer dieselbe orderLinkId, kann also auch dann nicht doppelt entstehen.
+  return (methode, pfad, daten = {}) => mitGeduld(() => rufe(methode, pfad, daten), opt);
+  async function rufe(methode, pfad, daten) {
     const post = methode === 'POST', nutz = post ? JSON.stringify(daten) : new URLSearchParams(daten).toString();
     const ts = String(Date.now());
     const r = await fetcher(url + pfad + (!post && nutz ? '?' + nutz : ''), {
@@ -94,7 +97,7 @@ export function client(env, fetcher = fetch) {
     const j = await r.json();
     if (j.retCode !== 0) throw Object.assign(new Error(`Bybit ${j.retCode}: ${j.retMsg}`), { code: j.retCode });
     return j.result;
-  };
+  }
 }
 
 export async function regeln(api, symbol) {

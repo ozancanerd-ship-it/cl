@@ -273,8 +273,16 @@ def simuliere(
     tf: int = H,
     offene: list[dict[str, Any]] | None = None,
     rd: Reihe | None = None,
+    maske: np.ndarray | None = None,
+    frueh_h: int | None = None,
+    limit_schluss: bool = False,
 ) -> list[Trade]:
-    """``r1`` ist die Setup-Reihe mit Kerzenlaenge ``tf`` (V1: 1H, V2: 4H).
+    """V6-Zusaetze (Standard: aus): ``maske`` je Setup-Kerze (False = Signal verwerfen),
+    ``frueh_h`` schliesst einen Trade nach so vielen Stunden, wenn er dann im Minus ist,
+    ``limit_schluss`` steigt per Limit zum Signalschluss ein (1 h gueltig, der Kurs muss
+    den Preis durchschreiten).
+
+    ``r1`` ist die Setup-Reihe mit Kerzenlaenge ``tf`` (V1: 1H, V2: 4H).
 
     ``offene``: Liste, in die eine am Datenende noch offene Position geschrieben wird
     (Paper-Betrieb). Im Backtest bleibt sie ``None`` — offene Trades zaehlen dort nicht."""
@@ -290,6 +298,8 @@ def simuliere(
         tag_ri = np.where(jd >= 0, tri[np.clip(jd, 0, None)], 0)
     niveaus: list[np.ndarray] = []
     seite, stop = signale(r1, ri1, e, tag_ri, niveaus)
+    if maske is not None:
+        seite = np.where(maske, seite, 0)
     niveau = niveaus[0] if niveaus else None
     retest = bool(e.p.get("retest"))
     a1 = atr(r1)
@@ -325,6 +335,14 @@ def simuliere(
             ein = min(o, nv) if s == 1 else max(o, nv)  # Limit fuellt zum Niveau oder besser
             st = ein - s * float({**STANDARD[e.art], **e.p}["atr_stop"]) * float(a1[i])
             ein_kosten = kosten.limit_pct if kosten.limit_pct is not None else kosten.seite_pct
+        elif limit_schluss:
+            nv = float(r1.c[i])
+            kk = next((j for j in range(k, min(k + 4, len(t15))) if t15[j] < schluss + H
+                       and ((s == 1 and r15.l[j] < nv) or (s == -1 and r15.h[j] > nv))), None)
+            if kk is None:
+                continue
+            k, ein, st = kk, nv, float(stop[i])
+            ein_kosten = kosten.limit_pct if kosten.limit_pct is not None else kosten.seite_pct
         else:
             ein = float(r15.o[k])
             st = float(stop[i])
@@ -348,6 +366,9 @@ def simuliere(
             t = int(t15[j])
             if t >= ende:
                 raus_preis, raus_t, grund = float(r15.o[j]), t, "zeit"
+                break
+            if frueh_h is not None and t == schluss + frueh_h * H and s * (r15.o[j] - ein) < 0:
+                raus_preis, raus_t, grund = float(r15.o[j]), t, "frueh"
                 break
             hi, lo = float(r15.h[j]), float(r15.l[j])
             # 1) Stop zuerst
