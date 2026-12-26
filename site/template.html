@@ -9091,7 +9091,8 @@ const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: Kalkulat
 /* ============================================ APP-RAHMEN (26.12.)
    Baut den Zustand fuer App.* zusammen und zeichnet immer nur den sichtbaren Bereich.
    Neu gezeichnet wird nur bei Aenderung und nie, solange ein Finger auf der Seite liegt. */
-const APP = { coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', suche: '', klasse: 'alle', nur: null, finger: false, kerzen: {}, pkte: {} };
+let apWisch = null;   // laufendes Wischen im Chart
+const APP = { coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', suche: '', klasse: 'alle', nur: null, finger: 0, kerzen: {}, pkte: {} };
 const APP_SEITEN = { 0: 'start', 3: 'depot', 6: 'handeln', 8: 'verlauf', 13: 'coin', 14: 'mehr', 16: 'markt', 17: 'position' };
 const apRisiko = () => { const v = Number(byGet('desk.risiko')); return v >= 0.5 && v <= 2 ? v : 1; };
 function apDepot(){
@@ -9180,13 +9181,12 @@ async function apKerzen(c){
   if (d && d.zeichnung && d.zeichnung !== APP.kerzen[c]){ APP.kerzen[c] = d.zeichnung; if (SEITE === 13 && APP.coin === c) zeichneApp(true); }
 }
 function zeichneApp(sofort){
-  const n = APP_SEITEN[SEITE]; if (!n || APP.finger || (n === 'position' && !APP.nur)) { if (n === 'position' && !APP.nur) $('p17').querySelector('.app').innerHTML = ''; return; }
+  const n = APP_SEITEN[SEITE]; if (!n || apWisch || Date.now() - APP.finger < 6000 || (n === 'position' && !APP.nur)) { if (n === 'position' && !APP.nur) $('p17').querySelector('.app').innerHTML = ''; return; }
   const el = $('p' + SEITE).querySelector('.app'), x = apZustand();
   if (n === 'handeln'){ const th = $('testhandel'); th.hidden = x.teil !== 'testnetz'; if (!th.hidden) zeichneTesthandel(); }
   if (n === 'markt'){ if (!sofort) return; Object.assign(x, { markt: apMarkt(), suche: APP.suche, klasse: APP.klasse }); }
-  const neu = App[n](x), offen = new Set([...el.querySelectorAll('details[open]')].map(d => d.querySelector('summary').textContent));
-  // Aufgeklapptes wird nicht im Hintergrund zugezogen.
-  if (neu !== el._html && (sofort || !offen.size)){ el._html = neu; el.innerHTML = neu; el.querySelectorAll('details').forEach(d => { if (offen.has(d.querySelector('summary').textContent)) d.open = true; }); }
+  const neu = App[n](x);
+  if (neu !== el._html){ el._html = neu; App.abgleich(el, neu, umlauteIn); }
   apCharts(x, el);
   if (n === 'coin') apKerzen(x.coin);
 }
@@ -9235,7 +9235,6 @@ document.addEventListener('input', e => {
   for (const k of ['risiko', 'rechnung']) $('p13').querySelector(`[data-r="${k}"]`).innerHTML = w.querySelector(`[data-r="${k}"]`).innerHTML;
 });
 /* Finger auf dem Chart: Kurs und Zeit unter dem Finger zeigen. */
-let apWisch = null;
 function apScrub(e){
   const cv = apWisch.cv, wurzel = cv.closest('.app'), t = apCharts(apZustand(), wurzel, { cv, x: e.clientX - cv.getBoundingClientRect().left });
   if (!t) return;
@@ -9245,12 +9244,12 @@ function apScrub(e){
   z.className = ''; z.textContent = t.q.t ? new Date(t.q.t).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: 'short', ...(was === 'coin' && APP.craum !== '3M' && APP.craum !== 'Max' ? { hour: '2-digit', minute: '2-digit' } : {}) }) : 'Beginn';
 }
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest && e.target.closest('.app')) APP.finger = true;
+  if (e.target.closest && e.target.closest('.app')) APP.finger = Date.now();
   if (e.target.matches && e.target.matches('canvas[data-chart]')){ apWisch = { cv: e.target }; try { e.target.setPointerCapture(e.pointerId); } catch(x){} apScrub(e); }
 });
 document.addEventListener('pointermove', e => { if (apWisch) apScrub(e); });
 for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => {
-  APP.finger = false;
+  APP.finger = 0;
   if (!apWisch) return;
   const wurzel = apWisch.cv.closest('.app'), alt = apWisch.alt; apWisch = null;
   if (alt && wurzel){ const w = wurzel.querySelector('.gw strong'), z = wurzel.querySelector('.gw > span'); w.textContent = alt[0]; z.textContent = alt[1]; z.className = alt[2]; }

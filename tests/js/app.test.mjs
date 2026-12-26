@@ -57,3 +57,10 @@ test('Marktliste: suchen, filtern, nichts erfinden', () => {
   const h = A.markt(z); assert.match(h, /NVIDIA/); assert.doesNotMatch(h, /<b>X|NaN|undefined|null/);
   assert.doesNotMatch(A.marktListe({ ...z, klasse: 'depot' }), /&lt;b&gt;X/); assert.match(A.marktListe({ ...z, suche: 'nvi' }), /NVIDIA/); assert.match(A.marktListe({ ...z, suche: 'zzz' }), /Nichts gefunden/);
 });
+test('Chart waechst beim Nachzeichnen nicht (iPhone, 3-fache Aufloesung)', () => {
+  const g = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}, set: (o, k, v) => (o[k] = v, true) });
+  const cv = { clientWidth: 393, dataset: { h: '300' }, style: {}, width: 300, height: 150, getContext: () => g, getAttribute: () => String(cv.height) };
+  globalThis.devicePixelRatio = 3; globalThis.document = { documentElement: {} }; globalThis.getComputedStyle = () => ({ getPropertyValue: () => '#fff' });
+  for (let i = 0; i < 5; i++) A.zeichneChart(cv, [{ t: 1, c: 1 }, { t: 2, c: 2 }], { typ: 'linie', linien: [{ p: 1.5, t: 'x', f: '--a' }] });
+  assert.equal(cv.height, 900); assert.equal(cv.width, 1179);
+});

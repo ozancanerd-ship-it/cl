@@ -104,7 +104,7 @@ const App = (() => {
     if (!d || !d.pos.length) return `<div class="leerk"><b>Trag dein Depot ein</b><p>Dann siehst du hier dein Vermögen, den Verlauf und Warnungen zu jedem Wert.</p><button type="button" class="kn" data-seite="17" data-eingabe="1">Positionen eintragen</button></div>`;
     const seit = { '1W': '1 Woche', '1M': '1 Monat', '3M': '3 Monaten' }[x.raum], v = d.verlauf, r = v ? v.reihe.slice(-({ '1W': 8, '1M': 31, '3M': 90 }[x.raum] || 31)) : null, diff = r ? d.wert - r[0] : null;
     return `${kopfWert('Vermögen', eur(d.wert), `<span class="${farbe(diff)}">${diff == null ? '' : `${mit(diff, 2, ' €')} (${mit(diff / r[0] * 100, 1, ' %')}) in ${seit}`}</span>`)}
-      ${r ? `<canvas class="gch" data-chart="depot" height="150" aria-label="Verlauf der heutigen Positionen"></canvas>${raumWahl('depot', x.raum, ['1W', '1M', '3M'])}` : ''}`;
+      ${r ? `<canvas class="gch" data-chart="depot" data-h="150" style="height:150px" aria-label="Verlauf der heutigen Positionen"></canvas>${raumWahl('depot', x.raum, ['1W', '1M', '3M'])}` : ''}`;
   }
   const raumWahl = (g, wahl, l) => `<div class="rw">${l.map(r => `<button type="button" aria-pressed="${r === wahl}" data-raum="${g}:${r}">${r}</button>`).join('')}</div>`;
 
@@ -126,7 +126,7 @@ const App = (() => {
     const g = l.marke && !o ? K.rechne({ kapital: x.ueb.konto, risikoPct: x.risiko, einstieg: l.marke, stop: l.stop, richtung: l.s === 1 ? 'long' : 'short', annahmen: { maxHebel: 3 } }) : null;
     return `<div class="sp"><div class="haupt"><div class="ck">${marke(c)}<div class="gw"><small>Live-Kurs</small><strong>${usd(l.kurs)}</strong><span class="${farbe(pct)}">${proz(pct)} in 24 Std.</span></div>
         <button type="button" class="rund" data-typ aria-label="${x.typ === 'kerzen' ? 'Als Linie zeigen' : 'Als Kerzen zeigen'}">${icon(x.typ === 'kerzen' ? 'chart' : 'kerzen')}</button></div>
-      ${ks ? '<canvas class="gch gross" data-chart="coin" height="300"></canvas>' : '<div class="gch gross laedt">Chart lädt</div>'}${raumWahl('coin', x.craum, Object.keys(RAUM))}</div>
+      ${ks ? '<canvas class="gch gross" data-chart="coin" data-h="300" style="height:300px"></canvas>' : '<div class="gch gross laedt">Chart lädt</div>'}${raumWahl('coin', x.craum, Object.keys(RAUM))}</div>
       <div class="neben">${warnung(x)}${o ? `<div class="ka3"><h2>Test-Position</h2><dl><dt>Einstieg</dt><dd>${usd(o.einstieg)}</dd><dt>Stop</dt><dd>${usd(o.stop)}</dd><dt>Stand</dt><dd class="${farbe(o.seite * (l.kurs - o.einstieg))}">${mit(o.seite * (l.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start), 2, ' R')}</dd></dl></div>` : ''}
       <div class="ka3"><header><h2>Signal-Check</h2><b class="zahl">${n}/4</b></header><ol class="st">${st.map(s => `<li class="${s.ok ? 'an' : ''}"><i>${s.ok ? icon('ok') : ''}</i><span>${s.t}</span><b>${s.w}</b></li>`).join('')}</ol>
         <p class="kl">${l.s ? `Erst wenn alle vier stimmen, entsteht ein Test-Signal. Entscheidung am Ende der 4-Stunden-Kerze um ${uhr(naechste(x.jetzt))} Uhr.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
@@ -166,7 +166,7 @@ const App = (() => {
     const p = d.pos.slice().sort((a, b) => (b.eur || 0) - (a.eur || 0)), top = p.slice(0, 5), rest = p.slice(5).reduce((a, q) => a + (q.eur || 0), 0);
     const F5 = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)', 'var(--g5)'];
     return `<div class="sp"><div class="haupt">${kopfWert('Depotwert', eur(d.wert), `<span class="${farbe(d.gv)}">${mit(d.gv, 2, ' €')} seit Kauf${ok(d.gvPct) ? ` (${mit(d.gvPct, 1, ' %')})` : ''}</span>`)}
-      ${d.verlauf ? `<canvas class="gch" data-chart="depot" height="150"></canvas>${raumWahl('depot', x.raum, ['1W', '1M', '3M'])}<p class="kl">Verlauf deiner heutigen Positionen, ohne frühere Käufe und Verkäufe.</p>` : ''}
+      ${d.verlauf ? `<canvas class="gch" data-chart="depot" data-h="150" style="height:150px"></canvas>${raumWahl('depot', x.raum, ['1W', '1M', '3M'])}<p class="kl">Verlauf deiner heutigen Positionen, ohne frühere Käufe und Verkäufe.</p>` : ''}
       ${ok(d.wert) ? `<div class="vt">${top.map((q, i) => `<i style="width:${(q.eur / d.wert * 100).toFixed(2)}%;background:${F5[i]}"></i>`).join('')}${rest > 0 ? `<i style="width:${(rest / d.wert * 100).toFixed(2)}%;background:var(--g6)"></i>` : ''}</div>
       <ul class="vl">${top.map((q, i) => `<li><i style="background:${F5[i]}"></i>${esc(q.name)}<b>${z(q.eur / d.wert * 100, 0)} %</b></li>`).join('')}${rest > 0 ? `<li><i style="background:var(--g6)"></i>Rest<b>${z(rest / d.wert * 100, 0)} %</b></li>` : ''}</ul>` : ''}</div>
       <div class="neben">${x.todo.length ? abschnitt(`Zu tun`, `<div class="li">${x.todo.map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : !x.geladen ? '<div class="gut offen"><span><b>Prüfung läuft noch</b><small>Ohne frische Analyse gibt es keine Entwarnung.</small></span></div>'
@@ -179,7 +179,7 @@ const App = (() => {
     const q = x.nur; if (!q) return '';
     const w = v => ok(v) ? preis(v) + (q.w === 'EUR' ? ' €' : q.w === 'USDT' ? ' USDT' : ' $') : '—';
     return `<div class="ck">${marke(q.basis, q.name)}<div class="gw"><small>${esc(q.name)}</small><strong>${eur(q.eur)}</strong><span class="${farbe(q.gv)}">${mit(q.gv, 2, ' €')}${ok(q.gvPct) ? ` (${mit(q.gvPct, 1, ' %')})` : ''} seit Kauf</span></div></div>
-      ${q.scan ? '<canvas class="gch" data-chart="pos" height="170" aria-label="Kursverlauf über drei Monate"></canvas><p class="kl">Kurs der letzten drei Monate</p>' : ''}
+      ${q.scan ? '<canvas class="gch" data-chart="pos" data-h="170" style="height:170px" aria-label="Kursverlauf über drei Monate"></canvas><p class="kl">Kurs der letzten drei Monate</p>' : ''}
       <div class="ti4"><div><small>Kurs</small><b>${w(q.kurs)}</b></div><div><small>Kaufkurs</small><b>${w(q.einstieg)}</b></div><div><small>Menge</small><b>${ok(q.menge) ? q.menge.toLocaleString('de-DE', { maximumFractionDigits: 6 }) : '—'}</b></div><div><small>Stop</small><b>${q.stop != null ? w(q.stop) : 'keiner'}</b></div></div>`;
   }
 
@@ -187,7 +187,7 @@ const App = (() => {
     const v3 = F.statistik((x.KP3 || {}).trades), f3 = F.statistik((x.KP3 || {}).trades, 'r_futures'), alle = F.zusammen(x.KP, x.KP3), t = x.vteil, start = ((x.KP3 || x.KP || {}).start_ms) || x.jetzt;
     let h = '';
     if (t === 'uebersicht') h = `${kopfWert('Teststrategie seit 17. Dezember', v3.n ? mit(v3.summe, 2, ' R') : '—', `<span>1 R ist der Verlust an einem Stop</span>`)}
-      ${v3.n ? '<canvas class="gch" data-chart="paper" height="150"></canvas>' : ''}
+      ${v3.n ? '<canvas class="gch" data-chart="paper" data-h="150" style="height:150px"></canvas>' : ''}
       <div class="ti4"><div><small>Trades</small><b>${v3.n}</b></div><div><small>Gewonnen</small><b>${v3.n ? z(v3.treffer * 100, 0) + ' %' : '—'}</b></div><div><small>Schnitt</small><b class="${farbe(v3.mittel)}">${v3.n ? mit(v3.mittel, 2, ' R') : '—'}</b></div><div><small>Rückgang</small><b>${v3.n ? z(Math.abs(v3.rueckgang), 1) + ' R' : '—'}</b></div></div>
       <div class="ka3"><header><h2>Aussagekraft</h2><b class="zahl">${v3.n}/30</b></header><span class="balken"><i style="width:${Math.min(100, v3.n / 30 * 100)}%"></i></span><p class="kl">${F.einordnung(v3)}</p></div>
       <div class="ka3"><h2>Was die Gebühren ausmachen</h2><dl><dt>Bybit EU</dt><dd class="${farbe(v3.summe)}">${v3.n ? mit(v3.summe, 2, ' R') : '—'}</dd><dt>Kraken-Futures</dt><dd class="${farbe(f3.summe)}">${f3.n ? mit(f3.summe, 2, ' R') : '—'}</dd></dl><p class="kl">Dieselben Trades. Im Backtest lag der Schnitt je Trade bei +0,02 R mit Bybit und +0,14 R mit Futures.</p></div>`;
@@ -220,9 +220,11 @@ const App = (() => {
   /* ---- Chart: Flaeche oder Kerzen, mit Fadenkreuz beim Wischen. p = [{t, o, h, l, c}] ---- */
   function zeichneChart(cv, p, o) {
     if (!cv || !p || p.length < 2) return;
-    const dpr = Math.min(3, globalThis.devicePixelRatio || 1), W = cv.clientWidth, H = Number(cv.getAttribute('height')), g = cv.getContext('2d');
+    const dpr = Math.min(3, globalThis.devicePixelRatio || 1), W = cv.clientWidth, H = Number(cv.dataset.h), g = cv.getContext('2d');
     if (!W) return;
-    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const css = getComputedStyle(document.documentElement), F1 = n => css.getPropertyValue(n).trim(), kerzen = o.typ === 'kerzen' && p[0].h != null;
     const linien = (o.linien || []).filter(l => l.p > 0); let lo = Infinity, hi = -Infinity;
     for (const q of p) { lo = Math.min(lo, kerzen ? q.l : q.c); hi = Math.max(hi, kerzen ? q.h : q.c); }
@@ -237,13 +239,34 @@ const App = (() => {
     }
     g.font = '600 12px Figtree, sans-serif';
     for (const l of linien) { if (l.p < lo || l.p > hi) continue; const y = Y(l.p), c = F1(l.f); g.strokeStyle = c; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
-      const w = g.measureText(l.t).width + 14; g.fillStyle = c; g.beginPath(); g.roundRect(4, y - 10, w, 20, 5); g.fill(); g.fillStyle = F1('--bg'); g.textBaseline = 'middle'; g.fillText(l.t, 11, y + 0.5); }
+      const w = g.measureText(l.t).width + 14; g.fillStyle = c; g.beginPath(); if (g.roundRect) g.roundRect(4, y - 10, w, 20, 5); else g.rect(4, y - 10, w, 20); g.fill(); g.fillStyle = F1('--bg'); g.textBaseline = 'middle'; g.fillText(l.t, 11, y + 0.5); }
     if (o.finger != null) { const i = Math.max(0, Math.min(p.length - 1, Math.round(kerzen ? o.finger / W * p.length - 0.5 : o.finger / W * (p.length - 1)))), q = p[i];
       g.strokeStyle = F1('--ink-3'); g.lineWidth = 1; g.beginPath(); g.moveTo(X(i), 0); g.lineTo(X(i), H); g.stroke(); g.fillStyle = F1('--ink'); g.beginPath(); g.arc(X(i), Y(q.c), 5, 0, 7); g.fill(); return q; }
     if (!kerzen) { g.fillStyle = f; g.beginPath(); g.arc(W - 4, Y(p[p.length - 1].c), 4, 0, 7); g.fill(); }
   }
+  /* Bringt el auf den Stand von html, ohne Gleiches auszutauschen: Finger, Scrollen, Charts und
+     Eingaben bleiben ungestoert, wenn sich nur ein Kurs aendert. */
+  function abgleich(el, html, text) {
+    const v = document.createElement('template'); v.innerHTML = html;
+    if (text) v.content.childNodes.forEach(text);
+    const gleich = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName;
+    (function kinder(alt, neu) {
+      const a = [...alt.childNodes], b = [...neu.childNodes];
+      b.forEach((n, i) => {
+        const o = a[i];
+        if (!o) { alt.appendChild(n); return; }
+        if (!gleich(o, n)) { alt.replaceChild(n, o); return; }
+        if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+        for (const { name } of [...o.attributes]) if (!n.hasAttribute(name) && !(name === 'open' || (o.nodeName === 'CANVAS' && (name === 'width' || name === 'height')))) o.removeAttribute(name);
+        for (const { name, value } of [...n.attributes]) if (o.getAttribute(name) !== value) o.setAttribute(name, value);
+        if (o.nodeName === 'INPUT' && o !== document.activeElement && o.value !== n.value) o.value = n.value;
+        kinder(o, n);
+      });
+      a.slice(b.length).forEach(o => o.remove());
+    })(el, v.content);
+  }
   const punkteAus = (zeichnung, raum) => { const r = RAUM[raum] || RAUM['1M'], k = ((zeichnung || {})[r[0]] || {}).kerzen; return k && k.length > 1 ? k.slice(-r[1]).map(a => ({ t: Date.parse(a[0]), o: a[1], h: a[2], l: a[3], c: a[4] })) : null; };
 
-  return { COINS, start, coin, handeln, depot, position, verlauf, mehr, markt, marktListe, rechnung, schritte, depotVerlauf, zeichneChart, punkteAus, naechste, dauer, marke, usd, eur, icon };
+  return { COINS, start, coin, handeln, depot, position, verlauf, mehr, markt, marktListe, rechnung, schritte, depotVerlauf, zeichneChart, abgleich, punkteAus, naechste, dauer, marke, usd, eur, icon };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = App;
