@@ -6,7 +6,7 @@ const T = Date.UTC(2026, 11, 25, 12), o = { coin: 'BTC', einstieg_t: T, seite: 1
 const st = x => ({ ok: true, notaus: false, abweichung: false, grund: [], offen: [], fertig: [], ...x });
 const h = (x, p = { offen: [o] }, t = T + 60000) => H.html({ url: 'https://x', token: 'a', ...x }, p, t);
 
-test('ohne Einrichtung kein Ausfuehren-Knopf', () => { const a = H.html({ stand: st() }, { offen: [o] }, T); assert.doesNotMatch(a, /data-th="frei"/); assert.match(a, /testnet\.bybit\.com/); });
+test('ohne Einrichtung kein Ausfuehren-Knopf', () => { const a = H.html({ stand: st() }, { offen: [o] }, T); assert.doesNotMatch(a, /data-th="frei"/); assert.match(a, /demo-futures\.kraken\.com/); assert.match(a, /einrichten\/kraken-demo/); });
 test('frisches Signal: Knopf; nach 30 Minuten, schon offen oder gesperrt: keiner', () => {
   assert.match(h({ stand: st() }), /data-th="frei" data-key="BTC:\d+:1"/);
   assert.doesNotMatch(h({ stand: st() }, undefined, T + 31 * 60000), /data-th="frei"/);

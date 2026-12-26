@@ -1,0 +1,531 @@
+/* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
+   Erzeugt aus worker/src (Pruefsumme ade7a3610e51ef12). Nicht hier aendern. */
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+
+async function signiere(secret, ts, key, recv, payload) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(ts + key + recv + payload)));
+}
+
+/* Cloudflare-Adressen teilen sich viele Nutzer. Bybit weist deshalb einzelne Aufrufe ab, obwohl
+   mit dem Schluessel alles stimmt (gesehen 26.12.2026: 10009 "IP has been banned" bei einem von
+   sechs gleichzeitigen Aufrufen). Eine solche Abweisung kommt vor der Verarbeitung und darf
+   nach kurzer Pause wiederholt werden. Andere Fehler werden NIE wiederholt. */
+const VORUEBERGEHEND = new Set([10006, 10009, 10018, 'apiLimitExceeded']);
+async function mitGeduld(tun, { versuche = 4, schlaf = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try { return await tun(); } catch (e) {
+      if (i >= versuche || !VORUEBERGEHEND.has(e.code)) throw e;
+      await schlaf(250 * 2 ** (i - 1) + Math.random() * 150);
+    }
+  }
+}
+
+
+/* Ausfuehrung (24.12.2026) — Stufe F: NUR TESTSERVER.
+
+   Diese Datei kennt keine Live-Adresse von Bybit. Eine echte Order ist damit nicht durch
+   eine Einstellung moeglich, sondern nur durch eine Codeaenderung, die Ozan ausdruecklich
+   freigegeben hat. Der Test handel.test.mjs prueft das.
+
+   Aufteilung: Die Kurzfrist-Engine (Python) entscheidet, Ozan gibt frei, diese Datei fuehrt
+   aus. Sie erfindet weder Einstiege noch Stops.
+
+   Reihenfolge beim Einstieg:
+     pruefen -> Order mit fester Kennung -> Ausfuehrung abwarten -> Stop an die Boerse ->
+     Stop bestaetigen. Kommt der Stop nicht zustande, wird die Position sofort geschlossen. */
+
+const TESTSERVER = Object.freeze({
+  testnet: 'https://api-testnet.bybit.com',
+  demo: 'https://api-demo.bybit.com',
+});
+const COINS = Object.freeze({ BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT' });
+
+/* Vorschlagswerte. Aendern heisst: hier aendern, testen, neu ausrollen. */
+const GRENZEN = Object.freeze({
+  risikoPct: 0.5,          // je Trade; Monte-Carlo: 1 % ergab 28 % Rueckgang, 0,5 % rund 15 %
+  maxRisikoPct: 1,
+  maxOffen: 2,             // BTC/ETH/SOL laufen meist zusammen
+  tagesverlustPct: 2,
+  wochenverlustPct: 4,
+  freigabeMin: 30,         // so lange nach dem Signal ist eine Freigabe gueltig
+  maxAbweichungR: 0.25,    // Kurs darf hoechstens so weit weggelaufen sein
+  maxHebel: 3,
+  mindestUsd: 5,
+  kostenSeitePct: 0.30,
+});
+
+const GEBUEHR = 0.0025;      // Bybit EU, je Seite
+
+function basis(env) {
+  const b = Object.hasOwn(TESTSERVER, String(env.HANDEL_MODUS)) ? TESTSERVER[env.HANDEL_MODUS] : null;
+  if (!b) throw new Error('Handel gesperrt: HANDEL_MODUS muss "testnet" oder "demo" sein');
+  return b;
+}
+
+/* Dieselbe Kennung fuer denselben Trade — ein zweiter Versuch kann keine zweite Order werden. */
+const kennung = (s, art) => `kf-${s.coin}-${Number(s.einstieg_t).toString(36)}-${s.seite === 1 ? 'L' : 'S'}-${art}`;
+
+const abrunden = (menge, schritt) => {
+  const st = Number(schritt), d = (String(schritt).split('.')[1] || '').length;
+  return Number((Math.floor(menge / st + 1e-9) * st).toFixed(d));
+};
+const text = (v, schritt) => Number(v).toFixed((String(schritt).split('.')[1] || '').length);
+
+/* Reine Pruefung ohne Netz: Darf dieser Trade raus, und wie gross? Alle Gruende auf einmal. */
+function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risikoPct, grenzen }) {
+  const G = { ...GRENZEN, ...(grenzen || {}) }, z = zustand || {}, nein = [];
+  if (!s || !COINS[s.coin]) return { ok: false, gruende: ['Coin nicht erlaubt'] };
+  if (s.seite !== 1 && s.seite !== -1) nein.push('Richtung fehlt');
+  if (z.notaus) nein.push('Not-Aus ist aktiv');
+  if (z.abweichung) nein.push('Bestand und Boerse stimmen nicht ueberein');
+  const alter = (jetzt - s.einstieg_t) / 60000;
+  if (!(alter >= 0 && alter <= G.freigabeMin)) nein.push(`Signal abgelaufen (${Math.round(alter)} Min.)`);
+  const abstand = Math.abs(s.einstieg - s.stop);
+  if (!(kurs > 0) || !(kapital > 0) || !(abstand > 0)) return { ok: false, gruende: [...nein, 'Kurs, Kapital oder Stop fehlt'] };
+  if (s.seite * (kurs - s.stop) <= 0) nein.push('Kurs ist schon hinter dem Stop');
+  if (Math.abs(kurs - s.einstieg) / abstand > G.maxAbweichungR) nein.push('Kurs ist zu weit vom Signal weggelaufen');
+  const offen = z.offen || [];
+  if (offen.some(o => o.coin === s.coin)) nein.push(`${s.coin} ist schon offen`);
+  if (offen.length >= G.maxOffen) nein.push(`Schon ${offen.length} Positionen offen`);
+  if ((z.tagPct || 0) <= -G.tagesverlustPct) nein.push('Tageslimit erreicht');
+  if ((z.wochePct || 0) <= -G.wochenverlustPct) nein.push('Wochenlimit erreicht');
+  const r = risikoPct == null ? G.risikoPct : Number(risikoPct);
+  if (!(r > 0 && r <= G.maxRisikoPct)) nein.push(`Risiko muss zwischen 0 und ${G.maxRisikoPct} % liegen`);
+  const stopAnteil = Math.abs(kurs - s.stop) / kurs;
+  const kosten = 2 * (regel.kostenSeitePct ?? G.kostenSeitePct) / 100;
+  let wert = kapital * r / 100 / (stopAnteil + kosten);
+  wert = Math.min(wert, kapital * G.maxHebel);
+  const menge = abrunden(wert / kurs, regel.mengenSchritt);
+  if (!(menge > 0) || menge * kurs < Math.max(G.mindestUsd, regel.mindestUsd || 0)) nein.push('Position waere unter der Mindestgroesse');
+  return { ok: nein.length === 0, gruende: nein, symbol: COINS[s.coin], seite: s.seite, menge, wert: menge * kurs,
+    risikoPct: r, verlustAmStop: menge * kurs * (stopAnteil + kosten),
+    leihen: s.seite === -1 || menge * kurs > kapital };
+}
+
+/* Signierter Aufruf. GET signiert den Query-String, POST den Body — genau so, wie gesendet. */
+function client(env, fetcher = fetch, opt) {
+  const url = basis(env);
+  // Wiederholt wird nur, was Bybit vor der Verarbeitung abgewiesen hat. Eine Order traegt dabei
+  // immer dieselbe orderLinkId, kann also auch dann nicht doppelt entstehen.
+  return (methode, pfad, daten = {}) => mitGeduld(() => rufe(methode, pfad, daten), opt);
+  async function rufe(methode, pfad, daten) {
+    const post = methode === 'POST', nutz = post ? JSON.stringify(daten) : new URLSearchParams(daten).toString();
+    const ts = String(Date.now());
+    const r = await fetcher(url + pfad + (!post && nutz ? '?' + nutz : ''), {
+      method: methode, body: post ? nutz : undefined,
+      headers: { 'Content-Type': 'application/json', 'X-BAPI-API-KEY': env.TEST_API_KEY, 'X-BAPI-TIMESTAMP': ts, 'X-BAPI-RECV-WINDOW': '5000',
+        'X-BAPI-SIGN': await signiere(env.TEST_API_SECRET, ts, env.TEST_API_KEY, '5000', nutz), 'X-BAPI-SIGN-TYPE': '2' },
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status} bei ${pfad}`);
+    const j = await r.json();
+    if (j.retCode !== 0) throw Object.assign(new Error(`Bybit ${j.retCode}: ${j.retMsg}`), { code: j.retCode });
+    return j.result;
+  }
+}
+
+async function regeln(api, symbol) {
+  const r = await api('GET', '/v5/market/instruments-info', { category: 'spot', symbol });
+  const i = r.list && r.list[0]; if (!i) throw new Error(`${symbol} gibt es hier nicht`);
+  return { mengenSchritt: i.lotSizeFilter.basePrecision, preisSchritt: i.priceFilter.tickSize, mindestUsd: Number(i.lotSizeFilter.minOrderAmt || 0),
+    gebuehr: i.gebuehr ?? GEBUEHR, kostenSeitePct: i.kostenSeitePct ?? GRENZEN.kostenSeitePct };
+}
+
+async function sucheOrder(api, symbol, orderLinkId) {
+  for (const pfad of ['/v5/order/realtime', '/v5/order/history']) {
+    const r = await api('GET', pfad, { category: 'spot', symbol, orderLinkId });
+    const o = (r.list || []).find(x => x.orderLinkId === orderLinkId); if (o) return o;
+  }
+  return null;
+}
+
+/* Eine Order hoechstens einmal. Die Antwort auf "create" ist nur eine Annahme-Bestaetigung,
+   und bei einem Verbindungsfehler ist offen, ob sie ankam — deshalb wird immer nachgesehen,
+   nie blind wiederholt. */
+async function einmal(api, order) {
+  const da = await sucheOrder(api, order.symbol, order.orderLinkId); if (da) return da;
+  let fehler = null;
+  try { await api('POST', '/v5/order/create', order); } catch (e) { fehler = e; }
+  return { unklar: fehler };
+}
+
+async function warteAuf(api, symbol, id, fertig, { versuche = 8, pause = 500, schlaf = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  let o = null;
+  for (let i = 0; i < versuche; i++) {
+    o = await sucheOrder(api, symbol, id).catch(() => o);
+    if (o && fertig(o)) return o;
+    await schlaf(pause);
+  }
+  return o;
+}
+const ENDE = new Set(['Filled', 'PartiallyFilledCanceled', 'Cancelled', 'Rejected', 'Deactivated']);
+
+/* Beim Spot-Kauf zieht Bybit die Gebuehr vom gekauften Coin ab. Verkaufbar ist nur der Rest. */
+function verfuegbar(o, coin, seite, schritt) {
+  const voll = Number(o.cumExecQty || 0);
+  const detail = o.cumFeeDetail && Number(o.cumFeeDetail[coin]);
+  const gebuehr = seite === 1 ? (detail || (o.feeCurrency === coin ? Number(o.cumExecFee || 0) : 0)) : 0;
+  return abrunden(voll - gebuehr, schritt);
+}
+
+/* Rueckkauf eines Shorts: die Gebuehr geht vom gekauften Coin ab. Ohne Aufschlag bliebe ein
+   Rest geliehen und wuerde weiter Zinsen kosten. */
+const rueckMenge = (seite, menge, schritt, gebuehr = GEBUEHR) => {
+  if (seite === 1) return menge;
+  const st = Number(schritt), d = (String(schritt).split('.')[1] || '').length;
+  return Number((Math.ceil(menge / (1 - gebuehr) / st - 1e-9) * st).toFixed(d));
+};
+
+const stopOrder = (p, menge, stop, regel, id, leihen) => ({
+  category: 'spot', symbol: p.symbol, side: p.seite === 1 ? 'Sell' : 'Buy', orderType: 'Market', marketUnit: 'baseCoin',
+  qty: text(rueckMenge(p.seite, menge, regel.mengenSchritt, regel.gebuehr), regel.mengenSchritt), triggerPrice: text(stop, regel.preisSchritt), orderFilter: 'StopOrder',
+  isLeverage: leihen ? 1 : 0, orderLinkId: id });
+
+/* Schliessen darf nicht an einer abgelehnten Order haengen bleiben: jeder Versuch hat eine
+   eigene Nummer, und ein neuer beginnt erst, wenn der vorige sicher beendet ist. */
+async function schliesse(api, pos, regel, art, opt) {
+  let rest = rueckMenge(pos.seite, pos.menge, regel.mengenSchritt, regel.gebuehr), o = null;
+  for (let i = 0; i < 5 && rest > 0; i++) {
+    const id = kennung(pos, art + i);
+    await einmal(api, { category: 'spot', symbol: pos.symbol, side: pos.seite === 1 ? 'Sell' : 'Buy', orderType: 'Market',
+      marketUnit: 'baseCoin', qty: text(rest, regel.mengenSchritt), isLeverage: pos.leihen ? 1 : 0, orderLinkId: id });
+    const n = await warteAuf(api, pos.symbol, id, x => ENDE.has(x.orderStatus), opt);
+    if (n && !ENDE.has(n.orderStatus)) return { zu: false, order: n };   // laeuft noch: nichts doppelt senden
+    if (n) { o = n; rest = abrunden(rest - Number(n.cumExecQty || 0), regel.mengenSchritt); }
+  }
+  return { zu: rest <= 0, order: o };
+}
+
+/* Einstieg nach Freigabe. Ergebnis: {status, position?, protokoll}. */
+async function einsteigen(api, signal, plan, regel, opt = {}) {
+  const log = [], sag = (was, mehr) => log.push({ t: new Date().toISOString(), was, ...mehr });
+  if (!plan.ok) { sag('abgelehnt', { gruende: plan.gruende }); return { status: 'abgelehnt', protokoll: log }; }
+  const id = kennung(signal, 'E');
+  const e = await einmal(api, { category: 'spot', symbol: plan.symbol, side: plan.seite === 1 ? 'Buy' : 'Sell', orderType: 'Market',
+    marketUnit: 'baseCoin', qty: text(plan.menge, regel.mengenSchritt), isLeverage: plan.leihen ? 1 : 0, orderLinkId: id });
+  sag(e.orderLinkId ? 'Order gab es schon' : 'Order gesendet', { id, unklar: e.unklar ? e.unklar.message : undefined });
+  const o = await warteAuf(api, plan.symbol, id, x => ENDE.has(x.orderStatus), opt);
+  if (!o) { sag('Order nicht auffindbar'); return { status: e.unklar ? 'nicht_ausgefuehrt' : 'unklar', protokoll: log }; }
+  const menge = verfuegbar(o, signal.coin, plan.seite, regel.mengenSchritt);
+  if (!(menge > 0)) { sag('nicht ausgefuehrt', { orderStatus: o.orderStatus }); return { status: ENDE.has(o.orderStatus) ? 'nicht_ausgefuehrt' : 'unklar', protokoll: log }; }
+  const pos = { coin: signal.coin, symbol: plan.symbol, seite: plan.seite, einstieg_t: signal.einstieg_t, einstieg: Number(o.avgPrice),
+    menge, stop: signal.stop, stopNr: 0, leihen: plan.leihen, risikoPct: plan.risikoPct };
+  sag('ausgefuehrt', { menge, kurs: pos.einstieg });
+  for (let i = 0; i < 2; i++) {
+    const sid = kennung(signal, 'S' + i);
+    const s = await einmal(api, stopOrder(plan, menge, signal.stop, regel, sid, plan.leihen));
+    const da = await warteAuf(api, plan.symbol, sid, x => ['Untriggered', 'Triggered', 'New', 'Filled', 'Rejected', 'Deactivated'].includes(x.orderStatus), opt);
+    if (da && !['Rejected', 'Deactivated'].includes(da.orderStatus)) { pos.stopId = sid; pos.stopNr = i; sag('Stop liegt an der Boerse', { stop: signal.stop }); return { status: 'offen', position: pos, protokoll: log }; }
+    sag('Stop nicht bestaetigt', { versuch: i + 1, fehler: s.unklar ? s.unklar.message : undefined });
+  }
+  const c = await schliesse(api, pos, regel, 'N', opt);
+  sag(c.zu ? 'ohne Stop geschlossen' : 'ACHTUNG: ohne Stop und nicht geschlossen');
+  return { status: c.zu ? 'notgeschlossen' : 'gefahr', position: c.zu ? undefined : pos, protokoll: log };
+}
+
+/* Laufende Position an die Engine angleichen. Der Stop wandert nur in Gewinnrichtung. */
+async function verwalten(api, pos, soll, regel, jetzt, opt = {}) {
+  const st = await sucheOrder(api, pos.symbol, pos.stopId);
+  if (st && st.orderStatus === 'Filled') return { status: 'geschlossen', grund: 'stop', kurs: Number(st.avgPrice) };
+  if (!st || ['Cancelled', 'Rejected', 'Deactivated'].includes(st.orderStatus)) {
+    const c = await schliesse(api, pos, regel, 'V', opt);
+    return { status: c.zu ? 'geschlossen' : 'gefahr', grund: 'stop fehlte', kurs: c.order ? Number(c.order.avgPrice) : null };
+  }
+  const raus = soll.notaus ? 'notaus' : soll.beendet ? 'engine' : jetzt >= pos.einstieg_t + 96 * 3600e3 ? 'zeit' : null;
+  if (raus) {
+    // Erst den Stop weg, dann schliessen: sonst koennte beides ausgefuehrt werden.
+    try { await api('POST', '/v5/order/cancel', { category: 'spot', symbol: pos.symbol, orderLinkId: pos.stopId, orderFilter: 'StopOrder' }); } catch (e) { /* unten geprueft */ }
+    const n = await warteAuf(api, pos.symbol, pos.stopId, x => ENDE.has(x.orderStatus), opt);
+    if (n && n.orderStatus === 'Filled') return { status: 'geschlossen', grund: 'stop', kurs: Number(n.avgPrice) };
+    if (!n || !ENDE.has(n.orderStatus)) return { status: 'offen', position: pos, hinweis: 'Stop liess sich nicht loeschen, naechster Versuch folgt' };
+    const c = await schliesse(api, pos, regel, 'A', opt);
+    return { status: c.zu ? 'geschlossen' : 'gefahr', grund: raus, kurs: c.order ? Number(c.order.avgPrice) : null };
+  }
+  if (soll.stop > 0 && pos.seite * (soll.stop - pos.stop) > 0) {
+    const neu = text(soll.stop, regel.preisSchritt);
+    if (Number(neu) !== Number(text(pos.stop, regel.preisSchritt))) {
+      await api('POST', '/v5/order/amend', { category: 'spot', symbol: pos.symbol, orderLinkId: pos.stopId, triggerPrice: neu });
+      return { status: 'offen', position: { ...pos, stop: Number(neu) }, hinweis: 'Stop nachgezogen' };
+    }
+  }
+  return { status: 'offen', position: pos };
+}
+
+/* Haelt die Boerse, was wir glauben? Fehlt Bestand, gibt es keine neuen Orders. */
+function abgleich(positionen, coins) {
+  const fehler = [];
+  for (const p of positionen) {
+    const c = (coins || []).find(x => x.coin === p.coin) || {};
+    const ist = p.seite === 1 ? Number(c.walletBalance || 0) : Number(c.borrowAmount || 0);
+    if (ist < p.menge * 0.99) fehler.push(`${p.coin}: erwartet ${p.menge}, an der Boerse ${ist}`);
+  }
+  return { ok: fehler.length === 0, fehler };
+}
+
+/* Kraken-Futures-Demo (26.12.2026) — Uebersetzer zwischen handel.js und Krakens Schnittstelle.
+
+   handel.js kennt nur Aufrufe in Bybit-Form. Diese Datei nimmt genau diese Aufrufe an und
+   uebersetzt sie. So gilt dieselbe gepruefte Ablauflogik (eine Order je Kennung, Stop sofort an
+   die Boerse, Abgleich) fuer beide Boersen. Es gibt nur die Demo-Adresse, keine Live-Adresse.
+
+   Quelle: docs.kraken.com/openapi/futures-rest.yaml und /exchange/guides/futures/rest.md.
+   Noch NICHT gegen die echte Demo gelaufen: Aus der Arbeitsumgebung antwortet sie mit 403. */
+
+const KRAKEN_DEMO = 'https://demo-futures.kraken.com';
+const PF = Object.freeze({ BTCUSDT: 'PF_XBTUSD', ETHUSDT: 'PF_ETHUSD', SOLUSDT: 'PF_SOLUSD' });
+const COIN = Object.freeze({ PF_XBTUSD: 'BTC', PF_ETHUSD: 'ETH', PF_SOLUSD: 'SOL' });
+/* Taker 0,05 % + 0,05 % angenommene Slippage je Seite, wie in der Studie V5. */
+const KRAKEN_KOSTEN_PCT = 0.10;
+
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const ausB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+/* Authent = base64(HMAC-SHA512(base64-dekodiertes Secret, SHA256(Parameter + Pfad ohne /derivatives))).
+   Die Nonce ist freiwillig; ohne sie koennen sich gleichzeitige Aufrufe nicht gegenseitig sperren. */
+async function authent(secret, parameter, pfad) {
+  const text = new TextEncoder().encode(parameter + pfad);
+  const k = await crypto.subtle.importKey('raw', ausB64(secret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
+  return b64(await crypto.subtle.sign('HMAC', k, await crypto.subtle.digest('SHA-256', text)));
+}
+
+function krakenClient(env, fetcher = fetch, opt) {
+  const merk = new Map();   // Kennung -> Orderstand aus dieser Runde (Kraken zeigt Beendetes nur 5 Sekunden)
+  const rufe = (methode, pfad, daten = {}) => mitGeduld(async () => {
+    const p = new URLSearchParams(daten).toString(), kurz = '/api/v3/' + pfad, post = methode === 'POST';
+    const r = await fetcher(`${KRAKEN_DEMO}/derivatives${kurz}${!post && p ? '?' + p : ''}`, {
+      method: methode, body: post ? p : undefined,
+      headers: { ...(post ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), APIKey: env.TEST_API_KEY, Authent: await authent(env.TEST_API_SECRET, p, kurz) },
+    });
+    if (!r.ok) throw new Error(`Kraken HTTP ${r.status} bei ${pfad}`);
+    const j = await r.json();
+    if (j.result !== 'success') { const f = j.error || (j.errors || []).join(', '); throw Object.assign(new Error(`Kraken: ${f}`), { code: f }); }
+    return j;
+  }, opt);
+
+  const symbol = s => { if (!Object.hasOwn(PF, s)) throw new Error(`${s} gibt es hier nicht`); return PF[s]; };
+  const position = async sym => (await rufe('GET', 'openpositions')).openPositions.find(x => x.symbol === sym && Number(x.size) > 0);
+
+  async function ausFills(id, sym) {
+    const f = (await rufe('GET', 'fills')).fills.filter(x => x.symbol === sym && (!id || x.cliOrdId === id));
+    const menge = f.reduce((a, x) => a + Number(x.size), 0);
+    return menge > 0 ? { menge, kurs: f.reduce((a, x) => a + Number(x.size) * Number(x.price), 0) / menge } : null;
+  }
+  const beendet = (id, menge, kurs) => ({ orderLinkId: id, orderStatus: 'Filled', cumExecQty: String(menge), avgPrice: String(kurs) });
+
+  async function status(id, sym) {
+    if (merk.has(id)) return merk.get(id);
+    const o = ((await rufe('POST', 'orders/status', { cliOrdIds: id })).orders || []).find(x => x.order && x.order.cliOrdId === id);
+    if (o && o.status === 'FULLY_EXECUTED') { const f = await ausFills(id, sym); if (f) return beendet(id, f.menge, f.kurs); }
+    if (o) return { orderLinkId: id, cumExecQty: String(o.order.filled || 0),
+      orderStatus: { ENTERED_BOOK: 'New', TRIGGER_PLACED: 'Untriggered', FULLY_EXECUTED: 'Triggered', REJECTED: 'Rejected', TRIGGER_ACTIVATION_FAILURE: 'Rejected', CANCELLED: 'Cancelled' }[o.status] || 'New' };
+    return null;
+  }
+
+  async function order(d) {
+    const sym = symbol(d.symbol), id = d.orderLinkId, stop = d.orderFilter === 'StopOrder', einstieg = /-E$/.test(id);
+    // Alles ausser dem Einstieg darf nur verkleinern: So kann ein Ausstieg nie eine Gegenposition eroeffnen.
+    const j = await rufe('POST', 'sendorder', { orderType: stop ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: id,
+      ...(stop ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: einstieg ? 'false' : 'true' });
+    const s = j.sendStatus || {};
+    if (['placed', 'partiallyFilled', 'filled'].includes(s.status)) {
+      if (stop) return;
+      const ex = (s.orderEvents || []).filter(e => e.type === 'EXECUTION'), menge = ex.reduce((a, e) => a + Number(e.amount), 0);
+      if (menge > 0) merk.set(id, { ...beendet(id, menge, ex.reduce((a, e) => a + Number(e.amount) * Number(e.price), 0) / menge),
+        orderStatus: menge >= Number(d.qty) * 0.999999 ? 'Filled' : 'PartiallyFilledCanceled' });
+      return;
+    }
+    // Ausstieg abgewiesen, weil nichts mehr da ist: Der Stop hat vorher ausgeloest. Nur glauben, wenn die Boerse es bestaetigt.
+    if (!einstieg && !stop && s.status === 'wouldNotReducePosition' && !await position(sym)) {
+      const f = (await rufe('GET', 'fills')).fills.filter(x => x.symbol === sym && x.side === d.side.toLowerCase()).sort((a, b) => Date.parse(b.fillTime) - Date.parse(a.fillTime))[0];
+      if (f) { merk.set(id, beendet(id, d.qty, f.price)); return; }
+    }
+    throw Object.assign(new Error(`Kraken: ${s.status || 'keine Antwort'}`), { code: s.status });
+  }
+
+  return async (methode, pfad, d = {}) => {
+    switch (pfad) {
+      case '/v5/market/tickers': return { list: [{ lastPrice: String((await rufe('GET', 'tickers/' + symbol(d.symbol))).ticker.markPrice) }] };
+      case '/v5/market/instruments-info': {
+        const i = (await rufe('GET', 'instruments')).instruments.find(x => x.symbol === symbol(d.symbol)); if (!i) return { list: [] };
+        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '0' },
+          priceFilter: { tickSize: String(i.tickSize) }, gebuehr: 0, kostenSeitePct: KRAKEN_KOSTEN_PCT }] };
+      }
+      case '/v5/account/wallet-balance': {
+        const [a, p] = await Promise.all([rufe('GET', 'accounts'), rufe('GET', 'openpositions')]);
+        return { list: [{ totalEquity: String((a.accounts.flex || {}).portfolioValue || 0), coin: p.openPositions.filter(x => COIN[x.symbol]).map(x => ({ coin: COIN[x.symbol],
+          walletBalance: String(x.side === 'long' ? x.size : 0), borrowAmount: String(x.side === 'short' ? x.size : 0) })) }] };
+      }
+      case '/v5/order/realtime': { const o = await status(d.orderLinkId, symbol(d.symbol)); return { list: o ? [o] : [] }; }
+      case '/v5/order/history': { const f = await ausFills(d.orderLinkId, symbol(d.symbol)); return { list: f ? [beendet(d.orderLinkId, f.menge, f.kurs)] : [] }; }
+      case '/v5/order/create': await order(d); return {};
+      case '/v5/order/amend': {
+        const s = ((await rufe('POST', 'editorder', { cliOrdId: d.orderLinkId, stopPrice: d.triggerPrice })).editStatus || {}).status;
+        if (s !== 'edited') throw new Error('Kraken: Stop nicht geaendert (' + s + ')'); return {};
+      }
+      case '/v5/order/cancel': {
+        const s = ((await rufe('POST', 'cancelorder', { cliOrdId: d.orderLinkId })).cancelStatus || {}).status;
+        if (s === 'cancelled') merk.set(d.orderLinkId, { orderLinkId: d.orderLinkId, orderStatus: 'Cancelled', cumExecQty: '0' }); return {};
+      }
+      default: throw new Error(`Pfad nicht erlaubt: ${pfad}`);
+    }
+  };
+}
+
+/* Testnetz-Worker (25.12.2026) — fuehrt freigegebene Test-Trades aus. EIGENER Worker, getrennt
+   vom Lese-Worker: eigener Schluessel, eigenes Token. Kennt nur Testserver (handel.js).
+
+   Die App schickt nur, WELCHES Signal freigegeben wird. Kurse, Stop und Richtung holt der
+   Worker selbst aus der veroeffentlichten Paper-Datei — eine manipulierte Anfrage kann
+   also keinen anderen Trade ausloesen als den, den die Engine gemeldet hat.
+
+   Secrets: TEST_API_KEY, TEST_API_SECRET, HANDEL_TOKEN. Variablen: HANDEL_MODUS
+   (testnet|demo|kraken-demo), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
+
+const PAPER = 'https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json';
+const APP = 'https://ozancanerd-ship-it.github.io';
+const TAG = 864e5;
+/* Welche Testboerse? HANDEL_MODUS: testnet | demo (beide Bybit) | kraken-demo. */
+const boerse = (env, fetcher) => env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : client(env, fetcher);
+
+/* Probe-Trade: prueft den ganzen Weg (Kauf, Stop, Stop nachziehen, Verkauf), ohne auf ein Signal
+   zu warten. Nur auf Testservern, sehr klein, endet von selbst. Sagt nichts ueber die Strategie. */
+const PROBE = Object.freeze({ risikoPct: 0.1, stopPct: 1, engerPct: 0.5, engerNachMs: 2 * 60000, dauerMs: 5 * 60000 });
+
+/* D1 statt KV: KV liefert bis zu einer Minute alte Werte, ein Not-Aus muss aber sofort gelten.
+   Jede Position hat ihre eigene Zeile, damit Freigabe und Zeitplan sich nicht ueberschreiben. */
+function speicher(db) {
+  let da = null;
+  const bereit = () => (da ||= db.prepare('CREATE TABLE IF NOT EXISTS eintraege (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run());
+  return {
+    async lese(k) { await bereit(); const r = await db.prepare('SELECT v FROM eintraege WHERE k = ?').bind(k).first(); return r ? JSON.parse(r.v) : null; },
+    async schreibe(k, v) { await bereit(); await db.prepare('INSERT INTO eintraege (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2').bind(k, JSON.stringify(v)).run(); },
+    async neu(k, v) { await bereit(); const r = await db.prepare('INSERT OR IGNORE INTO eintraege (k, v) VALUES (?1, ?2)').bind(k, JSON.stringify(v)).run(); return r.meta.changes === 1; },
+    async loesche(k) { await bereit(); await db.prepare('DELETE FROM eintraege WHERE k = ?').bind(k).run(); },
+    async liste(p) { await bereit(); const r = await db.prepare('SELECT v FROM eintraege WHERE k >= ?1 AND k < ?2 ORDER BY k').bind(p, p + '~').all(); return r.results.map(x => JSON.parse(x.v)); },
+  };
+}
+
+const schluessel = s => `${s.coin}:${s.einstieg_t}:${s.seite}`;
+const kursVon = async (api, symbol) => { const r = await api('GET', '/v5/market/tickers', { category: 'spot', symbol }); return Number(r.list && r.list[0] && r.list[0].lastPrice); };
+const wallet = async api => { const r = await api('GET', '/v5/account/wallet-balance', { accountType: 'UNIFIED' }); return (r.list && r.list[0]) || {}; };
+
+async function paper(fetcher) {
+  const r = await fetcher(PAPER + '?t=' + Date.now()); if (!r.ok) throw new Error(`Paper-Daten HTTP ${r.status}`);
+  return r.json();
+}
+
+async function zustand(sp, jetzt) {
+  const [notaus, sperre, offen, fertig] = await Promise.all([sp.lese('notaus'), sp.lese('abweichung'), sp.liste('pos:'), sp.liste('zu:')]);
+  const summe = ab => fertig.filter(t => !t.probe && t.zuT >= jetzt - ab).reduce((a, t) => a + (t.pct || 0), 0);
+  return { notaus: !!(notaus && notaus.an), abweichung: !!(sperre && sperre.an), grund: sperre && sperre.an ? sperre.fehler : [], offen, fertig, tagPct: summe(TAG), wochePct: summe(7 * TAG) };
+}
+
+async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(), opt }) {
+  const p = await paper(fetcher), s0 = (p.offen || []).find(o => schluessel(o) === String(body.key));
+  if (!s0) return { ok: false, gruende: ['Dieses Signal gibt es nicht (mehr)'] };
+  if (!COINS[s0.coin]) return { ok: false, gruende: ['Coin nicht erlaubt'] };
+  const symbol = COINS[s0.coin], [kurs, regel, w] = await Promise.all([kursVon(api, symbol), regeln(api, symbol), wallet(api)]);
+  // Im Testnetz stehen Fantasiekurse. Dort werden die Marken im Verhaeltnis uebertragen;
+  // "demo" hat echte Kurse, da bleibt alles wie gemeldet.
+  const faktor = env.HANDEL_MODUS !== 'demo' ? kurs / s0.einstieg : 1;
+  const s = { coin: s0.coin, seite: s0.seite, einstieg_t: s0.einstieg_t, einstieg: s0.einstieg * faktor, stop: s0.stop * faktor };
+  return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct }, { sp, api, jetzt, opt });
+}
+
+async function probe(env, body, { sp, api, jetzt = Date.now(), opt }) {
+  const coin = String(body.coin), seite = body.seite === -1 ? -1 : 1;
+  if (!Object.hasOwn(COINS, coin)) return { ok: false, gruende: ['Coin nicht erlaubt'] };
+  const [kurs, regel, w] = await Promise.all([kursVon(api, COINS[coin]), regeln(api, COINS[coin]), wallet(api)]);
+  const s = { coin, seite, einstieg_t: jetzt, einstieg: kurs, stop: kurs * (1 - seite * PROBE.stopPct / 100) };
+  return ausfuehren(env, s, { kurs, regel, w, faktor: 1, risikoPct: PROBE.risikoPct, mehr: { probe: true } }, { sp, api, jetzt, opt });
+}
+
+async function ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct, mehr }, { sp, api, jetzt, opt }) {
+  const key = schluessel(s), symbol = COINS[s.coin];
+  const kapital = Math.min(Number(w.totalEquity) || 0, Number(env.KAPITAL_USD) || 330);
+  const plan = planen({ signal: s, kurs, kapital, regel, jetzt, zustand: await zustand(sp, jetzt), risikoPct });
+  if (!plan.ok) return { ok: false, gruende: plan.gruende };
+  // Vormerken, bevor etwas gesendet wird: Bricht der Worker mitten im Einstieg ab, findet der
+  // Zeitplan den Trade und raeumt auf. Ein zweiter Klick scheitert hier.
+  const k = 'pos:' + key;
+  if (!await sp.neu(k, { ...s, ...mehr, symbol, key, faktor, regel, kapital, status: 'beginnt', seit: jetzt })) return { ok: false, gruende: ['Schon freigegeben'] };
+  const e = await einsteigen(api, s, plan, regel, opt);
+  await sp.schreibe('log:' + jetzt + ':' + s.coin, { key, status: e.status, protokoll: e.protokoll });
+  if (e.position) await sp.schreibe(k, { ...e.position, ...mehr, key, faktor, regel, kapital, status: e.status });
+  else if (e.status === 'unklar') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Einstieg ungeklaert`] });
+  else await sp.loesche(k);
+  if (e.status === 'gefahr') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Position ohne bestaetigten Stop`] });
+  return { ok: e.status === 'offen', status: e.status, protokoll: e.protokoll };
+}
+
+/* Jede Minute: Positionen an die Engine angleichen und den Bestand pruefen. */
+async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) {
+  const z = await zustand(sp, jetzt), fehler = [];
+  if (!z.offen.length) return { offen: 0, fehler };
+  // Fehlen die Paper-Daten, wird nichts geschlossen: Der Stop liegt an der Boerse.
+  const p = z.offen.every(x => x.probe) ? null : await paper(fetcher).catch(e => { fehler.push(e.message); return null; });
+  for (const pos of z.offen) {
+    const k = 'pos:' + pos.key;
+    try {
+      if (pos.status === 'beginnt') {
+        if (jetzt - pos.seit < 3 * 60000) continue;               // die Freigabe laeuft vielleicht noch
+        fehler.push(`${pos.coin}: Einstieg wurde unterbrochen, bitte an der Boerse nachsehen`); continue;
+      }
+      const o = p && (p.offen || []).find(x => schluessel(x) === pos.key), t = p && (p.trades || []).find(x => schluessel(x) === pos.key);
+      const alter = jetzt - pos.einstieg_t;
+      const soll = pos.probe ? { beendet: alter >= PROBE.dauerMs, stop: alter >= PROBE.engerNachMs ? pos.einstieg * (1 - pos.seite * PROBE.engerPct / 100) : null }
+        : { beendet: !!t, stop: o ? o.stop * pos.faktor : null };
+      const v = await verwalten(api, pos, { ...soll, notaus: z.notaus }, pos.regel, jetzt, opt);
+      if (v.status === 'geschlossen') {
+        const kosten = (pos.regel.kostenSeitePct ?? GRENZEN.kostenSeitePct) / 100 * (1 + (v.kurs || pos.stop) / pos.einstieg);
+        const usd = pos.menge * pos.einstieg * (pos.seite * ((v.kurs || pos.stop) - pos.einstieg) / pos.einstieg - kosten);
+        await sp.schreibe('zu:' + pos.key, { ...pos, zuT: jetzt, zuKurs: v.kurs, grund: v.grund, usd, pct: usd / pos.kapital * 100 });
+        await sp.loesche(k);
+      } else {
+        if (v.status === 'gefahr') fehler.push(`${pos.coin}: liess sich nicht schliessen (${v.grund})`);
+        await sp.schreibe(k, { ...(v.position || pos), status: v.status, hinweis: v.hinweis });
+      }
+    } catch (e) { fehler.push(`${pos.coin}: ${e.message}`); }
+  }
+  try { fehler.push(...abgleich((await sp.liste('pos:')).filter(x => x.menge), (await wallet(api)).coin).fehler); }
+  catch (e) { fehler.push('Bestand nicht lesbar: ' + e.message); }
+  await sp.schreibe('abweichung', { an: fehler.length > 0, fehler, t: jetzt });
+  return { offen: z.offen.length, fehler };
+}
+
+/* Ein Mensch hat an der Boerse nachgesehen. Loest nur ungeklaerte Eintraege; eine normal
+   offene Position bleibt unberuehrt, ihr Stop darf nicht verwaisen. */
+async function geklaert(sp, jetzt) {
+  const weg = (await sp.liste('pos:')).filter(p => p.status === 'beginnt' || p.status === 'gefahr');
+  for (const p of weg) { await sp.schreibe('log:' + jetzt + ':geklaert:' + p.coin, { key: p.key, status: p.status }); await sp.loesche('pos:' + p.key); }
+  await sp.schreibe('abweichung', { an: false, fehler: [], t: jetzt });
+  return { ok: true, geloest: weg.length };
+}
+
+const gleich = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || !b || a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
+
+async function anfrage(req, env, abh = {}) {
+  const kopf = { 'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' };
+  const antwort = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: kopf });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: kopf });
+  if (!gleich((req.headers.get('Authorization') || '').replace(/^Bearer\s+/, ''), env.HANDEL_TOKEN)) return antwort({ ok: false, gruende: ['nicht berechtigt'] }, 401);
+  const pfad = new URL(req.url).pathname, jetzt = Date.now();
+  try {
+    const sp = abh.sp || speicher(env.DB), fetcher = abh.fetcher || ((...a) => fetch(...a));
+    if (req.method === 'GET' && pfad === '/stand') { const z = await zustand(sp, jetzt); return antwort({ ok: true, modus: env.HANDEL_MODUS, ...z }); }
+    if (req.method !== 'POST') return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
+    const body = await req.json().catch(() => ({}));
+    // Not-Aus zuerst und ohne Boerse: Er muss auch gehen, wenn sonst nichts geht.
+    if (pfad === '/notaus') { await sp.schreibe('notaus', { an: body.an !== false, t: jetzt }); return antwort({ ok: true, an: body.an !== false }); }
+    if (pfad === '/geklaert') { if (body.geprueft !== true) return antwort({ ok: false, gruende: ['Bestätigung fehlt'] }, 400); return antwort(await geklaert(sp, jetzt)); }
+    if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || boerse(env), fetcher, opt: abh.opt }));
+    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env), opt: abh.opt }));
+    return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
+  } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }
+}
+
+export default {
+  fetch: (req, env) => anfrage(req, env),
+  scheduled: (ev, env, ctx) => ctx.waitUntil(runde(env, { sp: speicher(env.DB), api: boerse(env), fetcher: (...a) => fetch(...a) })),
+};

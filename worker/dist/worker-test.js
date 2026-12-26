@@ -1,5 +1,5 @@
 /* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme 79a6fb9b40eb008b). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme ade7a3610e51ef12). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
@@ -12,7 +12,7 @@ async function signiere(secret, ts, key, recv, payload) {
    mit dem Schluessel alles stimmt (gesehen 26.12.2026: 10009 "IP has been banned" bei einem von
    sechs gleichzeitigen Aufrufen). Eine solche Abweisung kommt vor der Verarbeitung und darf
    nach kurzer Pause wiederholt werden. Andere Fehler werden NIE wiederholt. */
-const VORUEBERGEHEND = new Set([10006, 10009, 10018]);
+const VORUEBERGEHEND = new Set([10006, 10009, 10018, 'apiLimitExceeded']);
 async function mitGeduld(tun, { versuche = 4, schlaf = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   for (let i = 1; ; i++) {
     try { return await tun(); } catch (e) {
@@ -94,12 +94,13 @@ function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risikoPct, gr
   const r = risikoPct == null ? G.risikoPct : Number(risikoPct);
   if (!(r > 0 && r <= G.maxRisikoPct)) nein.push(`Risiko muss zwischen 0 und ${G.maxRisikoPct} % liegen`);
   const stopAnteil = Math.abs(kurs - s.stop) / kurs;
-  let wert = kapital * r / 100 / (stopAnteil + 2 * G.kostenSeitePct / 100);
+  const kosten = 2 * (regel.kostenSeitePct ?? G.kostenSeitePct) / 100;
+  let wert = kapital * r / 100 / (stopAnteil + kosten);
   wert = Math.min(wert, kapital * G.maxHebel);
   const menge = abrunden(wert / kurs, regel.mengenSchritt);
   if (!(menge > 0) || menge * kurs < Math.max(G.mindestUsd, regel.mindestUsd || 0)) nein.push('Position waere unter der Mindestgroesse');
   return { ok: nein.length === 0, gruende: nein, symbol: COINS[s.coin], seite: s.seite, menge, wert: menge * kurs,
-    risikoPct: r, verlustAmStop: menge * kurs * (stopAnteil + 2 * G.kostenSeitePct / 100),
+    risikoPct: r, verlustAmStop: menge * kurs * (stopAnteil + kosten),
     leihen: s.seite === -1 || menge * kurs > kapital };
 }
 
@@ -127,7 +128,8 @@ function client(env, fetcher = fetch, opt) {
 async function regeln(api, symbol) {
   const r = await api('GET', '/v5/market/instruments-info', { category: 'spot', symbol });
   const i = r.list && r.list[0]; if (!i) throw new Error(`${symbol} gibt es hier nicht`);
-  return { mengenSchritt: i.lotSizeFilter.basePrecision, preisSchritt: i.priceFilter.tickSize, mindestUsd: Number(i.lotSizeFilter.minOrderAmt || 0) };
+  return { mengenSchritt: i.lotSizeFilter.basePrecision, preisSchritt: i.priceFilter.tickSize, mindestUsd: Number(i.lotSizeFilter.minOrderAmt || 0),
+    gebuehr: i.gebuehr ?? GEBUEHR, kostenSeitePct: i.kostenSeitePct ?? GRENZEN.kostenSeitePct };
 }
 
 async function sucheOrder(api, symbol, orderLinkId) {
@@ -169,21 +171,21 @@ function verfuegbar(o, coin, seite, schritt) {
 
 /* Rueckkauf eines Shorts: die Gebuehr geht vom gekauften Coin ab. Ohne Aufschlag bliebe ein
    Rest geliehen und wuerde weiter Zinsen kosten. */
-const rueckMenge = (seite, menge, schritt) => {
+const rueckMenge = (seite, menge, schritt, gebuehr = GEBUEHR) => {
   if (seite === 1) return menge;
   const st = Number(schritt), d = (String(schritt).split('.')[1] || '').length;
-  return Number((Math.ceil(menge / (1 - GEBUEHR) / st - 1e-9) * st).toFixed(d));
+  return Number((Math.ceil(menge / (1 - gebuehr) / st - 1e-9) * st).toFixed(d));
 };
 
 const stopOrder = (p, menge, stop, regel, id, leihen) => ({
   category: 'spot', symbol: p.symbol, side: p.seite === 1 ? 'Sell' : 'Buy', orderType: 'Market', marketUnit: 'baseCoin',
-  qty: text(rueckMenge(p.seite, menge, regel.mengenSchritt), regel.mengenSchritt), triggerPrice: text(stop, regel.preisSchritt), orderFilter: 'StopOrder',
+  qty: text(rueckMenge(p.seite, menge, regel.mengenSchritt, regel.gebuehr), regel.mengenSchritt), triggerPrice: text(stop, regel.preisSchritt), orderFilter: 'StopOrder',
   isLeverage: leihen ? 1 : 0, orderLinkId: id });
 
 /* Schliessen darf nicht an einer abgelehnten Order haengen bleiben: jeder Versuch hat eine
    eigene Nummer, und ein neuer beginnt erst, wenn der vorige sicher beendet ist. */
 async function schliesse(api, pos, regel, art, opt) {
-  let rest = rueckMenge(pos.seite, pos.menge, regel.mengenSchritt), o = null;
+  let rest = rueckMenge(pos.seite, pos.menge, regel.mengenSchritt, regel.gebuehr), o = null;
   for (let i = 0; i < 5 && rest > 0; i++) {
     const id = kennung(pos, art + i);
     await einmal(api, { category: 'spot', symbol: pos.symbol, side: pos.seite === 1 ? 'Sell' : 'Buy', orderType: 'Market',
@@ -261,6 +263,115 @@ function abgleich(positionen, coins) {
   return { ok: fehler.length === 0, fehler };
 }
 
+/* Kraken-Futures-Demo (26.12.2026) — Uebersetzer zwischen handel.js und Krakens Schnittstelle.
+
+   handel.js kennt nur Aufrufe in Bybit-Form. Diese Datei nimmt genau diese Aufrufe an und
+   uebersetzt sie. So gilt dieselbe gepruefte Ablauflogik (eine Order je Kennung, Stop sofort an
+   die Boerse, Abgleich) fuer beide Boersen. Es gibt nur die Demo-Adresse, keine Live-Adresse.
+
+   Quelle: docs.kraken.com/openapi/futures-rest.yaml und /exchange/guides/futures/rest.md.
+   Noch NICHT gegen die echte Demo gelaufen: Aus der Arbeitsumgebung antwortet sie mit 403. */
+
+const KRAKEN_DEMO = 'https://demo-futures.kraken.com';
+const PF = Object.freeze({ BTCUSDT: 'PF_XBTUSD', ETHUSDT: 'PF_ETHUSD', SOLUSDT: 'PF_SOLUSD' });
+const COIN = Object.freeze({ PF_XBTUSD: 'BTC', PF_ETHUSD: 'ETH', PF_SOLUSD: 'SOL' });
+/* Taker 0,05 % + 0,05 % angenommene Slippage je Seite, wie in der Studie V5. */
+const KRAKEN_KOSTEN_PCT = 0.10;
+
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const ausB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+/* Authent = base64(HMAC-SHA512(base64-dekodiertes Secret, SHA256(Parameter + Pfad ohne /derivatives))).
+   Die Nonce ist freiwillig; ohne sie koennen sich gleichzeitige Aufrufe nicht gegenseitig sperren. */
+async function authent(secret, parameter, pfad) {
+  const text = new TextEncoder().encode(parameter + pfad);
+  const k = await crypto.subtle.importKey('raw', ausB64(secret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
+  return b64(await crypto.subtle.sign('HMAC', k, await crypto.subtle.digest('SHA-256', text)));
+}
+
+function krakenClient(env, fetcher = fetch, opt) {
+  const merk = new Map();   // Kennung -> Orderstand aus dieser Runde (Kraken zeigt Beendetes nur 5 Sekunden)
+  const rufe = (methode, pfad, daten = {}) => mitGeduld(async () => {
+    const p = new URLSearchParams(daten).toString(), kurz = '/api/v3/' + pfad, post = methode === 'POST';
+    const r = await fetcher(`${KRAKEN_DEMO}/derivatives${kurz}${!post && p ? '?' + p : ''}`, {
+      method: methode, body: post ? p : undefined,
+      headers: { ...(post ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), APIKey: env.TEST_API_KEY, Authent: await authent(env.TEST_API_SECRET, p, kurz) },
+    });
+    if (!r.ok) throw new Error(`Kraken HTTP ${r.status} bei ${pfad}`);
+    const j = await r.json();
+    if (j.result !== 'success') { const f = j.error || (j.errors || []).join(', '); throw Object.assign(new Error(`Kraken: ${f}`), { code: f }); }
+    return j;
+  }, opt);
+
+  const symbol = s => { if (!Object.hasOwn(PF, s)) throw new Error(`${s} gibt es hier nicht`); return PF[s]; };
+  const position = async sym => (await rufe('GET', 'openpositions')).openPositions.find(x => x.symbol === sym && Number(x.size) > 0);
+
+  async function ausFills(id, sym) {
+    const f = (await rufe('GET', 'fills')).fills.filter(x => x.symbol === sym && (!id || x.cliOrdId === id));
+    const menge = f.reduce((a, x) => a + Number(x.size), 0);
+    return menge > 0 ? { menge, kurs: f.reduce((a, x) => a + Number(x.size) * Number(x.price), 0) / menge } : null;
+  }
+  const beendet = (id, menge, kurs) => ({ orderLinkId: id, orderStatus: 'Filled', cumExecQty: String(menge), avgPrice: String(kurs) });
+
+  async function status(id, sym) {
+    if (merk.has(id)) return merk.get(id);
+    const o = ((await rufe('POST', 'orders/status', { cliOrdIds: id })).orders || []).find(x => x.order && x.order.cliOrdId === id);
+    if (o && o.status === 'FULLY_EXECUTED') { const f = await ausFills(id, sym); if (f) return beendet(id, f.menge, f.kurs); }
+    if (o) return { orderLinkId: id, cumExecQty: String(o.order.filled || 0),
+      orderStatus: { ENTERED_BOOK: 'New', TRIGGER_PLACED: 'Untriggered', FULLY_EXECUTED: 'Triggered', REJECTED: 'Rejected', TRIGGER_ACTIVATION_FAILURE: 'Rejected', CANCELLED: 'Cancelled' }[o.status] || 'New' };
+    return null;
+  }
+
+  async function order(d) {
+    const sym = symbol(d.symbol), id = d.orderLinkId, stop = d.orderFilter === 'StopOrder', einstieg = /-E$/.test(id);
+    // Alles ausser dem Einstieg darf nur verkleinern: So kann ein Ausstieg nie eine Gegenposition eroeffnen.
+    const j = await rufe('POST', 'sendorder', { orderType: stop ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: id,
+      ...(stop ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: einstieg ? 'false' : 'true' });
+    const s = j.sendStatus || {};
+    if (['placed', 'partiallyFilled', 'filled'].includes(s.status)) {
+      if (stop) return;
+      const ex = (s.orderEvents || []).filter(e => e.type === 'EXECUTION'), menge = ex.reduce((a, e) => a + Number(e.amount), 0);
+      if (menge > 0) merk.set(id, { ...beendet(id, menge, ex.reduce((a, e) => a + Number(e.amount) * Number(e.price), 0) / menge),
+        orderStatus: menge >= Number(d.qty) * 0.999999 ? 'Filled' : 'PartiallyFilledCanceled' });
+      return;
+    }
+    // Ausstieg abgewiesen, weil nichts mehr da ist: Der Stop hat vorher ausgeloest. Nur glauben, wenn die Boerse es bestaetigt.
+    if (!einstieg && !stop && s.status === 'wouldNotReducePosition' && !await position(sym)) {
+      const f = (await rufe('GET', 'fills')).fills.filter(x => x.symbol === sym && x.side === d.side.toLowerCase()).sort((a, b) => Date.parse(b.fillTime) - Date.parse(a.fillTime))[0];
+      if (f) { merk.set(id, beendet(id, d.qty, f.price)); return; }
+    }
+    throw Object.assign(new Error(`Kraken: ${s.status || 'keine Antwort'}`), { code: s.status });
+  }
+
+  return async (methode, pfad, d = {}) => {
+    switch (pfad) {
+      case '/v5/market/tickers': return { list: [{ lastPrice: String((await rufe('GET', 'tickers/' + symbol(d.symbol))).ticker.markPrice) }] };
+      case '/v5/market/instruments-info': {
+        const i = (await rufe('GET', 'instruments')).instruments.find(x => x.symbol === symbol(d.symbol)); if (!i) return { list: [] };
+        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '0' },
+          priceFilter: { tickSize: String(i.tickSize) }, gebuehr: 0, kostenSeitePct: KRAKEN_KOSTEN_PCT }] };
+      }
+      case '/v5/account/wallet-balance': {
+        const [a, p] = await Promise.all([rufe('GET', 'accounts'), rufe('GET', 'openpositions')]);
+        return { list: [{ totalEquity: String((a.accounts.flex || {}).portfolioValue || 0), coin: p.openPositions.filter(x => COIN[x.symbol]).map(x => ({ coin: COIN[x.symbol],
+          walletBalance: String(x.side === 'long' ? x.size : 0), borrowAmount: String(x.side === 'short' ? x.size : 0) })) }] };
+      }
+      case '/v5/order/realtime': { const o = await status(d.orderLinkId, symbol(d.symbol)); return { list: o ? [o] : [] }; }
+      case '/v5/order/history': { const f = await ausFills(d.orderLinkId, symbol(d.symbol)); return { list: f ? [beendet(d.orderLinkId, f.menge, f.kurs)] : [] }; }
+      case '/v5/order/create': await order(d); return {};
+      case '/v5/order/amend': {
+        const s = ((await rufe('POST', 'editorder', { cliOrdId: d.orderLinkId, stopPrice: d.triggerPrice })).editStatus || {}).status;
+        if (s !== 'edited') throw new Error('Kraken: Stop nicht geaendert (' + s + ')'); return {};
+      }
+      case '/v5/order/cancel': {
+        const s = ((await rufe('POST', 'cancelorder', { cliOrdId: d.orderLinkId })).cancelStatus || {}).status;
+        if (s === 'cancelled') merk.set(d.orderLinkId, { orderLinkId: d.orderLinkId, orderStatus: 'Cancelled', cumExecQty: '0' }); return {};
+      }
+      default: throw new Error(`Pfad nicht erlaubt: ${pfad}`);
+    }
+  };
+}
+
 /* Testnetz-Worker (25.12.2026) — fuehrt freigegebene Test-Trades aus. EIGENER Worker, getrennt
    vom Lese-Worker: eigener Schluessel, eigenes Token. Kennt nur Testserver (handel.js).
 
@@ -269,11 +380,13 @@ function abgleich(positionen, coins) {
    also keinen anderen Trade ausloesen als den, den die Engine gemeldet hat.
 
    Secrets: TEST_API_KEY, TEST_API_SECRET, HANDEL_TOKEN. Variablen: HANDEL_MODUS
-   (testnet|demo), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
+   (testnet|demo|kraken-demo), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
 
 const PAPER = 'https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json';
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
+/* Welche Testboerse? HANDEL_MODUS: testnet | demo (beide Bybit) | kraken-demo. */
+const boerse = (env, fetcher) => env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : client(env, fetcher);
 
 /* Probe-Trade: prueft den ganzen Weg (Kauf, Stop, Stop nachziehen, Verkauf), ohne auf ein Signal
    zu warten. Nur auf Testservern, sehr klein, endet von selbst. Sagt nichts ueber die Strategie. */
@@ -315,7 +428,7 @@ async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(), opt 
   const symbol = COINS[s0.coin], [kurs, regel, w] = await Promise.all([kursVon(api, symbol), regeln(api, symbol), wallet(api)]);
   // Im Testnetz stehen Fantasiekurse. Dort werden die Marken im Verhaeltnis uebertragen;
   // "demo" hat echte Kurse, da bleibt alles wie gemeldet.
-  const faktor = env.HANDEL_MODUS === 'testnet' ? kurs / s0.einstieg : 1;
+  const faktor = env.HANDEL_MODUS !== 'demo' ? kurs / s0.einstieg : 1;
   const s = { coin: s0.coin, seite: s0.seite, einstieg_t: s0.einstieg_t, einstieg: s0.einstieg * faktor, stop: s0.stop * faktor };
   return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct }, { sp, api, jetzt, opt });
 }
@@ -365,7 +478,7 @@ async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) {
         : { beendet: !!t, stop: o ? o.stop * pos.faktor : null };
       const v = await verwalten(api, pos, { ...soll, notaus: z.notaus }, pos.regel, jetzt, opt);
       if (v.status === 'geschlossen') {
-        const kosten = GRENZEN.kostenSeitePct / 100 * (1 + (v.kurs || pos.stop) / pos.einstieg);
+        const kosten = (pos.regel.kostenSeitePct ?? GRENZEN.kostenSeitePct) / 100 * (1 + (v.kurs || pos.stop) / pos.einstieg);
         const usd = pos.menge * pos.einstieg * (pos.seite * ((v.kurs || pos.stop) - pos.einstieg) / pos.einstieg - kosten);
         await sp.schreibe('zu:' + pos.key, { ...pos, zuT: jetzt, zuKurs: v.kurs, grund: v.grund, usd, pct: usd / pos.kapital * 100 });
         await sp.loesche(k);
@@ -406,13 +519,13 @@ async function anfrage(req, env, abh = {}) {
     // Not-Aus zuerst und ohne Boerse: Er muss auch gehen, wenn sonst nichts geht.
     if (pfad === '/notaus') { await sp.schreibe('notaus', { an: body.an !== false, t: jetzt }); return antwort({ ok: true, an: body.an !== false }); }
     if (pfad === '/geklaert') { if (body.geprueft !== true) return antwort({ ok: false, gruende: ['Bestätigung fehlt'] }, 400); return antwort(await geklaert(sp, jetzt)); }
-    if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || client(env), fetcher, opt: abh.opt }));
-    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || client(env), opt: abh.opt }));
+    if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || boerse(env), fetcher, opt: abh.opt }));
+    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env), opt: abh.opt }));
     return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
   } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }
 }
 
 export default {
   fetch: (req, env) => anfrage(req, env),
-  scheduled: (ev, env, ctx) => ctx.waitUntil(runde(env, { sp: speicher(env.DB), api: client(env), fetcher: (...a) => fetch(...a) })),
+  scheduled: (ev, env, ctx) => ctx.waitUntil(runde(env, { sp: speicher(env.DB), api: boerse(env), fetcher: (...a) => fetch(...a) })),
 };

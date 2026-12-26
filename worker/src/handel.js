@@ -70,12 +70,13 @@ export function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risiko
   const r = risikoPct == null ? G.risikoPct : Number(risikoPct);
   if (!(r > 0 && r <= G.maxRisikoPct)) nein.push(`Risiko muss zwischen 0 und ${G.maxRisikoPct} % liegen`);
   const stopAnteil = Math.abs(kurs - s.stop) / kurs;
-  let wert = kapital * r / 100 / (stopAnteil + 2 * G.kostenSeitePct / 100);
+  const kosten = 2 * (regel.kostenSeitePct ?? G.kostenSeitePct) / 100;
+  let wert = kapital * r / 100 / (stopAnteil + kosten);
   wert = Math.min(wert, kapital * G.maxHebel);
   const menge = abrunden(wert / kurs, regel.mengenSchritt);
   if (!(menge > 0) || menge * kurs < Math.max(G.mindestUsd, regel.mindestUsd || 0)) nein.push('Position waere unter der Mindestgroesse');
   return { ok: nein.length === 0, gruende: nein, symbol: COINS[s.coin], seite: s.seite, menge, wert: menge * kurs,
-    risikoPct: r, verlustAmStop: menge * kurs * (stopAnteil + 2 * G.kostenSeitePct / 100),
+    risikoPct: r, verlustAmStop: menge * kurs * (stopAnteil + kosten),
     leihen: s.seite === -1 || menge * kurs > kapital };
 }
 
@@ -103,7 +104,8 @@ export function client(env, fetcher = fetch, opt) {
 export async function regeln(api, symbol) {
   const r = await api('GET', '/v5/market/instruments-info', { category: 'spot', symbol });
   const i = r.list && r.list[0]; if (!i) throw new Error(`${symbol} gibt es hier nicht`);
-  return { mengenSchritt: i.lotSizeFilter.basePrecision, preisSchritt: i.priceFilter.tickSize, mindestUsd: Number(i.lotSizeFilter.minOrderAmt || 0) };
+  return { mengenSchritt: i.lotSizeFilter.basePrecision, preisSchritt: i.priceFilter.tickSize, mindestUsd: Number(i.lotSizeFilter.minOrderAmt || 0),
+    gebuehr: i.gebuehr ?? GEBUEHR, kostenSeitePct: i.kostenSeitePct ?? GRENZEN.kostenSeitePct };
 }
 
 export async function sucheOrder(api, symbol, orderLinkId) {
@@ -145,21 +147,21 @@ export function verfuegbar(o, coin, seite, schritt) {
 
 /* Rueckkauf eines Shorts: die Gebuehr geht vom gekauften Coin ab. Ohne Aufschlag bliebe ein
    Rest geliehen und wuerde weiter Zinsen kosten. */
-export const rueckMenge = (seite, menge, schritt) => {
+export const rueckMenge = (seite, menge, schritt, gebuehr = GEBUEHR) => {
   if (seite === 1) return menge;
   const st = Number(schritt), d = (String(schritt).split('.')[1] || '').length;
-  return Number((Math.ceil(menge / (1 - GEBUEHR) / st - 1e-9) * st).toFixed(d));
+  return Number((Math.ceil(menge / (1 - gebuehr) / st - 1e-9) * st).toFixed(d));
 };
 
 const stopOrder = (p, menge, stop, regel, id, leihen) => ({
   category: 'spot', symbol: p.symbol, side: p.seite === 1 ? 'Sell' : 'Buy', orderType: 'Market', marketUnit: 'baseCoin',
-  qty: text(rueckMenge(p.seite, menge, regel.mengenSchritt), regel.mengenSchritt), triggerPrice: text(stop, regel.preisSchritt), orderFilter: 'StopOrder',
+  qty: text(rueckMenge(p.seite, menge, regel.mengenSchritt, regel.gebuehr), regel.mengenSchritt), triggerPrice: text(stop, regel.preisSchritt), orderFilter: 'StopOrder',
   isLeverage: leihen ? 1 : 0, orderLinkId: id });
 
 /* Schliessen darf nicht an einer abgelehnten Order haengen bleiben: jeder Versuch hat eine
    eigene Nummer, und ein neuer beginnt erst, wenn der vorige sicher beendet ist. */
 async function schliesse(api, pos, regel, art, opt) {
-  let rest = rueckMenge(pos.seite, pos.menge, regel.mengenSchritt), o = null;
+  let rest = rueckMenge(pos.seite, pos.menge, regel.mengenSchritt, regel.gebuehr), o = null;
   for (let i = 0; i < 5 && rest > 0; i++) {
     const id = kennung(pos, art + i);
     await einmal(api, { category: 'spot', symbol: pos.symbol, side: pos.seite === 1 ? 'Sell' : 'Buy', orderType: 'Market',

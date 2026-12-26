@@ -38,12 +38,12 @@ def main() -> None:
 def testhandel() -> None:
     """Zweiter Worker: fuehrt Test-Trades aus (nur Testserver). Eigene Datei, damit der
     Lese-Worker keine Zeile Handelscode enthaelt."""
-    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in ("bybit.js", "handel.js", "handel-index.js")]
+    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in ("bybit.js", "handel.js", "kraken.js", "handel-index.js")]
     pruef = hashlib.sha256("".join(teile).encode()).hexdigest()[:16]
     # Aus bybit.js wird nur die Signatur gebraucht. Der Rest (mit der Live-Adresse) bleibt weg.
     a = teile[0].index("const hex = ")
     signatur = teile[0][a : teile[0].index("export async function lese(")]
-    code = "\n".join([signatur, teile[1], teile[2]])
+    code = "\n".join([signatur, *teile[1:]])
     code = re.sub(r"^import .*?;\n", "", code, flags=re.M)
     code = re.sub(r"^export (const|async function|function) ", r"\1 ", code, flags=re.M)
     # Beide Dateien nutzen diese Namen nur einmal; der Test laedt das Ergebnis und prueft es.
@@ -86,6 +86,24 @@ ORDNER: dict[str, dict] = {
             "HANDEL_TOKEN": "Der Zugangscode aus der App (Handeln, Testnetz).",
             "TEST_API_KEY": "Schlüssel von testnet.bybit.com. NIE der Schlüssel des echten Kontos.",
             "TEST_API_SECRET": "Das Secret zu diesem Test-Schlüssel.",
+        },
+    },
+    "kraken-demo": {
+        "quelle": "worker-test.js",
+        "titel": "Kraken-Futures-Demo, nur Spielgeld",
+        "wrangler": {
+            "name": "trading-kraken-demo",
+            "main": "src/worker.js",
+            "compatibility_date": "2026-12-01",
+            "observability": {"enabled": False},
+            "vars": {"HANDEL_MODUS": "kraken-demo", "KAPITAL_USD": "330"},
+            "triggers": {"crons": ["* * * * *"]},
+            "d1_databases": [{"binding": "DB", "database_name": "trading-kraken-demo"}],
+        },
+        "geheim": {
+            "HANDEL_TOKEN": "Der Zugangscode aus der App (Handeln, Testnetz).",
+            "TEST_API_KEY": "Öffentlicher Schlüssel von demo-futures.kraken.com. NIE der Schlüssel des echten Kontos.",
+            "TEST_API_SECRET": "Der private Schlüssel dazu (wird bei Kraken nur einmal angezeigt).",
         },
     },
 }

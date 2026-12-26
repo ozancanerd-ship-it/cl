@@ -6,12 +6,15 @@
    also keinen anderen Trade ausloesen als den, den die Engine gemeldet hat.
 
    Secrets: TEST_API_KEY, TEST_API_SECRET, HANDEL_TOKEN. Variablen: HANDEL_MODUS
-   (testnet|demo), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
+   (testnet|demo|kraken-demo), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
 import { COINS, GRENZEN, abgleich, client, einsteigen, planen, regeln, verwalten } from './handel.js';
+import { krakenClient } from './kraken.js';
 
 const PAPER = 'https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json';
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
+/* Welche Testboerse? HANDEL_MODUS: testnet | demo (beide Bybit) | kraken-demo. */
+const boerse = (env, fetcher) => env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : client(env, fetcher);
 
 /* Probe-Trade: prueft den ganzen Weg (Kauf, Stop, Stop nachziehen, Verkauf), ohne auf ein Signal
    zu warten. Nur auf Testservern, sehr klein, endet von selbst. Sagt nichts ueber die Strategie. */
@@ -53,7 +56,7 @@ export async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(
   const symbol = COINS[s0.coin], [kurs, regel, w] = await Promise.all([kursVon(api, symbol), regeln(api, symbol), wallet(api)]);
   // Im Testnetz stehen Fantasiekurse. Dort werden die Marken im Verhaeltnis uebertragen;
   // "demo" hat echte Kurse, da bleibt alles wie gemeldet.
-  const faktor = env.HANDEL_MODUS === 'testnet' ? kurs / s0.einstieg : 1;
+  const faktor = env.HANDEL_MODUS !== 'demo' ? kurs / s0.einstieg : 1;
   const s = { coin: s0.coin, seite: s0.seite, einstieg_t: s0.einstieg_t, einstieg: s0.einstieg * faktor, stop: s0.stop * faktor };
   return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct }, { sp, api, jetzt, opt });
 }
@@ -103,7 +106,7 @@ export async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) 
         : { beendet: !!t, stop: o ? o.stop * pos.faktor : null };
       const v = await verwalten(api, pos, { ...soll, notaus: z.notaus }, pos.regel, jetzt, opt);
       if (v.status === 'geschlossen') {
-        const kosten = GRENZEN.kostenSeitePct / 100 * (1 + (v.kurs || pos.stop) / pos.einstieg);
+        const kosten = (pos.regel.kostenSeitePct ?? GRENZEN.kostenSeitePct) / 100 * (1 + (v.kurs || pos.stop) / pos.einstieg);
         const usd = pos.menge * pos.einstieg * (pos.seite * ((v.kurs || pos.stop) - pos.einstieg) / pos.einstieg - kosten);
         await sp.schreibe('zu:' + pos.key, { ...pos, zuT: jetzt, zuKurs: v.kurs, grund: v.grund, usd, pct: usd / pos.kapital * 100 });
         await sp.loesche(k);
@@ -144,13 +147,13 @@ export async function anfrage(req, env, abh = {}) {
     // Not-Aus zuerst und ohne Boerse: Er muss auch gehen, wenn sonst nichts geht.
     if (pfad === '/notaus') { await sp.schreibe('notaus', { an: body.an !== false, t: jetzt }); return antwort({ ok: true, an: body.an !== false }); }
     if (pfad === '/geklaert') { if (body.geprueft !== true) return antwort({ ok: false, gruende: ['Bestätigung fehlt'] }, 400); return antwort(await geklaert(sp, jetzt)); }
-    if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || client(env), fetcher, opt: abh.opt }));
-    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || client(env), opt: abh.opt }));
+    if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || boerse(env), fetcher, opt: abh.opt }));
+    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env), opt: abh.opt }));
     return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
   } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }
 }
 
 export default {
   fetch: (req, env) => anfrage(req, env),
-  scheduled: (ev, env, ctx) => ctx.waitUntil(runde(env, { sp: speicher(env.DB), api: client(env), fetcher: (...a) => fetch(...a) })),
+  scheduled: (ev, env, ctx) => ctx.waitUntil(runde(env, { sp: speicher(env.DB), api: boerse(env), fetcher: (...a) => fetch(...a) })),
 };

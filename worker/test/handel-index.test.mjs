@@ -104,7 +104,7 @@ test('ausgelieferte Einzeldatei laedt und kennt keine Live-Adresse', async () =>
   const { readFileSync } = await import('node:fs');
   const u = new URL('../dist/worker-test.js', import.meta.url), q = readFileSync(u, 'utf8');
   const hosts = new Set([...q.matchAll(/https:\/\/([\w.-]+)/g)].map(m => m[1]));
-  assert.deepEqual([...hosts].sort(), ['api-demo.bybit.com', 'api-testnet.bybit.com', 'ozancanerd-ship-it.github.io']);
+  assert.deepEqual([...hosts].sort(), ['api-demo.bybit.com', 'api-testnet.bybit.com', 'demo-futures.kraken.com', 'ozancanerd-ship-it.github.io']);
   const m = await import(u); assert.equal(typeof m.default.fetch, 'function'); assert.equal(typeof m.default.scheduled, 'function');
   assert.equal((await m.default.fetch(new Request('https://x/stand'), env)).status, 401);
   const lese = readFileSync(new URL('../dist/worker.js', import.meta.url), 'utf8');

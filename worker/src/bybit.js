@@ -30,7 +30,7 @@ export async function signiere(secret, ts, key, recv, payload) {
    mit dem Schluessel alles stimmt (gesehen 26.12.2026: 10009 "IP has been banned" bei einem von
    sechs gleichzeitigen Aufrufen). Eine solche Abweisung kommt vor der Verarbeitung und darf
    nach kurzer Pause wiederholt werden. Andere Fehler werden NIE wiederholt. */
-const VORUEBERGEHEND = new Set([10006, 10009, 10018]);
+const VORUEBERGEHEND = new Set([10006, 10009, 10018, 'apiLimitExceeded']);
 export async function mitGeduld(tun, { versuche = 4, schlaf = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   for (let i = 1; ; i++) {
     try { return await tun(); } catch (e) {

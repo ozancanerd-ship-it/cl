@@ -13,3 +13,10 @@ Erst dran, wenn der Lese-Worker läuft (`EINRICHTUNG-CLOUDFLARE-WORKER.md`). Die
 7. **Protokolle aus:** Settings → Observability.
 
 Bleibt ein Einstieg ungeklärt, sperrt der Worker neue Freigaben, bis jemand an der Börse nachgesehen hat. Das ist Absicht. Danach in der App „An der Börse geprüft, Sperre lösen“ antippen.
+
+## Kraken-Demo (ab 26.12.2026 der empfohlene Weg)
+Gründe: Anmeldung mit einem Klick, echte Futures (Short ohne Leihe, Ausstiege „nur verkleinern“) und dieselbe
+Schnittstelle wie Krakens echte Futures-Börse, deren Gebühr mit 0,05 % ein Fünftel von Bybit EU beträgt.
+Ordner `worker/einrichten/kraken-demo`, Übersetzung in `worker/src/kraken.js`, Ablauflogik unverändert aus `handel.js`.
+Getestet gegen eine nachgebaute Demo (`worker/test/kraken.test.mjs`), noch nicht gegen die echte: Sie antwortet der
+Arbeitsumgebung mit 403. Ob Cloudflare durchkommt, zeigt der erste Probe-Trade.

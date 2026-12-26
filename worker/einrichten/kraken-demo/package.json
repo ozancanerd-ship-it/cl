@@ -1,0 +1,24 @@
+{
+  "name": "trading-kraken-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "HANDEL_TOKEN": {
+        "description": "Der Zugangscode aus der App (Handeln, Testnetz)."
+      },
+      "TEST_API_KEY": {
+        "description": "Öffentlicher Schlüssel von demo-futures.kraken.com. NIE der Schlüssel des echten Kontos."
+      },
+      "TEST_API_SECRET": {
+        "description": "Der private Schlüssel dazu (wird bei Kraken nur einmal angezeigt)."
+      }
+    }
+  }
+}
