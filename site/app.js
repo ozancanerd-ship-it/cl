@@ -171,8 +171,8 @@ const App = (() => {
       <ul class="vl">${top.map((q, i) => `<li><i style="background:${F5[i]}"></i>${esc(q.name)}<b>${z(q.eur / d.wert * 100, 0)} %</b></li>`).join('')}${rest > 0 ? `<li><i style="background:var(--g6)"></i>Rest<b>${z(rest / d.wert * 100, 0)} %</b></li>` : ''}</ul>` : ''}</div>
       <div class="neben">${x.todo.length ? abschnitt(`Zu tun`, `<div class="li">${x.todo.map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : !x.geladen ? '<div class="gut offen"><span><b>Prüfung läuft noch</b><small>Ohne frische Analyse gibt es keine Entwarnung.</small></span></div>'
         : `<div class="gut${x.ohneStop ? ' offen' : ''}">${x.ohneStop ? icon('schild') : icon('ok')}<span><b>${x.ohneStop ? `${x.ohneStop === 1 ? 'Eine Position hat' : x.ohneStop + ' Positionen haben'} keinen Stop` : 'Nichts zu tun'}</b><small>${x.ohneStop ? 'Dort kann die App dich nicht warnen, wenn es eng wird.' : 'Kein Stop gerissen, kein Ziel erreicht.'}</small></span></div>`}
-      ${abschnitt('Positionen', `<div class="li">${p.map(q => `<button type="button" class="zl" data-pos="${esc(q.key)}">${marke(q.basis, q.name)}<span class="zl-n"><b>${esc(q.name)}</b><small>${esc(q.konto || 'ohne Konto')}${q.stopWeg != null ? `, Stop ${z(q.stopWeg, 1)} % weg` : ''}</small></span><span class="zl-w"><b>${eur(q.eur, q.eur < 100 ? 2 : 0)}</b><small class="${farbe(q.gvPct)}">${mit(q.gvPct, 1, ' %')}</small></span></button>`).join('')}</div>`, `<button type="button" class="rund" data-seite="17" data-eingabe="1" aria-label="Position hinzufügen">${icon('plus')}</button>`)}
-      <button type="button" class="kn zweit" data-seite="17">Bybit verbinden und Details</button></div></div>`;
+      ${abschnitt('Positionen', `<div class="li">${p.map(q => `<button type="button" class="zl" data-pos="${esc(q.key)}">${marke(q.basis, q.name)}<span class="zl-n"><b>${esc(q.name)}</b><small>${esc(q.konto || 'ohne Konto')}, ${(x.todo.find(t => t.key === q.key) || {}).text ? 'siehe Zu tun' : q.stopWeg != null ? `Stop ${z(q.stopWeg, 1)} % weg` : 'kein Stop'}</small></span><span class="zl-w"><b>${eur(q.eur, q.eur < 100 ? 2 : 0)}</b><small class="${farbe(q.gvPct)}">${mit(q.gvPct, 1, ' %')}</small></span></button>`).join('')}</div>`, `<button type="button" class="rund" data-seite="17" data-eingabe="1" aria-label="Position hinzufügen">${icon('plus')}</button>`)}
+      <button type="button" class="kn zweit" data-seite="17">Stops, Auswertungen, Bybit</button></div></div>`;
   }
 
   function position(x) {
@@ -204,6 +204,19 @@ const App = (() => {
       + `<button type="button" class="kn zweit" data-hell>${x.hell ? 'Dunkles Design' : 'Helles Design'}</button><p class="kl">Testbetrieb. Die App führt keine echten Käufe oder Verkäufe aus.</p>`;
   }
 
+  const KLASSEN = [['alle', 'Alle'], ['depot', 'Depot'], ['krypto', 'Krypto'], ['aktien', 'Aktien']];
+  function marktListe(x) {
+    const q = String(x.suche || '').trim().toLowerCase();
+    const l = x.markt.filter(o => (x.klasse === 'alle' || (x.klasse === 'depot' ? o.depot : o.klasse === x.klasse)) && (!q || (o.name + ' ' + o.sym).toLowerCase().includes(q)));
+    if (!l.length) return `<p class="kl">${x.klasse === 'depot' && !q ? 'Aus deinem Depot ist kein Wert im Scan.' : 'Nichts gefunden.'}</p>`;
+    return l.slice(0, 60).map(o => `<button type="button" class="zl" data-profi-sym="${esc(o.sym)}">${marke(o.basis, o.name)}<span class="zl-n"><b>${esc(o.name)}</b><small>${o.depot ? 'im Depot' : { krypto: 'Krypto', aktien: 'Aktie', gold: 'Gold', fx: 'Devisen' }[o.klasse] || ''}</small></span>${funke(o.reihe, 64, 30)}<span class="zl-w"><b>${preis(o.kurs)}${o.w}</b><small class="${farbe(o.monat)}">${mit(o.monat, 1, ' %')}</small></span></button>`).join('')
+      + (l.length > 60 ? `<p class="kl">Die ersten 60 von ${l.length}. Such nach dem Namen, um den Rest zu finden.</p>` : '');
+  }
+  function markt(x) {
+    return `<input type="search" class="su" data-suche placeholder="Name suchen, z. B. Nvidia" aria-label="Wert suchen" value="${esc(x.suche)}" autocomplete="off">${segment('markt', x.klasse, KLASSEN)}
+      <p class="kl">Veränderung über einen Monat. Nur zur Beobachtung: Signale gibt es für Bitcoin, Ethereum und Solana.</p><div class="li" data-liste>${marktListe(x)}</div>`;
+  }
+
   /* ---- Chart: Flaeche oder Kerzen, mit Fadenkreuz beim Wischen. p = [{t, o, h, l, c}] ---- */
   function zeichneChart(cv, p, o) {
     if (!cv || !p || p.length < 2) return;
@@ -231,6 +244,6 @@ const App = (() => {
   }
   const punkteAus = (zeichnung, raum) => { const r = RAUM[raum] || RAUM['1M'], k = ((zeichnung || {})[r[0]] || {}).kerzen; return k && k.length > 1 ? k.slice(-r[1]).map(a => ({ t: Date.parse(a[0]), o: a[1], h: a[2], l: a[3], c: a[4] })) : null; };
 
-  return { COINS, start, coin, handeln, depot, position, verlauf, mehr, rechnung, schritte, depotVerlauf, zeichneChart, punkteAus, naechste, dauer, marke, usd, eur, icon };
+  return { COINS, start, coin, handeln, depot, position, verlauf, mehr, markt, marktListe, rechnung, schritte, depotVerlauf, zeichneChart, punkteAus, naechste, dauer, marke, usd, eur, icon };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = App;

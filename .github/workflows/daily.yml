@@ -429,16 +429,23 @@ jobs:
             --seite "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
 
       # Paper-Phase der Kurzfrist-Engine (ab 17.12.2026): 4H-Ausbruch auf BTC, ETH, SOL.
-      # TEST — keine Kaufempfehlung, kein Push. Derselbe Code wie der Backtest.
+      # TEST — keine Kaufempfehlung. Derselbe Code wie der Backtest. Seit 26.12. meldet der
+      # V3-Kandidat jeden neuen Test-Einstieg einmal (Handy/Mail), nie Ausstiege.
       - name: Kurzfrist-Paper
         if: env.LAUF != 'waechter'
         continue-on-error: true
         timeout-minutes: 3
         env:
           PYTHONPATH: src
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_ABOS: ${{ secrets.PUSH_ABOS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALARM_MENTION: ${{ github.repository_owner }}
         run: |
           python -m trading_agent.kurzfrist.paper --kandidat v2 --stand data/repository_real/live/kurzfrist_paper.json --web web/kurzfrist_paper.json
-          python -m trading_agent.kurzfrist.paper --kandidat v3 --stand data/repository_real/live/kurzfrist_paper_v3.json --web web/kurzfrist_paper_v3.json
+          python -m trading_agent.kurzfrist.paper --kandidat v3 --stand data/repository_real/live/kurzfrist_paper_v3.json --web web/kurzfrist_paper_v3.json --melden
 
       - name: Web-App bauen
         if: env.LAUF != 'waechter'

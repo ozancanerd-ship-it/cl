@@ -948,10 +948,7 @@ __STIL__
   </section>
 
   <section class="panel" id="p16" role="tabpanel" aria-labelledby="t16" hidden>
-    <div id="beobachtung"></div>
-    <div class="filter" id="filter"></div>
-    <div id="radar"><p class="leer">Scan wird geladen …</p></div>
-    <div id="marktstatus"></div>
+    <div class="app" data-app="markt"></div>
   </section>
 
   <section class="panel" id="p17" role="tabpanel" aria-labelledby="t17" hidden>
@@ -962,6 +959,11 @@ __STIL__
 
   <section class="panel" id="p18" role="tabpanel" aria-labelledby="t18" hidden>
     <div id="bilanz"></div>
+    <details class="mehr alt"><summary>Altes Signalsystem: Rangliste und Marktlage</summary>
+      <div class="filter" id="filter"></div>
+      <div id="radar"><p class="leer">Scan wird geladen …</p></div>
+      <div id="marktstatus"></div>
+    </details>
   </section>
 </main>
 
@@ -1556,7 +1558,7 @@ function planeAuffrischen(){
 }
 let _marktZuletzt = 0;
 function frischeAuf(){
-  if (!$('p16').hidden && Date.now() - _marktZuletzt > 4000){
+  if (!$('p18').hidden && Date.now() - _marktZuletzt > 4000){
     _marktZuletzt = Date.now();
     zeichneStatus();
   }
@@ -3507,20 +3509,6 @@ document.addEventListener('click', async e => {
 
 /* Gehaltene Werte ausser Bitcoin, Ethereum, Solana: Stand, Trend, Abstand zum Stop. Bewusst
    ohne Einstieg, Ziele und Score — sie werden beobachtet, nicht gehandelt. */
-function beobachtungBlock(){
-  const zeilen = ladePositionen().filter(p => p.sym && !istBar(p) && !KERN_KURZ[_basisCoin(p.sym) + 'USD']).map(bewertePosition).map(b => {
-    const m = b.row && b.row.zusatz && b.row.zusatz.renditen ? b.row.zusatz.renditen.r21 : null, pl = b.pos.plan, pk = planKurs(b);
-    const weg = pl && pl.stop != null && pk ? Math.abs(pk - pl.stop) / pk * 100 : null;
-    return {b, m, weg, eng: weg != null && weg < STOP_NAH_PCT};
-  }).sort((x, y) => (y.eng ? 1 : 0) - (x.eng ? 1 : 0) || (y.b.wert || 0) - (x.b.wert || 0));
-  if (!zeilen.length) return '';
-  return `<section class="kf"><h2>Deine weiteren Werte</h2>
-    <p class="kf-s">Nur Beobachtung und Warnungen, keine Handelssignale.</p>
-    ${zeilen.map(({b, m, weg, eng}) => `<div class="bz"${b.row ? ` data-sym="${esc(b.row.instrument)}" role="button" tabindex="0"` : ''}>
-      <b>${esc(posName(b))}</b><span class="mono ${b.gvPct == null ? '' : b.gvPct >= 0 ? 'up' : 'dn'}">${b.gvPct != null ? pct(b.gvPct, 1) : '—'}</span>
-      <small>${[m != null ? `1 Monat ${pct(m, 1)}` : 'kein Verlauf im Scan', weg != null ? `Stop ${pctK(weg)} entfernt` : 'kein Stop'].join(' · ')}</small>
-      <small class="${eng ? 'dn' : ''}">${eng ? 'Stop ist nah' : esc(b.pos.konto || '')}</small></div>`).join('')}</section>`;
-}
 function zeichneRadar(){
   /* 16.12.2026: Aktives Trading nur noch Bitcoin, Ethereum, Solana. Alles andere kommt aus
      dem Scan als „beobachtung" (keine Signale). Davon zeigt der Markt nur, was im Depot
@@ -3529,9 +3517,6 @@ function zeichneRadar(){
   try { for (const p of ladePositionen()){ const r = p && p.sym ? scanRow(p.sym) : null; if (r) gehalten.add(r.instrument); } } catch(e){}
   const g0 = gefiltert();
   const g = g0.filter(o => !o.beobachtung);
-  const beobBlock = sicherText(beobachtungBlock);
-  $('beobachtung').innerHTML = beobBlock;
-  $('beobachtung').querySelectorAll('[data-sym]').forEach(el => el.addEventListener('click', () => waehle(el.dataset.sym)));
   // Ozan hat gefragt, ob er hier oder unter Meldungen kauft. Die Frage gehoert einmal
   // beantwortet, und zwar da, wo sie entsteht — nicht in einem Hilfetext irgendwo.
   /* Derselbe Zaehler, dieselbe Quelle wie unter Meldungen. Vorher rechnete diese Zeile
@@ -3593,7 +3578,7 @@ function zeichneRadar(){
 
 function aktualisiereRadarKurse(){
   lageLive();
-  document.querySelectorAll('#radar [data-px], #beobachtung [data-px]').forEach(el=>{
+  document.querySelectorAll('#radar [data-px]').forEach(el=>{
     const sym = el.getAttribute('data-px'), e = L.get(sym);
     if (!e) return;
     el.innerHTML = `Kurs <b>${num(e.p, digits(e.p))}</b> <span class="${e.pct>=0?'up':'dn'}">${pct(e.pct,2)}</span>`;
@@ -7747,16 +7732,6 @@ function zeichnePortfolio(){
   const stopLauf = (S && !scanTot()) ? stopsPflegen(stand.bew) : [];
   if (stopLauf.length) stand = depotStand() || stand;
   const {bew, kursEU, inEuro, gesamt} = stand;
-  const gv = bew.reduce((s,b)=>s + (inEuro(b, b.gv)||0), 0);
-  const einstand = bew.reduce((s,b)=>s + (inEuro(b, b.einstand)||0), 0);
-  const jeKlasse = {};
-  for (const b of bew){
-    const k = b.row?.klasse || (b.basis ? (b.basis.art === 'breit' ? 'aktien' : 'aktien') : 'unbekannt');
-    jeKlasse[k] = (jeKlasse[k]||0) + (inEuro(b, b.wert)||0);
-  }
-  const groesste = bew.slice().sort((a,b)=>(inEuro(b,b.wert)||0)-(inEuro(a,a.wert)||0))[0];
-  const konz = (groesste && gesamt) ? (inEuro(groesste, groesste.wert)||0)/gesamt*100 : 0;
-
   /* Wer das Depot aufmacht, will zuerst Wert und Handlungsbedarf sehen — der Hinweis, wo
      die Daten liegen, steht jetzt unten bei „Mac und iPhone gleich halten". */
   const woLiegt = `<div class="note-box"><span class="nt">Wo dein Depot liegt</span>
@@ -7769,17 +7744,7 @@ function zeichnePortfolio(){
   const klapp = (id, titel, inhalt, offen) => `<details class="mehr alt" data-pf="${id}"${(PF_OFFEN.has(id) ? PF_OFFEN.get(id) : offen) ? ' open' : ''}><summary>${titel}</summary>${inhalt}</details>`;
 
   if (bew.length){
-    h += `<div class="status">
-      <div><div class="k">Depotwert</div><div class="v">${num(gesamt,0)} €</div>
-        <div class="n">${posAnz(bew.length)}</div></div>
-      <div><div class="k">Gewinn / Verlust</div><div class="v ${gv>=0?'gut':'schlecht'}">${gv>=0?'+':'−'}${num(Math.abs(gv),0)} €</div>
-        <div class="n">${einstand?pct(gv/einstand*100,1):'—'}</div></div>
-      <div><div class="k">Konzentration</div><div class="v ${konz>35?'mittel':'gut'}">${konz.toFixed(0)} %</div>
-        <div class="n">größte: ${esc(groesste?name(groesste.pos.sym):'—')}</div></div>
-      <div><div class="k">Aufteilung</div><div class="v" style="font-size:14px;font-family:Figtree,sans-serif">
-        ${Object.entries(jeKlasse).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc({krypto:'Krypto',aktien:'Aktien',gold:'Gold',fx:'Devisen',unbekannt:'Sonstiges'}[k]||k)} ${gesamt?Math.round(v/gesamt*100):0} %`).join('<br>')||'—'}</div></div>
-    </div>
-    <p class="kf-f">Alles in Euro${kursEU?`, Kurs ${num(kursEU,4)} $ je €`:''}. Krypto live, Aktien aus dem letzten Scan. Bewertet um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.</p>`;
+    h += `<p class="kf-f">Alles in Euro${kursEU?`, Kurs ${num(kursEU,4)} $ je €`:''}. Krypto live, Aktien aus dem letzten Scan. Bewertet um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.</p>`;
 
     aus += gesundheitKasten(stand);
 
@@ -7860,32 +7825,9 @@ function zeichnePortfolio(){
     /* Auf einen Blick: wie viel Geld wo steckt. Ozan, 28.09.: „es steht ja immer noch
        nicht, mit wie viel Euro ich dort drin bin." Jetzt als erste Tabelle, nach Wert
        sortiert — Euro, Anteil, Gewinn/Verlust und wie weit der Stop entfernt ist. */
-    const zeilenUe = bew.map(b => {
-      const eu = inEuro(b, b.wert);
-      const pk = planKurs(b);
-      // Betrag: bei einem Short liegt der Stop über dem Kurs (vorher stand dann „−5,0 %").
-      const st = b.pos.plan && b.pos.plan.stop != null && pk ? Math.abs(pk - b.pos.plan.stop) / pk * 100 : null;
-      return {b, eu, st};
-    }).sort((x, y) => (y.eu || 0) - (x.eu || 0));
     aus += depotGrafik(stand);
     try { aus += gemeinsamesRisikoKasten(stand); } catch(e){ console.error(e); }
     try { aus += stresstest(stand); } catch(e){}
-    h += `<h2>Auf einen Blick</h2>
-      <div class="tw"><table class="mtf" style="font-size:13px">
-      <thead><tr><th>Position</th><th style="text-align:right">Wert</th><th style="text-align:right">Anteil</th>
-        <th style="text-align:right">G/V</th><th style="text-align:right">bis Stop</th></tr></thead>
-      <tbody>${zeilenUe.map(({b, eu, st}) => `<tr>
-        <td>${esc(posName(b))}<br><span class="nu" style="font-size:11px">${esc(b.pos.konto||'')}</span>
-          ${kursQuelleMarke(b)}</td>
-        <td style="text-align:right"><b>${eu!=null?num(eu, eu<100?2:0)+' €':'—'}</b></td>
-        <td style="text-align:right">${eu!=null&&gesamt?(eu/gesamt*100).toFixed(1).replace('.',',')+' %':'—'}</td>
-        <td style="text-align:right" class="${b.gvPct==null?'':b.gvPct>=0?'up':'dn'}">${b.gvPct!=null?pct(b.gvPct,1):'—'}</td>
-        <td style="text-align:right"${st!=null&&st<STOP_NAH_PCT?' class="dn" title="Stop ist nah"':''}>${st!=null?st.toFixed(1).replace('.',',')+' %':'<span class="nu">kein Stop</span>'}</td>
-      </tr>`).join('')}
-      <tr><td><b>Summe</b></td><td style="text-align:right"><b>${num(gesamt,0)} €</b></td><td></td>
-        <td style="text-align:right" class="${gv>=0?'up':'dn'}">${einstand?pct(gv/einstand*100,1):'—'}</td><td></td></tr>
-      </tbody></table></div>`;
-
     h += `<h2>Positionen</h2>`;
     h += bew.map(b=>{
       const d = digits(b.kurs||1);
@@ -9149,8 +9091,8 @@ const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: Kalkulat
 /* ============================================ APP-RAHMEN (26.12.)
    Baut den Zustand fuer App.* zusammen und zeichnet immer nur den sichtbaren Bereich.
    Neu gezeichnet wird nur bei Aenderung und nie, solange ein Finger auf der Seite liegt. */
-const APP = { coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', nur: null, finger: false, kerzen: {}, pkte: {} };
-const APP_SEITEN = { 0: 'start', 3: 'depot', 6: 'handeln', 8: 'verlauf', 13: 'coin', 14: 'mehr', 17: 'position' };
+const APP = { coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', suche: '', klasse: 'alle', nur: null, finger: false, kerzen: {}, pkte: {} };
+const APP_SEITEN = { 0: 'start', 3: 'depot', 6: 'handeln', 8: 'verlauf', 13: 'coin', 14: 'mehr', 16: 'markt', 17: 'position' };
 const apRisiko = () => { const v = Number(byGet('desk.risiko')); return v >= 0.5 && v <= 2 ? v : 1; };
 function apDepot(){
   const st = depotStand(); if (!st || !st.bew.length) return null;
@@ -9189,6 +9131,17 @@ function apZustand(){
     alt: S && scanVeraltet() ? `Analyse ist ${altersText()} alt. Live-Kurse laufen weiter.` : '',
     coin: APP.coin, raum: APP.raum, craum: APP.craum, typ: APP.typ, teil: APP.teil, vteil: APP.vteil, monat: KF_MONAT, risiko: apRisiko(), kerzenDa: !!APP.kerzen[APP.coin],
     push: !!byGet('push_abo'), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
+}
+function apMarkt(){
+  const kurse = (S && S.gleichlauf && S.gleichlauf.k) || {}, eigen = new Set();
+  for (const p of ladePositionen()){ const r = p && p.sym ? scanRow(p.sym) : null; if (r) eigen.add(r.instrument); }
+  return ((S && S.gesamt) || []).map(o => {
+    const e = L.get(o.instrument), reihe = (kurse[o.instrument] || []).slice(-31), aktie = istAktie(o), lp = e && e.p > 0 ? e.p : null;
+    // Aktien in Euro und, wo es einen Live-Kurs gibt, mit demselben wie im Depot.
+    const eu = !aktie ? null : lp && S.eurusd ? lp / S.eurusd : eurWert(o, 'kurs');
+    return { sym: o.instrument, basis: KERN_KURZ[o.instrument] || o.instrument, name: name(o.instrument), klasse: o.klasse, depot: eigen.has(o.instrument), reihe,
+      kurs: eu != null ? eu : lp || o.kurs, w: eu != null ? ' €' : zeichen(o), monat: reihe.length > 20 ? (reihe[reihe.length - 1] / reihe[0] - 1) * 100 : null };
+  }).sort((a, b) => (KERN_KURZ[b.sym] ? 1 : 0) - (KERN_KURZ[a.sym] ? 1 : 0) || (b.depot ? 1 : 0) - (a.depot ? 1 : 0) || a.name.localeCompare(b.name, 'de'));
 }
 function apPunkte(x, was){
   const jetzt = Date.now();
@@ -9230,6 +9183,7 @@ function zeichneApp(sofort){
   const n = APP_SEITEN[SEITE]; if (!n || APP.finger || (n === 'position' && !APP.nur)) { if (n === 'position' && !APP.nur) $('p17').querySelector('.app').innerHTML = ''; return; }
   const el = $('p' + SEITE).querySelector('.app'), x = apZustand();
   if (n === 'handeln'){ const th = $('testhandel'); th.hidden = x.teil !== 'testnetz'; if (!th.hidden) zeichneTesthandel(); }
+  if (n === 'markt'){ if (!sofort) return; Object.assign(x, { markt: apMarkt(), suche: APP.suche, klasse: APP.klasse }); }
   const neu = App[n](x), offen = new Set([...el.querySelectorAll('details[open]')].map(d => d.querySelector('summary').textContent));
   // Aufgeklapptes wird nicht im Hintergrund zugezogen.
   if (neu !== el._html && (sofort || !offen.size)){ el._html = neu; el.innerHTML = neu; el.querySelectorAll('details').forEach(d => { if (offen.has(d.querySelector('summary').textContent)) d.open = true; }); }
@@ -9253,7 +9207,7 @@ function nurPosition(){
 }
 new MutationObserver(nurPosition).observe($('portfolio'), { childList: true });
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-coin-auf],[data-seite],[data-seg],[data-raum],[data-typ],[data-pos],[data-profi],[data-hell]'); if (!b) return;
+  const b = e.target.closest && e.target.closest('[data-coin-auf],[data-seite],[data-seg],[data-raum],[data-typ],[data-pos],[data-profi],[data-profi-sym],[data-hell]'); if (!b) return;
   const d = b.dataset;
   if (d.coinAuf){ APP.coin = d.coinAuf; zeigeTab(13); }
   else if (d.pos != null){ APP.nur = d.pos; zeichnePortfolio(); nurPosition(); zeigeTab(17); }
@@ -9263,15 +9217,17 @@ document.addEventListener('click', e => {
     zeigeTab(Number(d.seite));
     if (d.eingabe){ const f = $('pf_schnell'); for (let k = f; k; k = k.parentElement) if (k.tagName === 'DETAILS') k.open = true; if (f) f.scrollIntoView({ block: 'center' }); }
   }
-  else if (d.seg){ const [g, k] = d.seg.split(':'); if (g === 'handeln') APP.teil = k; else APP.vteil = k; zeichneApp(true); }
+  else if (d.seg){ const [g, k] = d.seg.split(':'); if (g === 'handeln') APP.teil = k; else if (g === 'markt') APP.klasse = k; else APP.vteil = k; zeichneApp(true); }
   else if (d.raum){ const [g, k] = d.raum.split(':'); if (g === 'coin') APP.craum = k; else APP.raum = k; zeichneApp(true); }
   else if (d.typ != null){ APP.typ = APP.typ === 'kerzen' ? 'linie' : 'kerzen'; zeichneApp(true); }
   else if (d.profi) waehle(d.profi + 'USD');
+  else if (d.profiSym){ const c = KERN_KURZ[d.profiSym]; if (c){ APP.coin = c; zeigeTab(13); } else waehle(d.profiSym); }
   else if (d.hell != null){ const hell = document.documentElement.dataset.theme !== 'light'; bySet('desk.hell', hell ? '1' : ''); farbschema(hell); zeichneApp(true); if (AKTIV) zeichneChartAnsicht(); }
 });
 function farbschema(hell){ if (hell) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme; document.querySelector('meta[name="theme-color"]').content = hell ? '#F3F5F8' : '#10151E'; }
 farbschema(byGet('desk.hell') === '1');
 document.addEventListener('input', e => {
+  if (e.target.matches && e.target.matches('[data-suche]')){ APP.suche = e.target.value; $('p16').querySelector('[data-liste]').innerHTML = App.marktListe({ markt: apMarkt(), suche: APP.suche, klasse: APP.klasse }); return; }
   if (!e.target.matches || !e.target.matches('[data-risiko]')) return;
   bySet('desk.risiko', e.target.value);
   // Nur die Zahlen tauschen, sonst verliert der Finger den Regler.
@@ -9313,6 +9269,7 @@ document.addEventListener('click', e => {
     if (ziel) ziel.innerHTML = Kurzfrist.kalenderHtml(Kurzfrist.zusammen(KP, KP3), KF_MONAT, (KP3 || KP).start_ms);
     return;
   }
+  if (SEITE === 8 && APP.vteil !== 'trades'){ APP.vteil = 'trades'; zeichneApp(true); }   // die Trades liegen auf der Nachbarseite
   const treffer = [...document.querySelectorAll(`[data-kftag="${t.dataset.kfoeffne}"]`)];
   treffer.forEach(d => { d.open = true; });
   if (treffer[0]) treffer[0].scrollIntoView({ block: 'center', behavior: 'smooth' });

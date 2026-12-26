@@ -20,25 +20,19 @@ test('Abstand und Stop fuer Long und Short', () => {
 
 test('Live-Kurs ueber der Marke ist noch kein Einstieg', () => {
   const p = paket({ BTC: st() });
-  const h = F.lageHtml(null, p, { live: { BTC: 103 }, kapital: 311, rechne: K.rechne, jetzt: Date.parse(p.stand) });
+  const h = F.coinHtml('BTC', null, p, { live: { BTC: 103 }, kapital: 311, rechne: K.rechne, jetzt: Date.parse(p.stand) });
   assert.match(h, /erst der 4-Stunden-Schluss um 21:00 Uhr/);
-  assert.match(h, /keine Kaufempfehlung/);
 });
 
 test('ohne Richtung kein Ausloeser, kein Plan', () => {
-  const h = F.lageHtml(null, paket({ SOL: st({ richtung: 0 }) }), { kapital: 311, rechne: K.rechne });
+  const h = F.coinHtml('SOL', null, paket({ SOL: st({ richtung: 0 }) }), { kapital: 311, rechne: K.rechne });
   assert.match(h, /Kein Test-Einstieg möglich/); assert.doesNotMatch(h, /Wie der Test-Trade/);
 });
 
 test('offene Short-Position: Stand in R mit richtigem Vorzeichen', () => {
   const offen = [{ coin: 'BTC', seite: -1, einstieg: 100, stop_start: 105, stop: 100, einstand: true, spaetestens_t: T0 }];
-  const h = F.lageHtml(null, paket({ BTC: st() }, { offen }), { live: { BTC: 95 } });
+  const h = F.coinHtml('BTC', null, paket({ BTC: st() }, { offen }), { live: { BTC: 95 } });
   assert.match(h, /Test-Short offen/); assert.match(h, /\+1,00 R/);
-});
-
-test('alte Auswertung wird gemeldet', () => {
-  const p = paket({ BTC: st() });
-  assert.match(F.lageHtml(null, p, { jetzt: Date.parse(p.stand) + 3 * 3600e3 }), /3,0 Stunden alt/);
 });
 
 test('Statistik: Summe, Profitfaktor, Rueckgang', () => {
@@ -56,8 +50,8 @@ test('gleicher Trade in V2 und V3 steht einmal im Journal', () => {
   const a = paket({ ETH: st() }, { trades: [trade()] }), b = paket({ ETH: st() }, { trades: [trade(), trade({ einstieg_t: T0 })] });
   const z = F.zusammen(a, b); assert.equal(z.length, 2);
   assert.deepEqual(z.map(t => t.varianten.length).sort(), [1, 2]);
-  const h = F.bilanzHtml(a, b, { kapital: 311, jetzt: Date.UTC(2026, 11, 24) });
-  assert.match(h, /Kalender/); assert.match(h, /Fehlausbruch/); assert.match(h, /−3,48 €/);
+  const h = z.map(t => F.tradeHtml(t, { kapital: 311 })).join('');
+  assert.match(h, /Fehlausbruch/); assert.match(h, /−3,48 €/);
   assert.doesNotMatch(h, /NaN|undefined/);
 });
 
@@ -67,11 +61,4 @@ test('Kalender: Tag nach Berliner Zeit, Monat ohne Trades', () => {
   assert.match(F.kalenderHtml([t], '2026-12', T0), /kein Test-Trade beendet/);
 });
 
-test('leere und fehlende Daten werfen nicht', () => {
-  assert.equal(F.lageHtml(null, null), ''); assert.equal(F.bilanzHtml(null, null), ''); assert.equal(F.testHtml(null, null), '');
-  assert.match(F.bilanzHtml(null, paket({}), {}), /Noch kein abgeschlossener/);
-});
-
-test('Fremdtext wird maskiert', () => {
-  assert.doesNotMatch(F.lageHtml(null, paket({ BTC: st() }, { fehler: ['<img src=x>'] })), /<img/);
-});
+test('ohne Daten bleibt der Coin leer', () => { assert.equal(F.lageCoin('BTC', null, null), null); assert.equal(F.coinHtml('BTC', null, null, {}), ''); });

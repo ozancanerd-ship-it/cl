@@ -211,6 +211,56 @@ def schritt(
     return stand
 
 
+NAMEN = {"BTC": "Bitcoin", "ETH": "Ethereum", "SOL": "Solana"}
+MELDEFRIST_MS = 90 * 60_000  # die App laesst Uebungstrades zwei Stunden lang zu
+APP_URL = "https://ozancanerd-ship-it.github.io/cl/#6"
+
+
+def _usd(x: float) -> str:
+    s = f"{x:,.0f}" if abs(x) >= 10_000 else f"{x:,.2f}"
+    return s.replace(",", "_").replace(".", ",").replace("_", ".") + " $"
+
+
+def einstieg_melden(stand: dict[str, Any], jetzt_ms: int, notifier: Any) -> int:
+    """Eine Nachricht je NEUEM Test-Einstieg, nie fuer Ausstiege (Ozan, 29.10.: nur Einstiege).
+
+    Gemerkt wird im gespeicherten Stand, sonst kaeme dieselbe Meldung in jedem Lauf. Kam sie
+    ueber keinen Kanal durch, wird nichts gemerkt und der naechste Lauf versucht es erneut."""
+    from trading_agent.ops.notify import Notification, Severity
+
+    gemeldet = list(stand.get("gemeldet") or [])
+    n = 0
+    for o in stand.get("offen") or []:
+        key = f"{o['coin']}:{o['einstieg_t']}"
+        if key in gemeldet or not 0 <= jetzt_ms - int(o["einstieg_t"]) <= MELDEFRIST_MS:
+            continue
+        if not notifier.active_sinks:
+            break
+        wort = "Long" if int(o["seite"]) == 1 else "Short"
+        ein, stop = float(o["einstieg"]), float(o["stop_start"])
+        abstand = f"{abs(ein - stop) / ein * 100:.1f}".replace(".", ",")
+        uhr = datetime.fromtimestamp(int(o["einstieg_t"]) / 1000, UTC).strftime("%d.%m. %H:%M UTC")
+        vorher = sum(x.sent for x in notifier.sinks)
+        note = Notification(
+            severity=Severity.CRITICAL,
+            title=f"TEST: {NAMEN[o['coin']]} {wort}, Übungssignal vom {uhr}",
+            body=(f"Einstieg {_usd(ein)}, Stop {_usd(stop)} ({abstand} % Abstand)."
+                  "\n\nNur eine Übung mit Spielgeld, kein Kaufrat: Die Strategie ist nach Kosten noch "
+                  f"nicht bestätigt. In der App unter Handeln zwei Stunden lang annehmen oder ablehnen: {APP_URL}"),
+            dedup_key=f"kurzfrist:{key}",
+        )
+        try:
+            notifier.notify(note)
+        except Exception as ex:  # ein Kanal faellt aus; entscheidend ist, ob einer durchkam
+            print(f"Kanal gestoert: {type(ex).__name__}")
+        if sum(x.sent for x in notifier.sinks) == vorher:
+            continue
+        gemeldet.append(key)
+        n += 1
+    stand["gemeldet"] = gemeldet[-30:]
+    return n
+
+
 def main() -> int:
     import argparse
 
@@ -218,11 +268,19 @@ def main() -> int:
     ap.add_argument("--stand", default="data/repository_real/live/kurzfrist_paper.json")
     ap.add_argument("--web", default="web/kurzfrist_paper.json")
     ap.add_argument("--kandidat", default="v2", choices=sorted(KANDIDATEN))
+    ap.add_argument("--melden", action="store_true", help="neue Test-Einstiege aufs Handy und per Mail")
     a = ap.parse_args()
     p = Path(a.stand)
     alt = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     jetzt = int(datetime.now(UTC).timestamp() * 1000)
     neu = schritt(alt, jetzt, kandidat=KANDIDATEN[a.kandidat])
+    if a.melden:
+        from trading_agent.ops.notify import GitHubIssueSink, Notifier, TelegramSink, WebPushSink
+
+        try:  # eine gestoerte Meldung darf die Messung nicht aufhalten
+            print(f"Gemeldet: {einstieg_melden(neu, jetzt, Notifier([WebPushSink(), GitHubIssueSink(), TelegramSink()]))}")
+        except Exception as ex:
+            print(f"Melden fehlgeschlagen: {type(ex).__name__}")
     # Der gespeicherte Stand kommt ohne die laufenden Kerzen: die aendern sich bei jedem
     # Lauf und wuerden das Repo nur aufblaehen. Die App bekommt sie.
     sparsam = {**neu, "status": {c: {k: v for k, v in x.items() if k != "kerzen"}

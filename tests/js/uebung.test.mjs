@@ -57,9 +57,7 @@ test('Kriterien: gute Zahlen vor 30 Trades zaehlen nicht, und nichts schaltet si
   assert.equal(l.slice(0, 5).every(k => k.ok), true); assert.equal(l.slice(5).some(k => k.ok), false);
 });
 
-test('Anzeige ohne NaN, mit und ohne Signal', () => {
+test('Signalkarte ohne NaN, Long und Short', () => {
   const st = U.neu(311);
-  for (const h of [U.html(st, null, p([o()]), { BTC: 50100 }, T + MIN), U.html(st, null, p([o({ seite: -1, stop: 52000, stop_start: 52000 })]), { BTC: 50000 }, T + MIN),
-    U.html(nimm(st, p([o()]), 50000), null, p([o()]), { BTC: 50500 }, T + 3600e3), U.html(st, null, p(), {}, T), U.kriterienHtml(p(), {})])
-    assert.doesNotMatch(h, /NaN|undefined|null/);
+  for (const x of [o(), o({ seite: -1, stop: 52000, stop_start: 52000 })]) { const KP3 = p([x]); assert.doesNotMatch(U.signalKarte(U.anstehend(st, null, KP3, { BTC: 50000 }, T + MIN)[0], 311, KP3), /NaN|undefined|null/); }
 });

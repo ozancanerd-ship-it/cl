@@ -89,23 +89,6 @@ const Uebung = (() => {
         <p class="kf-l">${STUFEN.map(r => `<button type="button" data-ue="ja" data-uek="${s.key}" data-uer="${r}">Freigeben, ${z(r, 1)} %</button>`).join('')}<button type="button" data-ue="nein" data-uek="${s.key}">Ablehnen</button></p>`}</div>`;
   }
 
-  function html(st, KP, KP3, live, jetzt) {
-    if (!KP && !KP3) return '';
-    const an = anstehend(st, KP, KP3, live, jetzt), s = stand(st, KP, KP3, live, jetzt);
-    const naechste = (Math.floor(jetzt / H4) + 1) * H4, zu = s.zeilen.filter(x => x.art === 'zu').length;
-    const GR = { stop: 'Stop', einstand: 'Einstand', zeit: '4 Tage um', ungueltig: 'Setup ungültig', ziel: 'Ziel' };
-    const zeile = x => `<tr><th>${NAMEN[x.coin]} ${x.seite === 1 ? 'Long' : 'Short'}</th>
-      <td>${x.art === 'nein' ? 'abgelehnt' : x.art === 'offen' ? 'offen' : GR[x.grund] || x.grund}</td>
-      <td class="${(x.art === 'nein' ? 0 : x.eur) > 0 ? 'up' : (x.art === 'nein' ? 0 : x.eur) < 0 ? 'dn' : ''}">${x.art === 'nein' ? (x.r == null ? 'läuft noch' : `wäre ${x.r > 0 ? '+' : ''}${z(x.r, 2)} R`) : x.eur == null ? '—' : eurV(x.eur)}</td></tr>`;
-    return `<section class="kf" id="uebung"><div class="kf-t"><span class="kf-test">Übung</span> <h2>Dein Übungskonto</h2></div>
-      <p class="kf-satz">${eur(s.konto)}${s.konto !== st.start ? ` <span class="${s.konto > st.start ? 'up' : 'dn'}">(${eurV(s.konto - st.start)})</span>` : ''}${s.schwebend ? `, offen ${eurV(s.schwebend)}` : ''}</p>
-      ${an.map(x => signalKarte(x, s.konto, KP3)).join('')}
-      ${an.length ? '' : `<p class="kf-s">Gerade gibt es nichts freizugeben. Signale entstehen nur am Ende einer 4-Stunden-Kerze, das nächste frühestens um ${uhr(naechste)} Uhr. Hier entscheidest du dann mit Spielgeld, genauso wie später mit echtem.</p>`}
-      ${s.zeilen.length ? `<table class="kalk">${s.zeilen.slice().reverse().slice(0, 12).map(zeile).join('')}</table>` : ''}
-      ${zu || s.verpasst ? `<p class="kf-s">${zu} abgeschlossen${s.verpasst ? `, ${s.verpasst} Signal${s.verpasst > 1 ? 'e' : ''} verpasst` : ''}. Gebühren und Leihzinsen wie bei Bybit EU sind abgezogen.</p>` : ''}
-      <p class="kf-f">Gespeichert nur auf diesem Gerät.${st.wahl.length ? ' <button type="button" class="ue-r" data-ue="reset">Neu anfangen</button>' : ''}</p></section>`;
-  }
-
   /* Startkriterien, festgelegt in docs/FREIGABEKRITERIEN-ERSTER-ECHTER-TRADE.md. Die Anzeige
      schaltet nichts frei. */
   function kriterien(KP3, x) {
@@ -121,14 +104,6 @@ const Uebung = (() => {
       { ok: false, t: 'Deine ausdrückliche Freigabe', w: 'ganz am Ende' },
     ];
   }
-  function kriterienHtml(KP3, x) {
-    if (!KP3) return '';
-    const l = kriterien(KP3, x), n = l.filter(k => k.ok).length;
-    return `<section class="kf"><h2>Bis zum ersten echten Trade</h2><p class="kf-s">${n} von ${l.length} Punkten erfüllt. Echtgeld bleibt gesperrt, bis alle stehen.</p>
-      <ul class="kf-h ue-k">${l.map(k => `<li class="${k.ok ? 'ok' : ''}"><i aria-hidden="true">${k.ok ? '✓' : '○'}</i><span>${k.t}</span><b>${k.w}</b></li>`).join('')}</ul>
-      <p class="kf-f">Die Grenzen stehen seit dem 24.12. fest, damit sie nicht nachträglich zum Ergebnis passen. Auch 30 Trades beweisen noch keinen Vorteil, deshalb wäre der Start klein: 0,5 % Risiko.</p></section>`;
-  }
-
-  return { neu, anstehend, entscheide, stand, signalKarte, html, kriterien, kriterienHtml, ergebnis, FENSTER };
+  return { neu, anstehend, entscheide, stand, signalKarte, kriterien, ergebnis, FENSTER };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Uebung;

@@ -143,44 +143,10 @@ const Kurzfrist = (() => {
     </div>`;
   }
 
-  function kopfSatz(lagen) {
-    const offen = lagen.filter(l => l.offen);
-    if (offen.length) return `${offen.length === 1 ? 'Eine Test-Position ist' : offen.length + ' Test-Positionen sind'} offen: ${offen.map(l => l.name).join(', ')}.`;
-    const mit = lagen.filter(l => l.abstand != null).sort((a, b) => a.abstand - b.abstand);
-    if (!mit.length) return 'Kein Trade: Keiner der drei Coins hat gerade eine klare Richtung.';
-    const n = mit[0];
-    return n.ueber ? `${n.name} steht am Auslöser. Der nächste 4-Stunden-Schluss entscheidet.`
-      : `Kein Trade. Am nächsten dran ist ${n.name}, noch ${z(n.abstand, 1)} % bis zum Auslöser.`;
-  }
-
-  function lageHtml(KP, KP3, opt) {
-    const o = opt || {}, lagen = Object.keys(NAMEN).map(c => lageCoin(c, KP, KP3, (o.live || {})[c])).filter(Boolean);
-    if (!lagen.length) return '';
-    const stand = Date.parse((KP3 || KP).stand), alt = o.jetzt && stand ? (o.jetzt - stand) / 60000 : 0;
-    const fehler = [...new Set([...((KP && KP.fehler) || []), ...((KP3 && KP3.fehler) || [])])];
-    return `<section class="kf"><p class="kf-satz kf-gross">${kopfSatz(lagen)}</p>
-      ${alt > 90 ? `<p class="kf-s dn">Achtung: Die Auswertung ist ${z(alt / 60, 1)} Stunden alt. Bis zur nächsten gilt nichts davon als aktuell.</p>` : ''}
-      ${fehler.length ? `<p class="kf-s dn">Unvollständig: ${esc(fehler.join('; '))}</p>` : ''}
-      <div class="kf-g">${lagen.map(l => coinKarte(l, o)).join('')}</div>
-      <p class="kf-f"><b>Test, kein echtes Geld und keine Kaufempfehlung.</b> Kerzen und Marken: Kraken, Stand ${stand ? zeitKurz(stand) : '—'} Uhr. Handeln könntest du die drei Coins auf Bybit gegen Dollar (USDT).</p></section>`;
-  }
-
   /* Eine einzelne Karte fuer den Analyse-Reiter — dieselbe wie in der Lage. */
   function coinHtml(coin, KP, KP3, opt) {
     const l = lageCoin(coin, KP, KP3, ((opt || {}).live || {})[coin]);
     return l ? `<section class="kf"><div class="kf-t"><span class="kf-test">Test</span> <h2>Lage der Paper-Phase</h2></div>${coinKarte(l, opt || {})}</section>` : '';
-  }
-
-  function kurveSvg(a, b) {
-    const W = 360, H = 96, alle = [...a, ...b], n = Math.max(a.length, b.length) - 1;
-    const lo = Math.min(0, ...alle), hi = Math.max(0, ...alle), sp = hi - lo || 1;
-    const X = i => 4 + i / Math.max(1, n) * (W - 48), Y = v => 8 + (hi - v) / sp * (H - 16);
-    const pf = k => k.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
-    const gleich = JSON.stringify(a) === JSON.stringify(b), ende = a[a.length - 1];
-    return `<svg class="kf-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf in R"><path d="M0 ${Y(0).toFixed(1)}H${W - 42}" stroke="var(--rule-strong)" stroke-dasharray="3 3"/>
-      ${gleich || b.length < 2 ? '' : `<path d="${pf(b)}" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 3"/>`}
-      <path d="${pf(a)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
-      <text x="${W - 38}" y="${(Y(ende) + 3).toFixed(1)}" font-size="10" fill="var(--ink)">${rText(ende)}</text></svg>`;
   }
 
   function einordnung(st) {
@@ -246,41 +212,6 @@ const Kurzfrist = (() => {
       ${zeile('Long', trades.filter(t => t.seite === 1))}${zeile('Short', trades.filter(t => t.seite === -1))}</table>`;
   }
 
-  function bilanzHtml(KP, KP3, opt) {
-    if (!KP && !KP3) return '';
-    const o = opt || {}, alle = zusammen(KP, KP3), v3 = statistik((KP3 || {}).trades), v2 = statistik((KP || {}).trades);
-    const f3 = statistik((KP3 || {}).trades, 'r_futures'), f2 = statistik((KP || {}).trades, 'r_futures');
-    const start = (KP3 || KP).start_ms, haupt = v3.n || !v2.n ? v3 : v2;
-    const fertig = new Date(start + MINDEST / TRADES_JAHR * 365 * 864e5).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
-    const zeile = (t, a, b, f) => `<tr><th>${t}</th><td>${f(a)}</td><td>${f(b)}</td></tr>`;
-    return `<section class="kf"><div class="kf-t"><span class="kf-test">Test</span> <h2>Paper-Phase seit ${datum(start, { day: '2-digit', month: '2-digit' })}</h2></div>
-      <div class="kf-fort"><div style="width:${Math.min(100, haupt.n / MINDEST * 100).toFixed(1)}%"></div></div>
-      <p class="kf-s"><b>${haupt.n} von ${MINDEST} Trades</b>, ab denen eine Aussage erlaubt ist. Im Backtest-Tempo wäre das etwa ${fertig}.</p>
-      ${haupt.n ? kurveSvg(v3.kurve, v2.kurve) : ''}
-      <p class="kf-s">${einordnung(haupt)}</p>
-      <table class="kalk"><tr><th></th><td class="kopf">V3 (strenger)</td><td class="kopf">V2</td></tr>
-        ${zeile('Trades', v3, v2, s => s.n)}
-        ${zeile('im Plus', v3, v2, s => s.n ? `${s.gewinner} (${z(s.treffer * 100, 0)} %)` : '—')}
-        ${zeile('Summe, Bybit-Kosten', v3, v2, s => s.n ? `<span class="${kl(s.summe)}">${rText(s.summe)}</span>` : '—')}
-        ${zeile('Summe, Futures-Kosten', f3, f2, s => s.n ? `<span class="${kl(s.summe)}">${rText(s.summe)}</span>` : '—')}
-        ${zeile('Schnitt je Trade', v3, v2, s => rText(s.mittel))}
-        ${zeile('größter Rückgang', v3, v2, s => rText(s.rueckgang))}
-        <tr><th>Backtest je Trade</th><td>+0,02 R</td><td>−0,06 R</td></tr></table>
-      <p class="kf-f">1 R ist der Betrag, den ein Trade am Stop kostet. V3 nimmt nur starke Ausbruchskerzen in Richtung des Tagestrends. Echtgeld bleibt gesperrt, bis die Ergebnisse nach Kosten reichen und du ausdrücklich zustimmst.</p>
-      ${alle.length ? `<h3>Kalender</h3><div data-kfkal>${kalenderHtml(alle, o.monat || tagKey(o.jetzt || Date.now()).slice(0, 7), start)}</div>
-      <h3>Journal</h3>${alle.slice().reverse().map(t => tradeHtml(t, o)).join('')}
-      <h3>Nach Coin und Richtung</h3>${gruppen(alle)}` : ''}</section>`;
-  }
-
-  function testHtml(KP, KP3) {
-    if (!KP && !KP3) return '';
-    const lagen = Object.keys(NAMEN).map(c => lageCoin(c, KP, KP3)).filter(Boolean), v = statistik((KP3 || KP).trades);
-    return `<section class="kf"><div class="kf-t"><span class="kf-test">Test</span> <h2>Paper-Phase</h2></div>
-      <p class="kf-satz">${kopfSatz(lagen)}</p>
-      <p class="kf-s">${v.n ? `Bisher ${v.n} Test-Trades, zusammen ${rText(v.summe)} nach Bybit-Kosten.` : 'Bisher kein abgeschlossener Test-Trade.'} Keine Kaufempfehlung, kein echtes Geld.</p>
-      <p class="kf-l"><button type="button" data-kftab="0">Lage mit Charts</button><button type="button" data-kftab="8">Bilanz und Journal</button></p></section>`;
-  }
-
-  return { lageHtml, coinHtml, bilanzHtml, testHtml, kalenderHtml, statistik, einordnung, tradeHtml, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, kopfSatz, tagKey };
+  return { coinHtml, kalenderHtml, statistik, einordnung, tradeHtml, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, tagKey };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Kurzfrist;

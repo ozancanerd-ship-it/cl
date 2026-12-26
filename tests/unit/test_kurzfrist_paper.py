@@ -77,3 +77,55 @@ def test_verlauf_beschreibt_den_trade_ohne_ihn_zu_aendern() -> None:
         assert x["kerzen"][0][0] < x["einstieg_t"] < x["kerzen"][-1][0] + H4
     s = stand["status"]["BTC"]
     assert len(s["kerzen"]) == 48 and s["stop_abstand"] == pytest.approx(2 * s["atr_4h"])
+
+
+class _Kanal:
+    name = "test"
+
+    def __init__(self, geht: bool = True, kracht: bool = False) -> None:
+        self.geht, self.kracht, self.sent, self.notes = geht, kracht, 0, []
+
+    def available(self) -> bool:
+        return True
+
+    def deliver(self, note) -> None:
+        if self.kracht:
+            raise RuntimeError("weg")
+        if self.geht:
+            self.sent += 1
+            self.notes.append(note)
+
+
+def _stand_mit_einstieg(alter_min: int) -> tuple[dict, int]:
+    t = 1_798_000_000_000
+    return {"offen": [{"coin": "BTC", "seite": -1, "einstieg_t": t, "einstieg": 50000.0,
+                       "stop": 49000.0, "stop_start": 52000.0}]}, t + alter_min * 60_000
+
+
+def test_neuer_einstieg_wird_genau_einmal_und_als_test_gemeldet() -> None:
+    from trading_agent.ops.notify import Notifier
+
+    stand, jetzt = _stand_mit_einstieg(5)
+    k = _Kanal()
+    assert paper.einstieg_melden(stand, jetzt, Notifier([k])) == 1
+    assert paper.einstieg_melden(stand, jetzt, Notifier([k])) == 0  # naechster Lauf, neuer Notifier
+    n = k.notes[0]
+    assert n.title.startswith("TEST: Bitcoin Short")
+    assert "kein Kaufrat" in n.body and "52.000 $" in n.body and "4,0 % Abstand" in n.body
+
+
+def test_alter_einstieg_wird_nicht_nachgemeldet() -> None:
+    from trading_agent.ops.notify import Notifier
+
+    for alter in (-5, 91):
+        stand, jetzt = _stand_mit_einstieg(alter)
+        assert paper.einstieg_melden(stand, jetzt, Notifier([_Kanal()])) == 0
+
+
+def test_meldung_ohne_erfolg_wird_wiederholt_und_ein_kanal_genuegt() -> None:
+    from trading_agent.ops.notify import Notifier
+
+    stand, jetzt = _stand_mit_einstieg(5)
+    assert paper.einstieg_melden(stand, jetzt, Notifier([_Kanal(geht=False)])) == 0
+    assert paper.einstieg_melden(stand, jetzt, Notifier([_Kanal(), _Kanal(kracht=True)])) == 1
+    assert paper.einstieg_melden(stand, jetzt, Notifier([_Kanal()])) == 0

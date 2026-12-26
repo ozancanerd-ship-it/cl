@@ -51,3 +51,9 @@ test('Verlauf endet beim heutigen Wert, Werte ohne Kurse bleiben konstant', () =
 test('Namen werden nie als HTML ausgefuehrt', () => {
   const b = '<img src=x onerror=1>', q = pos({ name: b, konto: b, key: b }); for (const h of alle(x({ depot: depot([q]), nur: q, todo: [{ key: b, sym: b, name: b, text: b }] }))) assert.doesNotMatch(h, /<img/);
 });
+test('Marktliste: suchen, filtern, nichts erfinden', () => {
+  const o = (name, m) => ({ sym: name, basis: name, name, klasse: 'aktien', depot: false, reihe: [], kurs: 10, w: ' €', monat: null, ...m });
+  const z = { suche: '', klasse: 'alle', markt: [o('NVIDIA', { depot: true, reihe: [1, 2], monat: 5 }), o('<b>X', { klasse: 'krypto', kurs: null })] };
+  const h = A.markt(z); assert.match(h, /NVIDIA/); assert.doesNotMatch(h, /<b>X|NaN|undefined|null/);
+  assert.doesNotMatch(A.marktListe({ ...z, klasse: 'depot' }), /&lt;b&gt;X/); assert.match(A.marktListe({ ...z, suche: 'nvi' }), /NVIDIA/); assert.match(A.marktListe({ ...z, suche: 'zzz' }), /Nichts gefunden/);
+});
