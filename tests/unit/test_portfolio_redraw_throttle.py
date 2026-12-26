@@ -64,7 +64,7 @@ def _lauf(*, p3_hidden: bool, offene_details: bool, aktiv_input: bool, ms_seit_l
         + f"const _sichtbar = {str(sichtbar).lower()};\n"
         + "const _portfolio = {querySelectorAll: (sel) => _hatOffen && sel === 'details[open]' ? [{offsetParent: _sichtbar ? {} : null}] : []};\n"
         + "globalThis.document = {\n"
-        + "  getElementById: (id) => id === 'p3' ? _p3 : id === 'portfolio' ? _portfolio : null,\n"
+        + "  getElementById: (id) => id === 'p17' ? _p3 : id === 'portfolio' ? _portfolio : null,\n"
         + '  activeElement: {tagName: ' + json.dumps("INPUT" if aktiv_input else "BODY") + "},\n"
         + "};\n"
         + _funktion(roh, "aktualisierePortfolioKurse")

@@ -102,9 +102,18 @@ def _kopiere_scan(repo: Path, out: Path) -> dict[str, int]:
 
     quelle = repo / "web"
     stat = {
-        "scan": 0, "wachliste": 0, "assets": 0, "bilanz": 0, "waechter": 0,
-        "aktien_info": 0, "notenbanken": 0, "chatgpt_meinung": 0, "day_trading": 0, "daytrade": 0,
-        "kurzfrist_paper": 0, "kurzfrist_paper_v3": 0,
+        "scan": 0,
+        "wachliste": 0,
+        "assets": 0,
+        "bilanz": 0,
+        "waechter": 0,
+        "aktien_info": 0,
+        "notenbanken": 0,
+        "chatgpt_meinung": 0,
+        "day_trading": 0,
+        "daytrade": 0,
+        "kurzfrist_paper": 0,
+        "kurzfrist_paper_v3": 0,
     }
     # performance.json wurde hier vergessen — die App holte sie, bekam 404 und zeigte
     # deshalb "noch kein abgeschlossener Trade ausgewertet", obwohl 60 in der Datei
@@ -253,6 +262,9 @@ def main() -> int:
     ueb = (repo / "site" / "uebung.js").read_text(encoding="utf-8")
     if "</script" in ueb.lower():
         raise SystemExit("uebung.js darf kein </script> enthalten")
+    app = (repo / "site" / "app.js").read_text(encoding="utf-8")
+    if "</script" in app.lower():
+        raise SystemExit("app.js darf kein </script> enthalten")
     seite = (
         tpl.replace("__DATA__", blob)
         .replace("__VAPID__", VAPID_PUBLIC)
@@ -261,6 +273,7 @@ def main() -> int:
         .replace("__UEBUNG__", ueb)
         .replace("__STIL__", stil)
         .replace("__TESTHANDEL__", test)
+        .replace("__APP__", app)
     )
 
     # Eine Kennung der AUSGELIEFERTEN Seite — und zwar nur aus der Vorlage, nicht aus
@@ -272,7 +285,9 @@ def main() -> int:
     # der Laptop nicht kannte. Ein Browser haelt eine einmal geladene Seite fest; ohne
     # ein Signal von aussen merkt er nie, dass es eine neue gibt. Die Seite legt ihre
     # Kennung deshalb daneben ab und vergleicht sie im Betrieb mit der eigenen.
-    kennung = hashlib.sha256((tpl + kalk + kurz + ueb + stil + test).encode("utf-8")).hexdigest()[:12]
+    kennung = hashlib.sha256(
+        (tpl + kalk + kurz + ueb + stil + test + app).encode("utf-8")
+    ).hexdigest()[:12]
     seite = seite.replace("__BAUKENNUNG__", kennung)
     (out / "index.html").write_text(seite, encoding="utf-8")
     (out / "version.json").write_text(
@@ -299,8 +314,8 @@ def main() -> int:
                 "scope": ".",
                 "display": "standalone",
                 "orientation": "any",
-                "background_color": "#1B2733",
-                "theme_color": "#1B2733",
+                "background_color": "#10151E",
+                "theme_color": "#10151E",
                 "icons": [
                     {"src": "icon.png", "sizes": "512x512", "type": "image/png"},
                     {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trading Desk</title>
 <meta name="description" content="Live AI Trading Desk — Gesamtmarkt-Scan, eingezeichnete Chartanalyse, Portfolio. Paper, kein Echtgeld.">
-<meta name="theme-color" content="#1B2733">
+<meta name="theme-color" content="#10151E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Desk">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -85,7 +85,7 @@
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; color:var(--ink); background:var(--bg);
-  font-family:Barlow,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-family:Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   font-size:15.5px; line-height:1.55; -webkit-font-smoothing:antialiased;
   padding-top:env(safe-area-inset-top);
   /* Zwei weiche Lichtquellen oben und ein feines Raster darunter. Das Raster
@@ -104,7 +104,7 @@ body{
   radial-gradient(800px 380px at 92% -6%, rgba(14,158,134,.08), transparent 60%)}
 img{max-width:100%}
 .wrap{max-width:900px; margin:0 auto; padding:0 18px 110px}
-.mono{font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.mono{font-family:Figtree,sans-serif;
   font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1,"ss01" 1}
 
 /* ---------- Kopf ---------- */
@@ -122,22 +122,22 @@ header::after{content:""; position:absolute; left:0; right:0; bottom:-1px; heigh
   background:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),transparent);
   opacity:.55}
 .hd{max-width:900px; margin:0 auto; padding:16px 18px 0}
-.crumb{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+.crumb{font-family:Figtree,sans-serif; font-size:12px; 
    color:var(--ink-3); display:flex; gap:9px; align-items:center; flex-wrap:wrap}
 .crumb>span:first-child{color:var(--ink-2); font-weight:600;
   background:linear-gradient(90deg,var(--accent),var(--accent-2));
   -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
-h1{font-family:Barlow,sans-serif; font-weight:600; font-size:29px;
+h1{font-family:Figtree,sans-serif; font-weight:600; font-size:29px;
   line-height:1.05; letter-spacing:-.03em; margin:8px 0 0}
-h2{font-family:Barlow,sans-serif; font-weight:600; font-size:15px;
+h2{font-family:Figtree,sans-serif; font-weight:600; font-size:15px;
   letter-spacing:.02em; margin:30px 0 11px; color:var(--ink);
   display:flex; align-items:center; gap:10px}
 /* Die Linie hinter jeder Ueberschrift laeuft bis zum Rand — Konsolen-Anmutung
    ohne dass es laut wird. */
 h2::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--rule),transparent)}
 h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; color:var(--ink)}
-.stamp{font-size:13px; color:var(--ink-3); margin-top:5px; font-family:"Barlow Semi Condensed",Barlow,sans-serif}
-.chip{display:inline-flex; align-items:center; gap:5px; font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.stamp{font-size:13px; color:var(--ink-3); margin-top:5px; font-family:Figtree,sans-serif}
+.chip{display:inline-flex; align-items:center; gap:5px; font-family:Figtree,sans-serif;
   font-size:12px; font-weight:600;  
   padding:4px 9px; border-radius:100px; border:1px solid transparent}
 .chip.paper{background:var(--warn-bg); color:var(--warn); border-color:color-mix(in srgb,var(--warn) 28%,transparent)}
@@ -185,9 +185,9 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .status > div:hover{transform:translateY(-2px); box-shadow:var(--tiefe-hoch)}
 .status > div::before{content:""; position:absolute; inset:0 0 auto 0; height:1px;
   background:linear-gradient(90deg,transparent,var(--rule-strong),transparent)}
-.status .k{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+.status .k{font-family:Figtree,sans-serif; font-size:12px; 
    color:var(--ink-3); margin-bottom:6px}
-.status .v{font-family:Barlow,sans-serif; font-size:25px; line-height:1;
+.status .v{font-family:Figtree,sans-serif; font-size:25px; line-height:1;
   font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.03em}
 .status .v.gut{color:var(--long); }
 .status .v.mittel{color:var(--warn)} .status .v.aus{color:var(--ink-3)}
@@ -228,26 +228,26 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .opp.n-WATCH::before{background:var(--flat)}
 .opp.n-A_PLUS{border-color:color-mix(in srgb,var(--long) 30%,transparent)}
 .opp-h{display:flex; align-items:baseline; gap:9px; padding:13px 15px 7px 17px; flex-wrap:wrap}
-.opp-h .rk{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; color:var(--ink-3); min-width:22px}
+.opp-h .rk{font-family:Figtree,sans-serif; font-size:12px; color:var(--ink-3); min-width:22px}
 .opp-h .nm{font-weight:650; font-size:15.5px; letter-spacing:-.01em;
-  font-family:Barlow,sans-serif}
-.opp-h .kl{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+  font-family:Figtree,sans-serif}
+.opp-h .kl{font-family:Figtree,sans-serif; font-size:12px; 
    color:var(--ink-3)}
-.opp-h .dir{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+.opp-h .dir{font-family:Figtree,sans-serif; font-size:12px; 
   font-weight:600; padding:3px 7px; border-radius:5px}
 .opp-h .dir.long{background:var(--long-bg); color:var(--long)}
 .opp-h .dir.short{background:var(--bad-bg); color:var(--bad)}
-.opp-h .note{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; font-weight:700;
+.opp-h .note{font-family:Figtree,sans-serif; font-size:12px; font-weight:700;
   padding:3px 8px; border-radius:5px; background:var(--flat-bg); color:var(--ink-2);
   border:1px solid var(--rule)}
 .opp-h .note.gut{background:var(--long-bg); color:var(--long); border-color:color-mix(in srgb,var(--long) 32%,transparent)}
 .opp-h .note.tor-ja{background:transparent; color:var(--long); border-color:color-mix(in srgb,var(--long) 40%,transparent)}
 .opp-h .note.tor-nein{background:transparent; color:var(--ink-3); border-style:dashed}
 .opp-h .note.mittel{background:var(--accent-soft); color:var(--accent); border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
-.opp-h .sc{margin-left:auto; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:17px;
+.opp-h .sc{margin-left:auto; font-family:Figtree,sans-serif; font-size:17px;
   font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink-2)}
 .opp-b{padding:0 15px 13px 17px; font-size:13px; color:var(--ink-2)}
-.kpi{display:flex; gap:7px; flex-wrap:wrap; font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.kpi{display:flex; gap:7px; flex-wrap:wrap; font-family:Figtree,sans-serif;
   font-size:12px; color:var(--ink-2); margin-top:8px}
 /* Jede Kennzahl in einer eigenen Kapsel — nebeneinander gesetzte Zahlen ohne
    Rahmen verschwimmen auf dem Handy zu einer Zeile Zahlensalat. */
@@ -263,7 +263,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .muz{margin-top:7px; font-size:12px; color:var(--ink-3)}
 .fak{display:grid; grid-template-columns:8.5em 3.6em 1fr; gap:5px 9px; align-items:center;
   font-size:12px; color:var(--ink-3); margin-top:5px}
-.fak .fn{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;  }
+.fak .fn{font-family:Figtree,sans-serif; font-size:12px;  }
 .fak .fb2{height:4px; background:var(--sunk); border-radius:3px; overflow:hidden}
 .fak .fb2 i{display:block; height:100%; border-radius:3px;
   background:linear-gradient(90deg,var(--accent-2),var(--accent))}
@@ -273,9 +273,9 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .setup{margin-top:10px; border:1px solid var(--rule); border-radius:10px; overflow:hidden;
   background:var(--sunk)}
 .setup .sh{display:flex; align-items:center; gap:8px; padding:9px 12px;
-  border-bottom:1px solid var(--rule); font-family:Barlow,sans-serif;
+  border-bottom:1px solid var(--rule); font-family:Figtree,sans-serif;
   font-weight:600; font-size:13px}
-.setup .sq{margin-left:auto; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;
+.setup .sq{margin-left:auto; font-family:Figtree,sans-serif; font-size:12px;
     padding:3px 7px; border-radius:5px}
 .setup .sq.sauber{background:var(--long-bg); color:var(--long)}
 .setup .sq.brauchbar{background:var(--accent-soft); color:var(--accent)}
@@ -283,14 +283,14 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .setup .sb{padding:10px 12px 12px; font-size:13px; color:var(--ink-2)}
 .setup ul{margin:8px 0 0; padding:0; list-style:none}
 .setup li{position:relative; padding-left:19px; margin-bottom:5px; line-height:1.45}
-.setup li::before{position:absolute; left:0; top:0; font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.setup li::before{position:absolute; left:0; top:0; font-family:Figtree,sans-serif;
   font-size:12px}
 .setup li.ja::before{content:"✓"; color:var(--long)}
 .setup li.nein::before{content:"○"; color:var(--warn)}
 .setup .trig{margin-top:10px; padding:8px 10px; border-radius:8px;
   background:var(--accent-soft); border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
   color:var(--ink); font-size:13px}
-.setup .trig b{color:var(--accent); font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.setup .trig b{color:var(--accent); font-family:Figtree,sans-serif;
   font-size:12px;   display:block; margin-bottom:3px}
 
 /* ---------- Handelsplan als Ablauf ---------- */
@@ -299,7 +299,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
   color:var(--ink-2); line-height:1.5}
 .steps li::before{content:counter(s); position:absolute; left:0; top:0;
   width:21px; height:21px; border-radius:50%; display:grid; place-items:center;
-  font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; font-weight:600;
+  font-family:Figtree,sans-serif; font-size:12px; font-weight:600;
   background:var(--accent-soft); color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 /* Die Verbindungslinie macht aus fuenf Saetzen einen Ablauf. */
 .steps li::after{content:""; position:absolute; left:10px; top:24px; bottom:2px; width:1px;
@@ -311,17 +311,17 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .vertrag-karte{border-color:color-mix(in srgb,var(--accent-2) 38%,transparent);
   background:linear-gradient(150deg, color-mix(in srgb,var(--accent-2) 10%,transparent), var(--glass) 60%)}
 .vk-kopf{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-.vk-tag{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+.vk-tag{font-family:Figtree,sans-serif; font-size:12px; 
    color:var(--accent-2); font-weight:600}
 .vk-seit{font-size:13px; color:var(--ink-2)}
-.vk-r{margin-left:auto; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:20px; font-weight:650}
+.vk-r{margin-left:auto; font-family:Figtree,sans-serif; font-size:20px; font-weight:650}
 .vk-r.up{color:var(--long)} .vk-r.dn{color:var(--bad)}
 .vk-hinweis{margin:12px 0 0; font-size:13px; color:var(--ink-3); line-height:1.5}
 .steps.vertrag li.ok{color:var(--ink-3)}
 .steps.vertrag li.ok::before{content:"✓"; color:var(--long); border-color:var(--long)}
 .steps.vertrag li.jetzt::before{content:"→"; color:var(--accent-2); border-color:var(--accent-2);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-2) 14%,transparent)}
-.ok-tag{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+.ok-tag{font-family:Figtree,sans-serif; font-size:12px; 
    color:var(--long); margin-left:4px}
 .mc{margin:10px 0 2px}
 .mc svg{width:100%;height:auto;display:block;overflow:visible}
@@ -329,7 +329,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .mc-f{stroke:none}.mc-f.plus{fill:var(--long-bg)}.mc-f.minus{fill:var(--bad-bg)}
 .mc-l{stroke-width:1;stroke-dasharray:3 3}
 .mc-l.ein{stroke:var(--accent-2)}.mc-l.stop{stroke:var(--bad)}.mc-l.tp{stroke:var(--long)}
-.mc-t{font:12px "Barlow Semi Condensed",Barlow,sans-serif;fill:var(--ink-3)}
+.mc-t{font:12px Figtree,sans-serif;fill:var(--ink-3)}
 .mc-t.ein{fill:var(--accent-2)}.mc-t.stop{fill:var(--bad)}.mc-t.tp{fill:var(--long)}.mc-t.kurs{fill:var(--ink)}
 .mc-k{fill:var(--ink);stroke:var(--bg,#000);stroke-width:1.5}
 .dg-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--sunk)}
@@ -341,7 +341,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .dg-b{position:relative;height:10px;background:linear-gradient(var(--line,rgba(128,128,128,.25)),var(--line,rgba(128,128,128,.25))) center/1px 100% no-repeat}
 .dg-b i{position:absolute;top:1px;bottom:1px;border-radius:3px}
 .dg-b i.plus{background:var(--long)}.dg-b i.minus{background:var(--bad)}
-.dg-v{text-align:right;font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+.dg-v{text-align:right;font-family:Figtree,sans-serif}
 .fl{margin:16px 2px 4px; position:relative}
 .fl-bahn{position:relative; height:8px; border-radius:6px; background:var(--sunk);
   box-shadow:inset 0 0 0 1px var(--rule)}
@@ -355,10 +355,10 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .fl-jetzt{position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
   background:var(--ink); box-shadow:0 0 0 3px var(--bg), 0 0 14px rgba(255,255,255,.35)}
 .fl-jetzt span{position:absolute; bottom:17px; left:50%; transform:translateX(-50%); white-space:nowrap;
-  font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; font-weight:650}
+  font-family:Figtree,sans-serif; font-size:12px; font-weight:650}
 .fl-jetzt.plus span{color:var(--long)} .fl-jetzt.minus span{color:var(--bad)}
 .fl-lab{position:relative; height:16px; margin-top:7px}
-.fl-lab span{position:absolute; transform:translateX(-50%); font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.fl-lab span{position:absolute; transform:translateX(-50%); font-family:Figtree,sans-serif;
   font-size:12px; color:var(--ink-3); white-space:nowrap}
 .fl-lab span.stop{color:var(--bad)} .fl-lab span.ein{color:var(--accent-2)} .fl-lab span.tp{color:var(--long)}
 .fl-lab span:first-child{transform:none} .fl-lab span:last-child{transform:translateX(-100%)}
@@ -368,7 +368,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .exits li{position:relative; padding-left:19px; margin-bottom:7px; font-size:13px;
   color:var(--ink-2); line-height:1.45}
 .exits li::before{content:"→"; position:absolute; left:0; color:var(--bad);
-  font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+  font-family:Figtree,sans-serif}
 
 /* ---------- Chart ---------- */
 .chartbox{background:var(--glass); border:1px solid var(--rule); border-radius:var(--radius);
@@ -376,12 +376,12 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
   box-shadow:var(--tiefe)}
 .chart-h{display:flex; align-items:center; gap:10px; padding:12px 14px;
   border-bottom:1px solid var(--rule); flex-wrap:wrap}
-.chart-h .nm{font-weight:650; font-size:16.5px; font-family:Barlow,sans-serif;
+.chart-h .nm{font-weight:650; font-size:16.5px; font-family:Figtree,sans-serif;
   letter-spacing:-.01em}
-.chart-h .px{margin-left:auto; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:18px; font-weight:600}
+.chart-h .px{margin-left:auto; font-family:Figtree,sans-serif; font-size:18px; font-weight:600}
 .chart-h .px.up{color:var(--long)} .chart-h .px.dn{color:var(--bad)}
 .tfbar{display:flex; gap:3px; padding:8px 11px; border-bottom:1px solid var(--rule); flex-wrap:wrap}
-.tfb{appearance:none; border:0; background:none; font:inherit; font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.tfb{appearance:none; border:0; background:none; font:inherit; font-family:Figtree,sans-serif;
   font-size:12px; color:var(--ink-3); padding:5px 11px; border-radius:7px; cursor:pointer;
   transition:all .14s; }
 .tfb:hover{color:var(--ink-2); background:var(--sunk)}
@@ -416,7 +416,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
   border-bottom:1px solid var(--rule)}
 .dtcheck li:last-child{border-bottom:0}
 .dtcheck .ok{color:var(--long); font-weight:700} .dtcheck .no{color:var(--bad); font-weight:700}
-.dtcheck .v{margin-left:auto; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:13px; color:var(--ink-2);
+.dtcheck .v{margin-left:auto; font-family:Figtree,sans-serif; font-size:13px; color:var(--ink-2);
   text-align:right}
 .dturteil{margin:10px 0 0; padding:10px 12px; border-radius:10px; font-size:13.5px; line-height:1.45}
 .dturteil.gut{background:var(--long-bg); color:var(--long)}
@@ -430,7 +430,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 .dtbg p{margin:3px 0 0; font-size:13px; color:var(--ink-2)}
 .dtbg.hell{background:var(--accent-soft); border-radius:8px; padding:8px}
 .dtspread{display:flex; flex-wrap:wrap; gap:6px 14px; padding:7px 14px; border-bottom:1px solid var(--rule);
-  font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; color:var(--ink-2)}
+  font-family:Figtree,sans-serif; font-size:12px; color:var(--ink-2)}
 .dtspread b{color:var(--ink); font-weight:600}
 .dtspread .live{margin-left:auto; color:var(--long)}
 .tfbar .tfb{padding:5px 8px}
@@ -447,27 +447,27 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 @media (min-width:560px){.planleiste{grid-template-columns:repeat(5,1fr)} .pl,.pl.ein,.pl.stop{grid-column:auto; box-shadow:inset 1px 0 0 var(--rule)}}
 .pl span{display:block; font-size:12px;   font-weight:600}
 .pl.ein span{color:var(--accent-2)} .pl.stop span{color:var(--bad)} .pl.tp span{color:var(--long)}
-.pl b{display:block; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:13px; font-weight:600;
+.pl b{display:block; font-family:Figtree,sans-serif; font-size:13px; font-weight:600;
   margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.pl i{display:block; font-style:normal; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;
+.pl i{display:block; font-style:normal; font-family:Figtree,sans-serif; font-size:12px;
   color:var(--ink-3); margin-top:1px; white-space:nowrap}
 .pl i.r{color:var(--ink-2)}
 .pl.ok{opacity:.55} .pl.ok b{text-decoration:line-through; text-decoration-thickness:1px}
 .legende{display:flex; gap:13px; flex-wrap:wrap; padding:9px 14px; border-top:1px solid var(--rule);
-  font-size:12px; color:var(--ink-3); font-family:"Barlow Semi Condensed",Barlow,sans-serif; }
+  font-size:12px; color:var(--ink-3); font-family:Figtree,sans-serif; }
 .legende span{display:flex; align-items:center; gap:5px}
 .legende i{width:12px; height:3px; border-radius:2px; display:inline-block}
-.readout{padding:9px 14px; border-top:1px solid var(--rule); font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.readout{padding:9px 14px; border-top:1px solid var(--rule); font-family:Figtree,sans-serif;
   font-size:12px; color:var(--ink-2); min-height:32px; background:var(--sunk)}
 
 /* ---------- Tabellen und Karten ---------- */
 .mtf{width:100%; border-collapse:collapse; font-size:13px; margin-top:8px}
-.mtf th{text-align:left; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+.mtf th{text-align:left; font-family:Figtree,sans-serif; font-size:12px; 
    color:var(--ink-3); font-weight:600; padding:8px 10px;
   border-bottom:1px solid var(--rule-strong)}
 .mtf td{padding:9px 10px; border-bottom:1px solid var(--rule); vertical-align:top; color:var(--ink-2)}
 .mtf tr:last-child td{border-bottom:0}
-.mtf td.tf{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-weight:600; color:var(--ink)}
+.mtf td.tf{font-family:Figtree,sans-serif; font-weight:600; color:var(--ink)}
 .mtf .up{color:var(--long)} .mtf .dn{color:var(--bad)} .mtf .nu{color:var(--ink-3)}
 .satzliste{margin:8px 0 0; padding-left:0; list-style:none; font-size:13px; color:var(--ink-2)}
 .satzliste li{position:relative; padding-left:17px; margin-bottom:7px; line-height:1.5}
@@ -485,7 +485,7 @@ h3{font-size:13px; font-weight:600; margin:18px 0 8px; letter-spacing:.01em; col
 /* Das Urteil oben rechts auf einer Depot-Karte — in der Farbe der Handlung */
 .karte > h3 .note.bad{color:var(--bad)} .karte > h3 .note.warn{color:var(--warn)}
 .karte > h3 .note.gut{color:var(--long)}
-.zt{display:flex; gap:8px; flex-wrap:wrap; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;
+.zt{display:flex; gap:8px; flex-wrap:wrap; font-family:Figtree,sans-serif; font-size:12px;
   color:var(--ink-2); margin-top:11px; padding-top:11px; border-top:1px solid var(--rule)}
 /* Nur die direkten Kinder sind Kaertchen — ein Zusatz IN einem Kaertchen („5× · 60 %“)
    ist Text, kein zweites Kaertchen im ersten. */
@@ -501,11 +501,11 @@ details.mehr[open] > summary::before{content:'▾ '}
   padding:12px 14px; font-size:13px; color:var(--ink-2); margin:14px 0}
 .note-box.warn{background:var(--warn-bg); border-color:color-mix(in srgb,var(--warn) 26%,transparent); color:var(--warn)}
 .note-box.bad{background:var(--bad-bg); border-color:color-mix(in srgb,var(--bad) 26%,transparent); color:var(--bad)}
-.note-box .nt{display:block; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;
+.note-box .nt{display:block; font-family:Figtree,sans-serif; font-size:12px;
     margin-bottom:6px; font-weight:600; opacity:.85}
 .erw{margin:10px 0 0; padding:10px 12px; border-radius:10px; background:var(--sunk);
   border:1px solid var(--rule)}
-.erw .nt{display:block; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;
+.erw .nt{display:block; font-family:Figtree,sans-serif; font-size:12px;
     margin-bottom:7px; color:var(--accent); font-weight:600}
 .erw p{font-size:12px; color:var(--ink-3); margin:7px 0 0; line-height:1.55}
 .qbar{height:5px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden; margin-top:9px}
@@ -513,16 +513,16 @@ details.mehr[open] > summary::before{content:'▾ '}
   background:linear-gradient(90deg, var(--accent), var(--long)); box-shadow:0 0 10px color-mix(in srgb,var(--accent) 35%,transparent)}
 .ka{background:var(--glass); border:1px solid color-mix(in srgb,var(--long) 30%,transparent);
   border-radius:var(--radius); padding:13px 15px; margin:12px 0 14px; box-shadow:var(--tiefe)}
-.ka .nt{display:block; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; 
+.ka .nt{display:block; font-family:Figtree,sans-serif; font-size:12px; 
    color:var(--long); font-weight:600; margin-bottom:4px}
 .ka-h{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-bottom:6px}
 .ka-h .nt{flex-basis:100%}
-.ka-zahl{font-family:Barlow,sans-serif; font-size:15px; font-weight:600; color:var(--ink)}
+.ka-zahl{font-family:Figtree,sans-serif; font-size:15px; font-weight:600; color:var(--ink)}
 .ka-w{font-size:12px; color:var(--ink-3)}
 .ka-z{border-top:1px solid var(--rule); padding:9px 0 7px; cursor:pointer}
 .ka-k{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; font-size:14px}
-.ka-k .mono{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; color:var(--accent); }
-.ka-t{margin-left:auto; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; color:var(--ink-3)}
+.ka-k .mono{font-family:Figtree,sans-serif; font-size:12px; color:var(--accent); }
+.ka-t{margin-left:auto; font-family:Figtree,sans-serif; font-size:12px; color:var(--ink-3)}
 .ka-s{display:flex; gap:4px 12px; flex-wrap:wrap; font-size:13px; color:var(--ink-2); margin-top:4px}
 .ka-s .up{color:var(--long)} .ka-s .dn{color:var(--bad)} .ka-s .nu{color:var(--ink-2)}
 .ka-deckel{margin:8px 0 0; font-size:13px; color:var(--warn)}
@@ -537,13 +537,13 @@ details.mehr[open] > summary::before{content:'▾ '}
   box-shadow:0 0 20px color-mix(in srgb,var(--long) 50%,transparent)}
 .alarm.hot{border-color:color-mix(in srgb,var(--long) 26%,transparent)}
 .alarm .ah{font-weight:650; font-size:14px; display:flex; gap:10px; align-items:baseline;
-  font-family:Barlow,sans-serif}
-.alarm .ah .d{margin-left:auto; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; color:var(--ink-3)}
+  font-family:Figtree,sans-serif}
+.alarm .ah .d{margin-left:auto; font-family:Figtree,sans-serif; font-size:12px; color:var(--ink-3)}
 .alarm p{margin:6px 0 0; font-size:13px; color:var(--ink-2)}
 .rowx{display:flex; justify-content:space-between; gap:12px; padding:8px 0;
   border-bottom:1px solid var(--rule); font-size:13px}
 .rowx:last-child{border-bottom:0}
-.rowx .lab{color:var(--ink-2)} .rowx .val{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-weight:600; color:var(--ink)}
+.rowx .lab{color:var(--ink-2)} .rowx .val{font-family:Figtree,sans-serif; font-weight:600; color:var(--ink)}
 .tw{overflow-x:auto; -webkit-overflow-scrolling:touch}
 .leer{color:var(--ink-3); font-size:13px; padding:24px 0; text-align:center}
 .foot{max-width:900px; margin:0 auto; padding:28px 18px 46px; border-top:1px solid var(--rule);
@@ -568,7 +568,7 @@ input,textarea,select{font:inherit; font-size:14px; color:var(--ink);
   width:100%; transition:border-color .16s}
 input:focus,textarea:focus,select:focus{outline:none; border-color:var(--accent);
   box-shadow:0 0 0 3px var(--accent-soft)}
-code,pre{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+code,pre{font-family:Figtree,sans-serif}
 pre{background:var(--sunk); border:1px solid var(--rule); border-radius:9px; padding:11px 12px;
   font-size:12px; overflow-x:auto; color:var(--ink-2); margin:9px 0; white-space:pre-wrap;
   word-break:break-all; max-height:180px}
@@ -601,7 +601,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .hero-k .lbl{font-size:12px;   color:var(--ink-3)}
 .hero-k .lbl2{font-size:12px;  color:var(--accent)}
 .hero-k .sc{margin-left:auto; font-size:13px; color:var(--ink-3); font-weight:600}
-.hero-t{font-family:Barlow,sans-serif; font-weight:700; font-size:23px;
+.hero-t{font-family:Figtree,sans-serif; font-weight:700; font-size:23px;
   letter-spacing:-.028em; margin:9px 0 3px; line-height:1.15}
 .hero-t .akt{color:var(--long); font-size:16px; font-weight:600; letter-spacing:-.01em;
   display:inline-block; margin-left:6px}
@@ -612,10 +612,10 @@ a{color:var(--accent); text-underline-offset:3px}
 .hero-trig{margin:11px 0 0; font-size:13px; color:var(--ink-2);
   background:var(--accent-soft); border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);
   border-radius:9px; padding:8px 10px}
-.hero-trig b{color:var(--accent); font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;
+.hero-trig b{color:var(--accent); font-family:Figtree,sans-serif; font-size:12px;
     margin-right:6px}
 /* Die Unterzeile in den Statuskacheln. */
-.status .n{margin-top:6px; font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px;
+.status .n{margin-top:6px; font-family:Figtree,sans-serif; font-size:12px;
   color:var(--ink-3); line-height:1.4; letter-spacing:.02em}
 
 /* ---------- Chat ---------- */
@@ -646,7 +646,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .stoerung::before{content:""; position:absolute; left:0; right:0; top:0; height:2px;
   background:linear-gradient(90deg,transparent,var(--bad),transparent); animation:glowline 2.2s ease-in-out infinite}
 .stoerung h3{margin:0 0 7px; color:var(--bad); font-size:15px;
-  font-family:Barlow,sans-serif}
+  font-family:Figtree,sans-serif}
 .stoerung p{margin:0 0 9px; font-size:13px; color:var(--ink-2); line-height:1.55}
 .stoerung ol{margin:10px 0 0; padding-left:20px; font-size:13px; color:var(--ink-2)}
 .stoerung li{margin-bottom:6px}
@@ -727,7 +727,7 @@ a{color:var(--accent); text-underline-offset:3px}
 /* Marktkarte: das Wichtigste offen, der Rest auf Antippen (01.10.). Vorher war jede Karte
    einen Handybildschirm lang, mit derselben Makro-Warnung auf jeder einzelnen. */
 .opp-mehr{margin-top:8px; border-top:1px dashed var(--rule); padding-top:6px}
-.opp-mehr>summary{list-style:none; cursor:pointer; font-family:"Barlow Semi Condensed",Barlow,sans-serif;
+.opp-mehr>summary{list-style:none; cursor:pointer; font-family:Figtree,sans-serif;
   font-size:12px;  color:var(--ink-3); padding:3px 0}
 .opp-mehr>summary::-webkit-details-marker{display:none}
 .opp-mehr>summary::before{content:"▸ "; color:var(--accent)}
@@ -739,7 +739,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .mc-k .mc-p{margin-left:auto; font-size:13px; color:var(--ink-2)}
 .mc-s{font-size:13px; color:var(--ink-2); line-height:1.45; margin-top:2px}
 .mc-s.up{color:var(--long); font-weight:600} .mc-s.warn{color:var(--warn)}
-.mc-plan{font-family:"Barlow Semi Condensed",Barlow,sans-serif; font-size:12px; color:var(--accent-2); margin-top:3px; letter-spacing:.02em}
+.mc-plan{font-family:Figtree,sans-serif; font-size:12px; color:var(--accent-2); margin-top:3px; letter-spacing:.02em}
 
 .nb-l{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}.nb-l li{margin:3px 0}
 
@@ -749,7 +749,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .h2-n{font-size:12px;font-weight:400;color:var(--ink-3);margin-left:8px;letter-spacing:.02em}
 .ticker{overflow:hidden;margin:8px 0 2px;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .ticker:empty{display:none}
-.tk-in{white-space:nowrap;font:12px/1.6 "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink-2)}
+.tk-in{white-space:nowrap;font:12px/1.6 Figtree,sans-serif;color:var(--ink-2)}
 .tk-spur{display:inline-block;animation:tk 70s linear -12s infinite;padding-left:100%}
 .tk-spur span{margin-right:34px}.tk-spur b{color:var(--accent);font-weight:600;margin-right:4px}
 .tk-spur .bad b{color:var(--bad)}.tk-spur .warn b{color:var(--warn)}.tk-spur .gut b{color:var(--long)}
@@ -758,7 +758,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .ticker:hover .tk-spur{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.tk-spur{animation:none;padding-left:0}.ticker{overflow-x:auto}}
 .feed-k{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-3);margin-bottom:6px}
-.live{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font:600 12px "Barlow Semi Condensed",Barlow,sans-serif;}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font:600 12px Figtree,sans-serif;}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:puls 2s infinite}
 @keyframes puls{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.live i{animation:none}}
@@ -766,13 +766,13 @@ a{color:var(--accent); text-underline-offset:3px}
 .feed-l{list-style:none;margin:0;padding:0}
 .feed-l li{display:grid;grid-template-columns:78px 68px 1fr;gap:8px;align-items:baseline;padding:7px 4px;border-top:1px solid var(--rule);font-size:13px;cursor:pointer;border-radius:6px;transition:background .15s}
 .feed-l li:hover,.feed-l li:focus-visible{background:var(--glass-2);outline:none}
-.feed-l .t{color:var(--ink-3);font:12px "Barlow Semi Condensed",Barlow,sans-serif}
-.feed-l .a{font:600 12px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--accent)}
+.feed-l .t{color:var(--ink-3);font:12px Figtree,sans-serif}
+.feed-l .a{font:600 12px Figtree,sans-serif;color:var(--accent)}
 .feed-l .bad .a{color:var(--bad)}.feed-l .warn .a{color:var(--warn)}.feed-l .gut .a{color:var(--long)}
 .feed-l .x{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin-bottom:12px}
 .kpi .k{font-size:12px;color:var(--ink-3);}
-.kpi .v{font:600 18px "Barlow Semi Condensed",Barlow,sans-serif;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .v{font:600 18px Figtree,sans-serif;margin-top:2px;font-variant-numeric:tabular-nums}
 .kpi .v.gut,.rg-v.gut{color:var(--long)}.kpi .v.schlecht,.rg-v.schlecht{color:var(--bad)}
 .kv-t{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-3);margin:12px 0 4px}
 .kv-t span:first-child{color:var(--ink-2);font-weight:600}
@@ -783,12 +783,12 @@ a{color:var(--accent); text-underline-offset:3px}
 .wb-s{flex:1;display:flex;flex-direction:column;min-width:0}
 .wb-o,.wb-u{flex:1;display:flex;align-items:flex-end}.wb-u{align-items:flex-start;border-top:1px solid var(--rule-strong)}
 .wb-s i{display:block;width:100%;border-radius:3px}.wb-s i.gut{background:var(--long)}.wb-s i.schlecht{background:var(--bad)}
-.wb-s.dünn i{opacity:.35}.wb-s b{font:12px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink-3);text-align:center;font-weight:400;margin-top:2px}
+.wb-s.dünn i{opacity:.35}.wb-s b{font:12px Figtree,sans-serif;color:var(--ink-3);text-align:center;font-weight:400;margin-top:2px}
 .rang .rg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(40px,1fr) 52px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--rule)}
 .rg-n{font-size:13px}.rg-n small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
 .rg-b{height:6px;background:var(--sunk);border-radius:4px;overflow:hidden}.rg-b i{display:block;height:100%;border-radius:4px}
 .rg-b i.gut{background:var(--long)}.rg-b i.schlecht{background:var(--bad)}
-.rg-v{font:600 12.5px "Barlow Semi Condensed",Barlow,sans-serif;text-align:right}
+.rg-v{font:600 12.5px Figtree,sans-serif;text-align:right}
 .fort{padding:9px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}.fort:first-child{border-top:0}
 .fort-k{display:flex;justify-content:space-between;gap:8px;font-size:13px}.fort-k span{font-size:12px}
 .fort-k .warn{color:var(--warn)}.fort-k .bad{color:var(--bad)}.fort-k .gut{color:var(--long)}
@@ -803,7 +803,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .kf{margin:0 0 18px} .kf h2,.kf h3{margin:0} .kf h3{margin:22px 0 8px;font-size:14px}
 .kf .up,.kf td.up{color:var(--long)} .kf .dn,.kf td.dn{color:var(--bad)} #marktwarnung:not(:empty){margin-bottom:20px}
 .kf-t{display:flex;align-items:center;gap:9px}
-.kf-test{font:700 12px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--warn);border:1px solid currentColor;border-radius:5px;padding:2px 6px}
+.kf-test{font:700 12px Figtree,sans-serif;color:var(--warn);border:1px solid currentColor;border-radius:5px;padding:2px 6px}
 .kf-satz{font-size:17px;line-height:1.4;margin:10px 0 14px;color:var(--ink)}
 .kf-s{font-size:13px;line-height:1.5;color:var(--ink-2);margin:8px 0} .kf-s.dn{color:var(--bad)}
 .kf-f{font-size:13px;line-height:1.5;color:var(--ink-3);margin:12px 0 0}
@@ -812,7 +812,7 @@ a{color:var(--accent); text-underline-offset:3px}
 .kf-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px} .kf-kurs{margin-left:auto;font-size:14px} .kf-kurs small{font-size:12px}
 .kf-p{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--sunk);color:var(--ink-2)}
 .kf-p.lang{color:var(--long);background:var(--long-bg)} .kf-p.kurz{color:var(--bad);background:var(--bad-bg)}
-.kf-svg{display:block;width:100%;height:auto;margin:10px 0 4px} .kf-svg text{font-family:Barlow,sans-serif}
+.kf-svg{display:block;width:100%;height:auto;margin:10px 0 4px} .kf-svg text{font-family:Figtree,sans-serif}
 .kf-h{list-style:none;margin:8px 0 0;padding:0;font-size:13px;line-height:1.45;color:var(--ink-3)}
 .kf-h li{display:flex;gap:8px;padding:2px 0} .kf-h i{font-style:normal;width:12px;flex:none} .kf-h .ok{color:var(--ink-2)} .kf-h .ok i{color:var(--long)}
 .kf-fort{height:6px;border-radius:9px;background:var(--rule);overflow:hidden;margin:12px 0 8px} .kf-fort div{height:100%;background:var(--accent)}
@@ -849,57 +849,42 @@ __STIL__
 <body>
 <header>
   <div class="hd">
-    <div class="kopfzeile"><h1 id="kopf">Markt</h1>
+    <div class="kopfzeile"><button type="button" id="zurueck" aria-label="Zurück" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="kopf">Start</h1>
       <div class="kopfstand"><span id="livechip" class="chip tot"><span class="dot aus"></span>offline</span><span class="stamp" id="stempel">—</span></div></div>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true"  aria-controls="p0" id="t0">Markt</button>
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p0" id="t0">Start</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p1" id="t1">Chart</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2">Analyse</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3">Depot</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p4" id="t4">Sync</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p5" id="t5" hidden>Plan</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p6" id="t6">Alarme</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p6" id="t6">Handeln</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p7" id="t7">News</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p8" id="t8">Bilanz</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p8" id="t8">Verlauf</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p9" id="t9">Chat</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p10" id="t10">System</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p11" id="t11" hidden>Day-Trading</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p12" id="t12">Lernen</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p13" id="t13" hidden>Coin</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p14" id="t14">Mehr</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p15" id="t15">Meldungen</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p16" id="t16">Marktbeobachtung</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p17" id="t17">Depot-Details</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p18" id="t18">Archiv</button>
     </div>
   </div>
 </header>
-<!-- Daumen-Leiste fuers Handy: die fuenf Reiter, die man wirklich braucht, ohne oben
-     durch elf Reiter zu wischen. Oben bleibt alles wie es ist; die Leiste ruft nur zeigeTab. -->
-<nav class="dock" aria-label="Schnellwahl">
-  <button type="button" data-dock="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg><span>Markt</span></button>
-  <button type="button" data-dock="6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Alarme</span></button>
-  <button type="button" data-dock="3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg><span>Depot</span></button>
-  <button type="button" data-dock="8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16l4-5 3 3 5-7"/><circle cx="19" cy="7" r="1.4"/></svg><span>Bilanz</span></button>
-  <button type="button" id="dock_mehr" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Mehr</span></button>
+<!-- Hauptnavigation: am Handy unten, am Rechner links. Alles Weitere liegt unter Mehr. -->
+<nav class="dock" aria-label="Hauptnavigation">
+  <button type="button" data-dock="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Start</span></button>
+  <button type="button" data-dock="6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M4 8h6v7H4zM17 3v18M14 7h6v6h-6z"/></svg><span>Handeln</span></button>
+  <button type="button" data-dock="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg><span>Depot</span></button>
+  <button type="button" data-dock="8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16l4-5 3 3 5-8"/></svg><span>Verlauf</span></button>
+  <button type="button" data-dock="14"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Mehr</span></button>
 </nav>
-<dialog id="mehrmenue" aria-label="Weitere Bereiche"><ul>
-  <li><button type="button" data-dock="1"><b>Chart</b><span>Kerzen, Zonen, Volumen</span></button></li>
-  <li><button type="button" data-dock="2"><b>Analyse</b><span>Zeitebenen, Muster, Hintergrund</span></button></li>
-  <li><button type="button" data-dock="12"><b>Lernen</b><span>Begriffe, Quiz, Übungen</span></button></li>
-  <li><button type="button" data-dock="7"><b>News</b><span>Termine und Meldungen</span></button></li>
-  <li><button type="button" data-dock="9"><b>Chat</b><span>Fragen zur App und zum Markt</span></button></li>
-  <li><button type="button" data-dock="4"><b>Sync</b><span>Depot auf ein anderes Gerät</span></button></li>
-  <li><button type="button" data-dock="10"><b>System</b><span>Läuft alles? Einstellungen</span></button></li>
-</ul></dialog>
 
 <main class="wrap">
-  <section class="panel" id="p0" role="tabpanel" aria-labelledby="t0">
-    <div id="marktwarnung"></div>
-    <div id="signalhinweis"></div>
-    <div id="lage"></div>
-    <div id="depotstart"></div>
-    <div id="beobachtung"></div>
-    <details class="mehr alt" id="altmarkt"><summary>Marktbeobachtung: alle gescannten Werte, News-Lage, altes System</summary>
-      <div id="marktstatus"></div>
-      <div class="filter" id="filter"></div>
-      <div id="radar"><p class="leer">Scan wird geladen …</p></div>
-    </details>
-  </section>
+  <section class="panel" id="p0" role="tabpanel" aria-labelledby="t0"><div class="app" data-app="start"></div></section>
 
   <section class="panel" id="p1" role="tabpanel" aria-labelledby="t1" hidden>
     <div class="coinwahl"></div>
@@ -912,8 +897,7 @@ __STIL__
   </section>
 
   <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
-    <div id="bybit"></div>
-    <div id="portfolio"></div>
+    <div class="app" data-app="depot"></div>
   </section>
 
   <section class="panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
@@ -925,9 +909,8 @@ __STIL__
   </section>
 
   <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
-    <div id="uebungsplatz"></div>
-    <div id="testhandel"></div>
-    <div id="alarme"></div>
+    <div class="app" data-app="handeln"></div>
+    <div id="testhandel" hidden></div>
   </section>
 
   <section class="panel" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
@@ -935,7 +918,7 @@ __STIL__
   </section>
 
   <section class="panel" id="p8" role="tabpanel" aria-labelledby="t8" hidden>
-    <div id="bilanz"></div>
+    <div class="app" data-app="verlauf"></div>
   </section>
 
   <section class="panel" id="p9" role="tabpanel" aria-labelledby="t9" hidden>
@@ -954,6 +937,32 @@ __STIL__
   <section class="panel" id="p12" role="tabpanel" aria-labelledby="t12" hidden>
     <div id="lernen"></div>
   </section>
+
+  <section class="panel" id="p13" role="tabpanel" aria-labelledby="t13" hidden><div class="app" data-app="coin"></div></section>
+
+  <section class="panel" id="p14" role="tabpanel" aria-labelledby="t14" hidden><div class="app" data-app="mehr"></div></section>
+
+  <section class="panel" id="p15" role="tabpanel" aria-labelledby="t15" hidden>
+    <div id="marktwarnung"></div>
+    <div id="alarme"></div>
+  </section>
+
+  <section class="panel" id="p16" role="tabpanel" aria-labelledby="t16" hidden>
+    <div id="beobachtung"></div>
+    <div class="filter" id="filter"></div>
+    <div id="radar"><p class="leer">Scan wird geladen …</p></div>
+    <div id="marktstatus"></div>
+  </section>
+
+  <section class="panel" id="p17" role="tabpanel" aria-labelledby="t17" hidden>
+    <div class="app" data-app="position"></div>
+    <div id="portfolio"></div>
+    <div id="bybit"></div>
+  </section>
+
+  <section class="panel" id="p18" role="tabpanel" aria-labelledby="t18" hidden>
+    <div id="bilanz"></div>
+  </section>
 </main>
 
 <div class="foot">
@@ -968,6 +977,7 @@ __STIL__
 <script>__KURZFRIST__</script>
 <script>__UEBUNG__</script>
 <script>__TESTHANDEL__</script>
+<script>__APP__</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -1181,13 +1191,21 @@ function gebuehrSatz(o, positionswert){
 
 /* ---------------------------------------------------------------- Tabs */
 const TABS = [...document.querySelectorAll('.tab')];
-const TITEL = ['Markt','Chart','Analyse','Depot','Sync','Plan','Alarme','News','Bilanz','Chat','System','Day-Trading','Lernen'];
-function zeigeTab(i){
+const TITEL = TABS.map(t => t.textContent);
+TITEL[13] = 'Bitcoin'; TITEL[4] = 'Geräte abgleichen'; TITEL[7] = 'Termine und News';
+const HAUPT = [0, 6, 3, 8, 14];   // die fuenf Bereiche der Navigation; alles andere hat einen Zurueck-Pfeil
+let SEITE = 0, ELTERN = 0, TIEFE = 0;   // aktueller Bereich, letzter Hauptbereich, Schritte bis dorthin
+function zeigeTab(i, ausVerlauf){
+  const vorher = SEITE, neu = i !== vorher; SEITE = i;
   TABS.forEach((t,k)=>{
     t.setAttribute('aria-selected', k===i ? 'true':'false');
     $('p'+k).hidden = k!==i;
   });
-  $('kopf').textContent = (i===1||i===2) && AKTIV ? name(AKTIV.instrument) : TITEL[i];
+  const haupt = HAUPT.includes(i);
+  if (haupt) ELTERN = i;
+  $('zurueck').hidden = haupt;
+  document.body.dataset.seite = i;
+  $('kopf').textContent = (i===1||i===2) && AKTIV ? name(AKTIV.instrument) : i === 13 ? App.COINS[APP.coin][0] : i === 17 && APP.nur ? 'Position' : TITEL[i];
   try { dockMarkieren(i); } catch(e){}
   if (i===1) requestAnimationFrame(()=>chart.groesse());
   try { dtWsPruefen(); } catch(e){}
@@ -1195,25 +1213,33 @@ function zeigeTab(i){
   if (i===12) { try { zeichneLernen(); } catch(e){ console.error(e); } }
   if (i===4) zeichneSync();
   if (i===9) zeichneChat();
-  try { history.replaceState(null,'','#'+i); } catch(e){}
+  // Unterseiten kommen in den Browser-Verlauf, damit die Zurueck-Geste am iPhone funktioniert.
+  try {
+    if (!ausVerlauf && neu && !haupt){ TIEFE++; history.pushState({t: TIEFE}, '', '#' + i); }
+    else { if (haupt) TIEFE = 0; history.replaceState({t: TIEFE}, '', '#' + i); }
+  } catch(e){}
+  if (neu) window.scrollTo(0, 0);
+  try { zeichneApp(true); } catch(e){ console.error('[App]', e); }
 }
 TABS.forEach((t,i)=>t.addEventListener('click',()=>zeigeTab(i)));
-const DOCK = [...document.querySelectorAll('[data-dock]')];
-const MEHR = $('mehrmenue');
-$('dock_mehr').addEventListener('click', () => MEHR.showModal());
-MEHR.addEventListener('click', e => { if (e.target === MEHR || e.target.closest('[data-dock]')) MEHR.close(); });
 function dockMarkieren(i){
-  $('dock_mehr').toggleAttribute('data-aktiv', ![0, 3, 6, 8].includes(i));
-  for (const b of DOCK){
-    if (Number(b.dataset.dock) === i) b.setAttribute('aria-current','page');
+  const an = HAUPT.includes(i) ? i : ELTERN;
+  for (const b of document.querySelectorAll('.dock [data-dock]')){
+    if (Number(b.dataset.dock) === an) b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   }
 }
-DOCK.forEach(b=>b.addEventListener('click',()=>{
-  zeigeTab(Number(b.dataset.dock));
-  try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
-}));
-dockMarkieren(Math.max(0, TABS.findIndex(t=>t.getAttribute('aria-selected')==='true')));
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-dock]'); if (!b) return;
+  const i = Number(b.dataset.dock); if (i === 17) APP.nur = null;
+  zeigeTab(i); window.scrollTo(0, 0);
+});
+$('zurueck').addEventListener('click', () => { if (TIEFE > 0) history.back(); else zeigeTab(ELTERN); });
+window.addEventListener('popstate', e => {
+  const i = parseInt((location.hash || '').replace('#', ''), 10);
+  TIEFE = (e.state && e.state.t) || 0;
+  zeigeTab(isFinite(i) && i >= 0 && i < TABS.length ? i : 0, true);
+});
 
 /* Ein Teil darf ausfallen, nicht die Seite.
 
@@ -1243,7 +1269,7 @@ async function ladeScan(){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     S = await r.json();
   } catch(e){
-    S = null;
+    S = null; APP.versucht = true; sicher('App', () => zeichneApp(true));
     $('radar').innerHTML = `<div class="note-box bad"><span class="nt">Scan nicht ladbar</span>
       <p>${esc(e.message)}. Es wird bewusst keine alte Rangliste gezeigt — ein veralteter
       Scan wäre schlimmer als keiner.</p></div>`;
@@ -1290,7 +1316,8 @@ async function ladeScan(){
      ein Fehler im ersten hat alle folgenden mitgenommen, und die App blieb bei
      "Scan wird geladen …" stehen, ohne dass irgendwo etwas davon stand. Genau das ist
      passiert. Jetzt faellt hoechstens ein Kasten aus, und er sagt es. */
-  sicher('Lage', zeichneLage);
+  APP.versucht = true;
+  sicher('App', () => zeichneApp(true));
   sicher('Status', zeichneStatus);
   sicher('Filter', zeichneFilter);
   sicher('Rangliste', zeichneRadar);
@@ -1529,14 +1556,14 @@ function planeAuffrischen(){
 }
 let _marktZuletzt = 0;
 function frischeAuf(){
-  if (!$('p0').hidden && Date.now() - _marktZuletzt > 4000){
+  if (!$('p16').hidden && Date.now() - _marktZuletzt > 4000){
     _marktZuletzt = Date.now();
     zeichneStatus();
   }
   aktualisiereRadarKurse();
   aktualisiereChartKurs();
   aktualisierePortfolioKurse();
-  if (!$('p6').hidden && Date.now() - _alarmZuletzt > 2500){
+  if (!$('p15').hidden && Date.now() - _alarmZuletzt > 2500){
     _alarmZuletzt = Date.now();
     zeichneAlarme();
   }
@@ -1781,12 +1808,12 @@ const chart = (()=>{
   /* Höhe des RSI-Streifens unter den Kerzen. 0 = aus. Der RSI teilt sich die
      Zeitachse mit dem Chart — sonst vergleicht man zwei verschiedene Ausschnitte. */
   let RSI_H = 62;
-  const MONO = '"Barlow Semi Condensed",sans-serif';
+  const MONO = 'Figtree,sans-serif';
 
   function farbe(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
   /* P ist der Handelsplan, der eingezeichnet wird: Einstieg, Stop, Ziele.
-     Im laufenden Trade ist das der VERTRAG aus dem Einstieg (fest, wie unter Alarme),
+     Im laufenden Trade ist das der VERTRAG aus dem Einstieg (fest, wie unter Meldungen),
      vorher der Vorschlag des letzten Scans. Vorher zeigte der Chart im laufenden Trade
      die frischen Scan-Marken — ein anderer Stop als der, gegen den der Trade läuft. */
   function setze(kerzen, zeichnungTf, chance, plan, titel){
@@ -2329,7 +2356,6 @@ function zeichneStatus(){
   let feedHtml = ''; try { feedHtml = aktivitaetsKasten(); aktivitaetsLeiste(); } catch(e){ console.error('[Feed]', e); }
   // Warnungen und das eigene Depot stehen ausserhalb des eingeklappten Teils.
   $('marktwarnung').innerHTML = altersBanner() + stoerungsBanner();
-  $('depotstart').innerHTML = depotZeile();
   $('marktstatus').innerHTML = `
     ${feedHtml}
     <div class="status">
@@ -2358,8 +2384,6 @@ function zeichneStatus(){
   if (top) top.addEventListener('click', ()=>waehle(top.dataset.sym));
   $('marktstatus').querySelectorAll('.ka [data-sym]').forEach(el =>
     el.addEventListener('click', e => { e.stopPropagation(); waehle(el.dataset.sym); }));
-  const dz = $('depotzeile');
-  if (dz) dz.addEventListener('click', ()=>{ zeichnePortfolio(); zeigeTab(3); });
   const lk = $('lernkarte');
   if (lk) lk.addEventListener('click', ()=>{ zeigeTab(12); try { window.scrollTo(0, 0); } catch(e){} });
   const tz = $('tageshandelzeile');
@@ -2711,7 +2735,7 @@ function terminWarnung(){
   return `<div class="note-box warn"><span class="nt">Gleich ist ein wichtiger Termin</span>
     <p><strong>${esc(bald.titel)}</strong> (${esc(bald.land)}) in ${min < 60 ? min + ' Minuten' : Math.round(min/60) + ' Stunden'}.
     Bis das durch ist, lieber nichts Neues aufmachen — solche Termine bewegen den ganzen
-    Markt in Minuten. Alle Termine stehen im Reiter <strong>News</strong>.</p></div>`;
+    Markt in Minuten. Alle Termine stehen im Bereich <strong>Mehr, Termine</strong>.</p></div>`;
 }
 
 function terminKasten(){
@@ -3094,7 +3118,7 @@ function makroKasten(){
 
 function zeichneFilter(){
   /* „Oder du machst eine extra Spalte, wo jetzt einsteigen kommt." — genau das ist
-     dieser erste Schalter. Er zeigt exakt die Werte, die drüben unter Alarme in
+     dieser erste Schalter. Er zeigt exakt die Werte, die drüben unter Meldungen in
      „Jetzt einsteigen" stehen, und nichts sonst. Mit Zahl dran, damit man von hier aus
      sieht, ob es überhaupt etwas zu tun gibt. */
   const nJetzt = amEinstiegListe().filter(alarmReif).length;
@@ -3114,7 +3138,7 @@ function gefiltert(){
   const g = (S?.gesamt || []).slice();
   switch (FILTER){
     case 'jetzt': {
-      // Dieselbe Liste wie unter Alarme — nicht „auch am Einstieg", sondern kaufbar.
+      // Dieselbe Liste wie unter Meldungen — nicht „auch am Einstieg", sondern kaufbar.
       const drin = new Set(amEinstiegListe()
         .filter(alarmReif)
         .map(x => x.w.instrument));
@@ -3162,7 +3186,7 @@ function gefiltert(){
    Einen Livestream gibt es nur fuer Krypto und Gold — fuer Aktien gibt es keinen frei
    zugaenglichen Feed, den ein Browser abfragen darf. Damit konnte **keine einzige Aktie
    jemals unter „Jetzt einsteigen" stehen**, egal wie gut das Setup war. Auf dem Markt
-   leuchtete sie gruen, unter Alarme war sie nicht da. Fuer jemanden, der gerade die
+   leuchtete sie gruen, unter Meldungen war sie nicht da. Fuer jemanden, der gerade die
    Aktienseite ausgebaut haben wollte, ist das nicht nur inkonsistent, sondern der halbe
    Nutzen weg.
 
@@ -3195,7 +3219,7 @@ function einstiegErreicht(lang, einstieg, kurs){
   return lang ? kurs <= einstieg * (1 + t) : kurs >= einstieg * (1 - t);
 }
 
-/* Ein Wert taucht unter Alarme nur auf, wenn er handelbar ist UND eine Einstiegsmarke
+/* Ein Wert taucht unter Meldungen nur auf, wenn er handelbar ist UND eine Einstiegsmarke
    und eine Invalidierung hat. Genau dieselbe Bedingung entscheidet im Markt darueber,
    ob das Zustandsfeld gezeigt wird — sonst stuende dort ein JETZT fuer einen Wert, den
    die Alarmseite gar nicht kennt. */
@@ -3209,7 +3233,7 @@ let _rangKarte = null, _rangZeit = 0, _rangStand = '';
 function rangLagen(){
   /* Der Zwischenspeicher haengt NICHT nur an der Zeit, sondern am Datenstand.
 
-     Beim ersten Test live stand unter Alarme „Der letzte Scan hat kein handelbares Setup
+     Beim ersten Test live stand unter Meldungen „Der letzte Scan hat kein handelbares Setup
      gefunden" — bei 16 handelbaren Werten. Grund: beim Seitenaufbau zeichnet die App
      einmal, bevor der Scan geladen ist. Damals war das Ergebnis leer, das war richtig;
      nur wurde es in den Zwischenspeicher gelegt und beim Neuzeichnen direkt nach dem
@@ -3230,7 +3254,7 @@ function rangLagen(){
 
    Beim Test fiel auf, dass die Regel bisher nur an EINER Stelle hing: ``zeichneAlarme``
    leerte die Liste bei einer toten Analyse, der Markt-Reiter nicht. Ergebnis waere
-   wieder genau Ozans Bild gewesen: im Markt leuchtet JETZT, unter Alarme steht „gerade
+   wieder genau Ozans Bild gewesen: im Markt leuchtet JETZT, unter Meldungen steht „gerade
    kein Einstieg erreicht". Also gehoert die Regel dorthin, wo beide sie lesen. */
 function amEinstiegListe(){
   if (scanTot()) return [];
@@ -3242,7 +3266,7 @@ function einstiegsLage(o, kurs){
   // Aus einer toten Analyse kommt kein JETZT — auf keiner Seite. Die Marken sind Stunden
   // alt; ein gruenes Feld daneben waere eine Kaufaufforderung auf Basis von gestern.
   if (scanTot()) return {stufe:'veraltet', text:'Analyse zu alt'};
-  // Zuerst der gemeinsame Stand — damit hier nie etwas anderes herauskommt als unter Alarme.
+  // Zuerst der gemeinsame Stand — damit hier nie etwas anderes herauskommt als unter Meldungen.
   const x = handelsreif(o) ? rangLagen().get(o.instrument) : null;
   if (x){
     if (x.stufe === 'im_trade') return {stufe:'im_trade', abstand:x.abstand, live:x.live, text:'im Trade'};
@@ -3508,9 +3532,9 @@ function zeichneRadar(){
   const beobBlock = sicherText(beobachtungBlock);
   $('beobachtung').innerHTML = beobBlock;
   $('beobachtung').querySelectorAll('[data-sym]').forEach(el => el.addEventListener('click', () => waehle(el.dataset.sym)));
-  // Ozan hat gefragt, ob er hier oder unter Alarme kauft. Die Frage gehoert einmal
+  // Ozan hat gefragt, ob er hier oder unter Meldungen kauft. Die Frage gehoert einmal
   // beantwortet, und zwar da, wo sie entsteht — nicht in einem Hilfetext irgendwo.
-  /* Derselbe Zaehler, dieselbe Quelle wie unter Alarme. Vorher rechnete diese Zeile
+  /* Derselbe Zaehler, dieselbe Quelle wie unter Meldungen. Vorher rechnete diese Zeile
      selbst — und kam damit auf eine andere Zahl als die Seite, auf die sie verweist. */
   const amEinstieg = amEinstiegListe();
   const jetztListe = amEinstieg.filter(alarmReif);
@@ -3519,12 +3543,12 @@ function zeichneRadar(){
   const jetztAktien = jetztListe.filter(x => (x.o && x.o.klasse) === 'aktien').length;
   const kopf = marktLageKasten() + `<div class="note-box"><span class="nt">Zwei verschiedene Fragen</span>
     <p style="font-size:13.5px"><strong>Ein grünes <em>JETZT</em> heisst: dieser Wert steht
-    drüben unter Alarme in „Jetzt einsteigen".</strong> Nichts anderes. Der Filter
+    drüben unter Meldungen in „Jetzt einsteigen".</strong> Nichts anderes. Der Filter
     <em>Jetzt einsteigen</em> oben zeigt genau diese Werte.</p>
     <p style="font-size:13.5px">Blass <em>am Einstieg · kein Alarm</em> heisst: der Kurs ist
     zwar an der Marke, aber das Setup kommt nicht durchs Alarm-Tor (zu schwache Note, eine
     Setup-Art mit Verlust in der eigenen Bilanz, zu wenig Raum nach Gebühren …). Der Grund
-    steht beim Antippen dran und unter Alarme. Solche Werte klingeln nicht.
+    steht beim Antippen dran und unter Meldungen. Solche Werte klingeln nicht.
     <em>noch X %</em> heisst: gutes Setup, Kurs noch nicht da — dort gehört eine
     Limit-Order hin, nicht ein Kauf zum Marktpreis. Dahinter steht <em>mit Alarm</em> oder
     <em>ohne Alarm</em>: ob das Handy klingelt, wenn der Kurs kommt.</p>
@@ -3544,7 +3568,7 @@ function zeichneRadar(){
   if (!g.length){ $('radar').innerHTML = kopf + `<p class="leer">Kein Wert in dieser Auswahl.</p>`; return; }
   /* Die Liste wird bei 60 Zeilen abgeschnitten, sonst scrollt man ewig. Ein Wert, der
      GERADE einsteigbar ist, darf aber nie unter diesen Schnitt fallen — sonst steht er
-     unter Alarme und im Markt nicht, und wir haetten die Ungereimtheit nur umgedreht. */
+     unter Meldungen und im Markt nicht, und wir haetten die Ungereimtheit nur umgedreht. */
   const aktiv = new Set([...rangLagen().values()]
     .filter(x => x.stufe === 'jetzt' || x.stufe === 'im_trade' || x.stufe === 'stop')
     .map(x => x.w.instrument));
@@ -3788,7 +3812,7 @@ function zeichneAnalyse(){
     $('analyse').innerHTML = `<div class="note-box"><span class="nt">Keine Detailansicht</span>
       <p>Für <strong>${esc(name(AKTIV.instrument))}</strong> liegt keine ausgearbeitete
       Analyse vor — Detailansichten werden nur für die vordersten Werte der Rangliste
-      erzeugt. Die Kennzahlen aus der Rangliste stehen im Reiter <em>Markt</em>.</p></div>`
+      erzeugt. Die Kennzahlen aus der Rangliste stehen im Bereich <em>Start</em>.</p></div>`
       + (() => { const z = scanRowGenau(AKTIV.instrument); if (!z) return '';
           const w = z.warnungen || [];
           return (w.length ? `<div class="note-box warn"><span class="nt">Was dagegen spricht</span>
@@ -5747,7 +5771,7 @@ async function fuelleWaechter(el){
   const privat = (WA.kanaele || []).some(k => k === 'push' || k === 'telegram' || k === 'email');
   const kanSatz = kan.length
     ? `Meldung per: ${esc(kan.join(', '))}.` + (privat ? '' : ' Für die Einzelheiten direkt aufs '
-      + 'Handy fehlt noch Push (Reiter Alarme → „Alarme aufs Handy").')
+      + 'Handy fehlt noch Push (Mehr, Meldungen → „Alarme aufs Handy").')
     : 'Es ist noch kein Meldeweg eingerichtet — dann steht es nur hier in der App.';
   if (!WA.aktiv){
     el.innerHTML = `<div class="note-box warn" style="margin:10px 0 0">
@@ -5755,7 +5779,7 @@ async function fuelleWaechter(el){
       <p style="font-size:13px">Deine Stops werden gerade nur gesetzt, nachgezogen und
       überwacht, solange diese App offen ist. Damit das auch nachts und bei geschlossener App
       passiert, braucht der Lauf auf GitHub dein Depot als Geheimnis:</p>
-      <p style="font-size:13px">1. Reiter <strong>Sync</strong> → <em>Depot kopieren</em>.
+      <p style="font-size:13px">1. Bereich <strong>Mehr, Geräte abgleichen</strong> → <em>Depot kopieren</em>.
       2. <a href="${link}" target="_blank" rel="noopener">GitHub → Secrets</a> →
       <em>New repository secret</em>, Name <span class="mono">DEPOT_CODE</span>, Text einfügen.
       Es landet nicht im öffentlichen Repository und nicht in den Protokollen.</p></div>`;
@@ -5771,7 +5795,7 @@ async function fuelleWaechter(el){
       <span class="nt">Wächter läuft — kennt aber einen anderen Stand</span>
       <p style="font-size:13px">Der Lauf auf GitHub prüft ${posAnz(WA.positionen)}, dieses
       Gerät führt ${pos.length}. Seit dem Hinterlegen hast du gekauft, verkauft oder die Menge
-      geändert — für die neuen Werte meldet er sich nicht. <strong>Sync → Depot kopieren</strong>,
+      geändert — für die neuen Werte meldet er sich nicht. <strong>Mehr, Geräte abgleichen, Depot kopieren</strong>,
       dann bei <a href="${link}/DEPOT_CODE" target="_blank" rel="noopener">DEPOT_CODE</a>
       <em>Update secret</em> und den Text ersetzen.</p>
       <p style="font-size:12px;color:var(--ink-3)">Zuletzt geprüft ${esc(wann)}. ${kanSatz}</p></div>`;
@@ -7740,7 +7764,7 @@ function zeichnePortfolio(){
     nicht auf die öffentliche Seite. ${WA && WA.aktiv
       ? 'Für den Wächter rund um die Uhr liegt eine Kopie als <strong>Geheimnis</strong> bei '
         + 'GitHub (DEPOT_CODE) — dort ist sie für niemanden lesbar, auch nicht in den Protokollen.'
-      : 'Auf einem anderen Gerät bringst du sie über den Reiter Sync hin.'}</p></div>`;
+      : 'Auf einem anderen Gerät bringst du sie über den Bereich Mehr, Geräte abgleichen, hin.'}</p></div>`;
   let h = '', aus = sicherText(marktLageKasten);   // aus = eingeklappte Auswertungen
   const klapp = (id, titel, inhalt, offen) => `<details class="mehr alt" data-pf="${id}"${(PF_OFFEN.has(id) ? PF_OFFEN.get(id) : offen) ? ' open' : ''}><summary>${titel}</summary>${inhalt}</details>`;
 
@@ -7752,7 +7776,7 @@ function zeichnePortfolio(){
         <div class="n">${einstand?pct(gv/einstand*100,1):'—'}</div></div>
       <div><div class="k">Konzentration</div><div class="v ${konz>35?'mittel':'gut'}">${konz.toFixed(0)} %</div>
         <div class="n">größte: ${esc(groesste?name(groesste.pos.sym):'—')}</div></div>
-      <div><div class="k">Aufteilung</div><div class="v" style="font-size:14px;font-family:'Barlow Semi Condensed',sans-serif">
+      <div><div class="k">Aufteilung</div><div class="v" style="font-size:14px;font-family:Figtree,sans-serif">
         ${Object.entries(jeKlasse).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc({krypto:'Krypto',aktien:'Aktien',gold:'Gold',fx:'Devisen',unbekannt:'Sonstiges'}[k]||k)} ${gesamt?Math.round(v/gesamt*100):0} %`).join('<br>')||'—'}</div></div>
     </div>
     <p class="kf-f">Alles in Euro${kursEU?`, Kurs ${num(kursEU,4)} $ je €`:''}. Krypto live, Aktien aus dem letzten Scan. Bewertet um ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr.</p>`;
@@ -7989,9 +8013,9 @@ function zeichnePortfolio(){
     ${woLiegt}
     <div class="karte">
       <p style="margin:0 0 10px;font-size:13.5px">Dein Depot liegt im Speicher dieses Geräts.
-      Damit auf dem iPhone dasselbe steht wie hier, gibt es den eigenen Reiter
-      <strong>Sync</strong> — kopieren, drüben einsetzen, fertig.</p>
-      <p style="margin:0"><button class="btn" id="pf_zum_sync">Zum Sync-Reiter</button></p>
+      Damit auf dem iPhone dasselbe steht wie hier, gibt es den eigenen Bereich
+      <strong>Mehr, Geräte abgleichen</strong> — kopieren, drüben einsetzen, fertig.</p>
+      <p style="margin:0"><button class="btn" id="pf_zum_sync">Geräte abgleichen</button></p>
     </div>
 
     <h2>Ganzes Depot auf einmal</h2>
@@ -8145,7 +8169,7 @@ function zeichnePortfolio(){
     const m = $('pf_schnell_meldung');
     if (m) m.innerHTML =
       `<p style="margin-top:10px;font-size:12.5px;color:${neu.length?'var(--long)':'var(--warn)'}">
-        ${neu.length ? neu.map(n=>esc(n.sym)).join(', ')+' eingetragen. Für den Alarm im Hintergrund: Reiter Sync → Depot kopieren und als Secret DEPOT_CODE hinterlegen.' : ''}
+        ${neu.length ? neu.map(n=>esc(n.sym)).join(', ')+' eingetragen. Für den Alarm im Hintergrund: Reiter Mehr, Geräte abgleichen, Depot kopieren und als Secret DEPOT_CODE hinterlegen.' : ''}
         ${fehler.length ? `<span style="color:var(--warn)">Nicht gelesen: ${fehler.map(esc).join(' · ')}</span>` : ''}</p>`;
   });
   const clear = $('pf_clear');
@@ -8231,7 +8255,7 @@ function depotSymAufloesen(sym){
 
 let _pfZuletzt = 0;
 function aktualisierePortfolioKurse(){
-  if ($('p3').hidden) return;
+  if ($('p17').hidden) return;
   // Nicht neu zeichnen, waehrend jemand tippt — sonst springt der Fokus aus dem Feld.
   const a = document.activeElement;
   if (a && a.tagName === 'INPUT') return;
@@ -8894,7 +8918,7 @@ function alarmRegelnBlock(){
    öffnet, liest: nichts. Und es stand nirgends, dass nach drei Alarmen der Tagesdeckel
    voll war — Bitcoin Cash kam deshalb nur in die App.
 
-   Diese Leiste steht deshalb ganz oben, auf der Startseite und unter Alarme, und
+   Diese Leiste steht deshalb ganz oben, auf der Startseite und unter Meldungen, und
    beantwortet drei Fragen auf einen Blick: Was ist heute gekommen? Wie steht es? Kann ich
    noch einsteigen? Dazu die Woche, damit „fünf Tage nichts" sofort nachprüfbar ist. */
 function nochEinstiegGrenze(w, minCrv){
@@ -9109,52 +9133,178 @@ document.addEventListener('click', e => {
   if (was === 'aus' && confirm('Not-Aus aufheben und neue Test-Trades wieder erlauben?')) return thLauf(() => thAbruf('/notaus', { an: false }));
   if (was === 'geklaert' && confirm('Hast du im Testnetz nachgesehen, dass dort keine Position ohne Stop offen ist?')) return thLauf(() => thAbruf('/geklaert', { geprueft: true }));
 });
-let ueFinger = 0;
-$('uebungsplatz').addEventListener('pointerdown', () => { ueFinger = Date.now(); });
-function zeichneUebung(){
-  const st = ueLade(), live = kfLive(), jetzt = Date.now();
-  const el = $('uebungsplatz');
-  // Waehrend ein Finger auf dem Bereich liegt, nicht neu zeichnen — sonst geht der Tipp verloren.
-  if (el && jetzt - ueFinger > 1200){
-    const neu = Uebung.html(st, KP, KP3, live, jetzt) + Uebung.kriterienHtml(KP3, { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) });
-    if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
-  }
-  zeichneTesthandel();
-  const an = Uebung.anstehend(st, KP, KP3, live, jetzt).filter(s => !s.zu), h = $('signalhinweis');
-  if (h) h.innerHTML = an.length ? `<button type="button" class="ue-h" data-kftab="6"><b>${an.length === 1 ? 'Ein Übungssignal wartet' : an.length + ' Übungssignale warten'}</b><span>Ansehen und entscheiden</span></button>` : '';
-}
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-ue]'); if (!b) return;
-  if (b.dataset.ue === 'reset'){ if (confirm('Übungskonto löschen und neu anfangen?')){ ueSpeichere(null); ueFinger = 0; zeichneUebung(); } return; }
+  if (b.dataset.ue === 'reset'){ if (confirm('Übungskonto löschen und neu anfangen?')){ ueSpeichere(null); zeichneApp(true); } return; }
   const st = ueLade(), live = kfLive(), jetzt = Date.now();
   // Beim Klick neu geprueft: zwischen Anzeige und Tipp kann der Kurs weggelaufen sein.
   const s = Uebung.anstehend(st, KP, KP3, live, jetzt).find(x => x.key === b.dataset.uek); if (!s) return;
   const neu = Uebung.entscheide(st, s, b.dataset.ue === 'ja', Number(b.dataset.uer), Uebung.stand(st, KP, KP3, live, jetzt).konto, jetzt);
   if (neu !== st) ueSpeichere(neu);
-  ueFinger = 0; zeichneUebung();
+  if (b.dataset.ue === 'ja') APP.teil = 'uebung';
+  zeichneApp(true);
 });
 let KF_MONAT = null;
 const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: Kalkulator.rechne, jetzt: Date.now(), monat: KF_MONAT });
-function zeichneLage(){
-  const el = $('lage'); if (!el) return;
-  // Aufgeklapptes bleibt beim Nachzeichnen offen, sonst klappt es alle paar Sekunden zu.
-  const offen = new Set([...el.querySelectorAll('.kf-c')].filter(c => c.querySelector('details[open]')).map(c => c.dataset.kfcoin));
-  el.innerHTML = Kurzfrist.lageHtml(KP, KP3, kfOpt()) || '<p class="leer">Die Paper-Phase ist gerade nicht erreichbar. Beim nächsten Laden kommt sie wieder.</p>';
-  offen.forEach(c => { const d = el.querySelector(`[data-kfcoin="${c}"] details`); if (d) d.open = true; });
+/* ============================================ APP-RAHMEN (26.12.)
+   Baut den Zustand fuer App.* zusammen und zeichnet immer nur den sichtbaren Bereich.
+   Neu gezeichnet wird nur bei Aenderung und nie, solange ein Finger auf der Seite liegt. */
+const APP = { coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', nur: null, finger: false, kerzen: {}, pkte: {} };
+const APP_SEITEN = { 0: 'start', 3: 'depot', 6: 'handeln', 8: 'verlauf', 13: 'coin', 14: 'mehr', 17: 'position' };
+const apRisiko = () => { const v = Number(byGet('desk.risiko')); return v >= 0.5 && v <= 2 ? v : 1; };
+function apDepot(){
+  const st = depotStand(); if (!st || !st.bew.length) return null;
+  const kurse = (S && S.gleichlauf && S.gleichlauf.k) || {};
+  const pos = st.bew.map(b => {
+    const pl = b.pos.plan, pk = planKurs(b), kurz = istKurzDirekt(b.pos) || istSchein(b.pos) || b.pos.hebel;
+    return { key: posSchluessel(b.pos), name: posName(b), basis: KERN_KURZ[_basisCoin(b.pos.sym) + 'USD'] || b.pos.sym, konto: b.pos.konto, menge: b.pos.menge, einstieg: b.pos.einstieg,
+      eur: st.inEuro(b, b.wert), gv: st.inEuro(b, b.gv), gvPct: b.gvPct, w: b.w, kurs: b.kurs, bar: istBar(b.pos), stop: pl && pl.stop,
+      // Hebelprodukte laufen nicht wie ihr Basiswert, deshalb kein Verlauf fuer sie.
+      scan: !kurz && b.row ? b.row.instrument : null, stopWeg: pl && pl.stop != null && pk ? Math.abs(pk - pl.stop) / pk * 100 : null, b };
+  });
+  const gv = pos.reduce((a, p) => a + (p.gv || 0), 0), einstand = st.bew.reduce((a, b) => a + (st.inEuro(b, b.einstand) || 0), 0);
+  const bewertet = pos.some(p => p.eur != null);
+  return { st, pos, wert: bewertet ? st.gesamt : null, gv: bewertet ? gv : null, gvPct: einstand > 0 ? gv / einstand * 100 : null, verlauf: App.depotVerlauf(pos, kurse) };
+}
+function apZuTun(d){
+  if (!d || !S || scanTot()) return [];
+  const l = [];
+  for (const p of d.pos){
+    let a = null; try { a = positionsAktion(p.b, d.st); } catch(e){ console.error(e); }
+    if (a && a.art !== 'halten') l.push({ key: p.key, sym: p.basis, name: p.name, text: a.titel, rang: a.dringend ? 0 : 1 });
+    else if (!p.bar && p.stopWeg != null && p.stopWeg < STOP_NAH_PCT) l.push({ key: p.key, sym: p.basis, name: p.name, text: `Stop ist nah, noch ${pctK(p.stopWeg)}`, rang: 2 });
+  }
+  return l.sort((a, b) => a.rang - b.rang);
+}
+function apZustand(){
+  const jetzt = Date.now(), live = {}, st = ueLade(), lk = kfLive(), d = apDepot();
+  for (const c of Object.keys(App.COINS)){ const e = L.get(c + 'USD'); if (e && e.p > 0) live[c] = e; }
+  const ue = Uebung.stand(st, KP, KP3, lk, jetzt), tag = t => new Date(t).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  return { jetzt, live, KP, KP3, depot: d, todo: apZuTun(d), geladen: !!S && !scanTot(),
+    ohneStop: d ? d.pos.filter(p => !p.bar && p.stopWeg == null && p.kurs != null && p.b.pos.ko == null).length : 0,
+    ueb: { ...ue, start: st.start }, anstehend: Uebung.anstehend(st, KP, KP3, lk, jetzt),
+    krit: { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) },
+    termine: ((S && S.makro && S.makro.termine) || []).filter(t => t.wirkung === 'High' && Date.parse(t.zeitpunkt) > jetzt).sort((a, b) => Date.parse(a.zeitpunkt) - Date.parse(b.zeitpunkt)).map(t => ({ titel: t.titel, land: t.land, wann: tag(Date.parse(t.zeitpunkt)) })),
+    wartet: !S && !APP.versucht,
+    alt: S && scanVeraltet() ? `Analyse ist ${altersText()} alt. Live-Kurse laufen weiter.` : '',
+    coin: APP.coin, raum: APP.raum, craum: APP.craum, typ: APP.typ, teil: APP.teil, vteil: APP.vteil, monat: KF_MONAT, risiko: apRisiko(), kerzenDa: !!APP.kerzen[APP.coin],
+    push: !!byGet('push_abo'), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
+}
+function apPunkte(x, was){
+  const jetzt = Date.now();
+  if (was === 'coin'){
+    const p = App.punkteAus(APP.kerzen[x.coin], x.craum); if (!p) return null;
+    const k = (x.live[x.coin] || {}).p, q = p[p.length - 1];
+    if (k > 0) p[p.length - 1] = { ...q, c: k, h: Math.max(q.h, k), l: Math.min(q.l, k) };
+    return p;
+  }
+  const tage = (r, n) => r.slice(-n).map((c, i, a) => ({ t: jetzt - (a.length - 1 - i) * 864e5, c }));
+  if (was === 'depot') return x.depot && x.depot.verlauf ? tage(x.depot.verlauf.reihe, { '1W': 8, '1M': 31, '3M': 90 }[x.raum] || 31) : null;
+  if (was === 'pos'){
+    const k = x.nur && x.nur.scan && S && S.gleichlauf && S.gleichlauf.k[x.nur.scan]; if (!k || !(x.nur.kurs > 0)) return null;
+    return tage(k.map(v => v * x.nur.kurs / k[k.length - 1]), 90);   // in die Waehrung der Position, damit Stop und Kaufkurs dazu passen
+  }
+  if (was === 'paper'){ let r = 0; return [{ t: null, c: 0 }].concat(((KP3 && KP3.trades) || []).map(t => ({ t: t.ausstieg_t, c: r += t.r }))); }
+}
+function apCharts(x, wurzel, finger){
+  let treffer = null;
+  wurzel.querySelectorAll('canvas[data-chart]').forEach(cv => {
+    const was = cv.dataset.chart, p = APP.pkte[was] = apPunkte(x, was); if (!p) return;
+    let linien = [], typ = 'linie';
+    if (was === 'coin'){
+      typ = x.typ; const l = Kurzfrist.lageCoin(x.coin, KP, KP3, (x.live[x.coin] || {}).p);
+      if (l && l.offen) linien = [{ p: l.offen.einstieg, t: 'Einstieg', f: '--accent' }, { p: l.offen.stop, t: 'Stop', f: '--bad' }];
+      else if (l && l.marke) linien = [{ p: l.marke, t: 'Auslöser', f: '--accent' }, { p: l.stop, t: 'Stop dann', f: '--bad' }];
+    }
+    if (was === 'pos') linien = [{ p: x.nur.einstieg, t: 'Kauf', f: '--accent' }, { p: x.nur.stop, t: 'Stop', f: '--bad' }];
+    const q = App.zeichneChart(cv, p, { typ, linien, finger: finger && finger.cv === cv ? finger.x : null, farbe: was === 'paper' ? '--accent' : null });
+    if (q) treffer = { q, erst: p[0] };
+  });
+  return treffer;
+}
+async function apKerzen(c){
+  const d = await ladeDetail(c + 'USD');
+  if (d && d.zeichnung && d.zeichnung !== APP.kerzen[c]){ APP.kerzen[c] = d.zeichnung; if (SEITE === 13 && APP.coin === c) zeichneApp(true); }
+}
+function zeichneApp(sofort){
+  const n = APP_SEITEN[SEITE]; if (!n || APP.finger || (n === 'position' && !APP.nur)) { if (n === 'position' && !APP.nur) $('p17').querySelector('.app').innerHTML = ''; return; }
+  const el = $('p' + SEITE).querySelector('.app'), x = apZustand();
+  if (n === 'handeln'){ const th = $('testhandel'); th.hidden = x.teil !== 'testnetz'; if (!th.hidden) zeichneTesthandel(); }
+  const neu = App[n](x), offen = new Set([...el.querySelectorAll('details[open]')].map(d => d.querySelector('summary').textContent));
+  // Aufgeklapptes wird nicht im Hintergrund zugezogen.
+  if (neu !== el._html && (sofort || !offen.size)){ el._html = neu; el.innerHTML = neu; el.querySelectorAll('details').forEach(d => { if (offen.has(d.querySelector('summary').textContent)) d.open = true; }); }
+  apCharts(x, el);
+  if (n === 'coin') apKerzen(x.coin);
 }
 let kfTakt = 0;
 function lageLive(){
-  if (Date.now() - kfTakt < 4000) return;
-  kfTakt = Date.now(); try { zeichneUebung(); } catch(e){ console.error('[Übung]', e); }
-  // Derselbe Live-Kurs wie im Markt, sonst staenden hier zwei verschiedene Kurse.
+  if (Date.now() - kfTakt < 2500) return;
+  kfTakt = Date.now();
+  // Derselbe Live-Kurs wie im Start, sonst staenden hier zwei verschiedene Kurse.
   const kl = $('kernlage'), kern = AKTIV && KERN_KURZ[AKTIV.instrument];
   if (kl && kern && !$('p2').hidden && !kl.querySelector('details[open]')) kl.innerHTML = Kurzfrist.coinHtml(kern, KP, KP3, kfOpt());
-  if ($('p0').hidden) return;
-  try { zeichneLage(); } catch(e){ console.error('[Lage]', e); }
+  try { zeichneApp(); } catch(e){ console.error('[App]', e); }
 }
+/* Eine Position allein: Kopf und Verlauf aus App.position, darunter nur ihre Karte. */
+function nurPosition(){
+  $('p17').toggleAttribute('data-nur', !!APP.nur);
+  if (!APP.nur) return;
+  for (const d of $('portfolio').children){ const an = d.dataset && d.dataset.pf === 'pos:' + APP.nur; d.classList.toggle('ap-nur', an); if (an && !d.open) d.open = true; }
+}
+new MutationObserver(nurPosition).observe($('portfolio'), { childList: true });
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-coin-auf],[data-seite],[data-seg],[data-raum],[data-typ],[data-pos],[data-profi],[data-hell]'); if (!b) return;
+  const d = b.dataset;
+  if (d.coinAuf){ APP.coin = d.coinAuf; zeigeTab(13); }
+  else if (d.pos != null){ APP.nur = d.pos; zeichnePortfolio(); nurPosition(); zeigeTab(17); }
+  else if (d.seite != null){
+    if (d.teil) APP.teil = d.teil;
+    if (d.seite === '17'){ APP.nur = null; zeichnePortfolio(); nurPosition(); }
+    zeigeTab(Number(d.seite));
+    if (d.eingabe){ const f = $('pf_schnell'); for (let k = f; k; k = k.parentElement) if (k.tagName === 'DETAILS') k.open = true; if (f) f.scrollIntoView({ block: 'center' }); }
+  }
+  else if (d.seg){ const [g, k] = d.seg.split(':'); if (g === 'handeln') APP.teil = k; else APP.vteil = k; zeichneApp(true); }
+  else if (d.raum){ const [g, k] = d.raum.split(':'); if (g === 'coin') APP.craum = k; else APP.raum = k; zeichneApp(true); }
+  else if (d.typ != null){ APP.typ = APP.typ === 'kerzen' ? 'linie' : 'kerzen'; zeichneApp(true); }
+  else if (d.profi) waehle(d.profi + 'USD');
+  else if (d.hell != null){ const hell = document.documentElement.dataset.theme !== 'light'; bySet('desk.hell', hell ? '1' : ''); farbschema(hell); zeichneApp(true); if (AKTIV) zeichneChartAnsicht(); }
+});
+function farbschema(hell){ if (hell) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme; document.querySelector('meta[name="theme-color"]').content = hell ? '#F3F5F8' : '#10151E'; }
+farbschema(byGet('desk.hell') === '1');
+document.addEventListener('input', e => {
+  if (!e.target.matches || !e.target.matches('[data-risiko]')) return;
+  bySet('desk.risiko', e.target.value);
+  // Nur die Zahlen tauschen, sonst verliert der Finger den Regler.
+  const w = document.createElement('div'); w.innerHTML = App.coin(apZustand());
+  for (const k of ['risiko', 'rechnung']) $('p13').querySelector(`[data-r="${k}"]`).innerHTML = w.querySelector(`[data-r="${k}"]`).innerHTML;
+});
+/* Finger auf dem Chart: Kurs und Zeit unter dem Finger zeigen. */
+let apWisch = null;
+function apScrub(e){
+  const cv = apWisch.cv, wurzel = cv.closest('.app'), t = apCharts(apZustand(), wurzel, { cv, x: e.clientX - cv.getBoundingClientRect().left });
+  if (!t) return;
+  const w = wurzel.querySelector('.gw strong'), z = wurzel.querySelector('.gw > span'), was = cv.dataset.chart;
+  if (!apWisch.alt) apWisch.alt = [w.textContent, z.textContent, z.className];
+  w.textContent = was === 'coin' ? App.usd(t.q.c) : was === 'paper' ? num(t.q.c, 2) + ' R' : was === 'pos' ? num(t.q.c) : App.eur(t.q.c);
+  z.className = ''; z.textContent = t.q.t ? new Date(t.q.t).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: 'short', ...(was === 'coin' && APP.craum !== '3M' && APP.craum !== 'Max' ? { hour: '2-digit', minute: '2-digit' } : {}) }) : 'Beginn';
+}
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('.app')) APP.finger = true;
+  if (e.target.matches && e.target.matches('canvas[data-chart]')){ apWisch = { cv: e.target }; try { e.target.setPointerCapture(e.pointerId); } catch(x){} apScrub(e); }
+});
+document.addEventListener('pointermove', e => { if (apWisch) apScrub(e); });
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => {
+  APP.finger = false;
+  if (!apWisch) return;
+  const wurzel = apWisch.cv.closest('.app'), alt = apWisch.alt; apWisch = null;
+  if (alt && wurzel){ const w = wurzel.querySelector('.gw strong'), z = wurzel.querySelector('.gw > span'); w.textContent = alt[0]; z.textContent = alt[1]; z.className = alt[2]; }
+  if (wurzel) apCharts(apZustand(), wurzel);
+});
+window.addEventListener('resize', () => { try { zeichneApp(); } catch(e){} });
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-kftab],[data-kfmonat],[data-kfoeffne],[data-kfchart]'); if (!t) return;
   if (t.dataset.kfchart){ waehle(t.dataset.kfchart + 'USD'); window.scrollTo(0, 0); return; }
+  if (t.dataset.kfmonat != null) setTimeout(() => zeichneApp(true));
   if (t.dataset.kftab != null){ zeigeTab(Number(t.dataset.kftab)); window.scrollTo(0, 0); return; }
   if (t.dataset.kfmonat != null){
     const jetzt = KF_MONAT || Kurzfrist.tagKey(Date.now()).slice(0, 7), [j, m] = jetzt.split('-').map(Number);
@@ -9198,7 +9348,7 @@ function zeichneAlarme(){
     <em>„Kaufen ab …"</em> sind Kandidaten mit dem Preis, ab dem es losgeht: dort gehört eine
     <strong>Limit-Order</strong> hin, dann brauchst du gar keinen Alarm (und zahlst bei Kraken
     0,40 % statt 0,80 %).</p>
-    <p>Der Reiter <strong>Markt</strong> ist etwas anderes: die vollständige Rangliste zum
+    <p>Der Bereich <strong>Start</strong> ist etwas anderes: die vollständige Rangliste zum
     Nachsehen. „Handelbar" heißt dort nur, dass das Setup gut genug ist — <strong>nicht</strong>,
     dass der Kurs schon am Einstieg steht. Kurz: <strong>Markt = lesen, Alarme = handeln.</strong></p>
     <p><strong>Es steht hier genau das, was im Markt <em>JETZT</em> zeigt — ${jetzt.length}
@@ -9281,8 +9431,8 @@ function zeichneAlarme(){
   // Der Reiter wird alle paar Sekunden neu gezeichnet: Aufgeklapptes bleibt offen.
   const vorher = $('alarme').querySelector('details.alt');
   const altOffen = vorher ? vorher.open : jetzt.length > 0;
-  $('alarme').innerHTML = Kurzfrist.testHtml(KP, KP3) + `<details class="mehr alt"${altOffen ? ' open' : ''}><summary>Altes Signalsystem (${jetzt.length ? jetzt.length + ' am Einstieg' : 'gerade nichts am Einstieg'}), nur Test</summary>${h}</details>` + pushBlock();
-  zeichneUebung();
+  $('alarme').innerHTML = pushBlock() + `<details class="mehr alt"${altOffen ? ' open' : ''}><summary>Altes Signalsystem (${jetzt.length ? jetzt.length + ' am Einstieg' : 'gerade nichts am Einstieg'}), nur Test</summary>${h}</details>`;
+  zeichneApp(true);
   $('alarme').querySelectorAll('[data-sym]').forEach(el=>
     el.addEventListener('click',()=>waehle(el.dataset.sym)));
   $('alarme').querySelectorAll('[data-kauf]').forEach(b=>b.addEventListener('click',e=>{
@@ -9807,7 +9957,7 @@ function lokaleAntwort(frage){
     // Vorher stand hier fest „das ist ein Einstiegsproblem" — auch bei 18 % Fehlstarts.
     const st = (PF.saetze || []).slice(0, 4);
     return (st.length ? st.join('\n\n') : `Über ${PF.abgeschlossen} abgeschlossene Signale.`)
-      + '\n\nAlle Zahlen stehen im Reiter Bilanz.';
+      + '\n\nAlle Zahlen stehen im Bereich Verlauf.';
   }
   if (/was.*(jetzt|gerade|kaufen|rein)|beste|chance|empfehl/.test(t)){
     const gut = (S?.gesamt||[]).filter(x=>x.handelbar).slice(0,3);
@@ -9820,7 +9970,7 @@ function lokaleAntwort(frage){
   }
   if (/portfolio|depot|positionen/.test(t)){
     const pos = ladePositionen();
-    if (!pos.length) return 'Im Depot steht noch nichts. Trag deine Positionen im Reiter Portfolio ein '
+    if (!pos.length) return 'Im Depot steht noch nichts. Trag deine Positionen im Bereich Depot ein '
       + 'oder benutz den Knopf „Gekauft — ins Depot" auf einer Signalkarte.';
     return pos.map(p=>{
       const b = bewertePosition(p);
@@ -9851,7 +10001,7 @@ function lokaleAntwort(frage){
       return 'Die nächsten wichtigen Termine:\n\n' + naechste.map(x =>
         `**${x.titel}** (${x.land}) — ${new Date(x.ts).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'})}`
       ).join('\n') + '\n\nNews gehen nicht in den Score ein. Sie ändern das Risiko, nicht die Richtung — '
-        + 'kurz vor so einem Termin macht man nichts Neues auf. Alles steht im Reiter News.';
+        + 'kurz vor so einem Termin macht man nichts Neues auf. Alles steht im Bereich Mehr, Termine.';
     }],
     [/verkauf|exit|aussteig|wann raus/, () => {
       const pos = ladePositionen();
@@ -10734,12 +10884,12 @@ function aktivitaetsKasten(){
 
 document.addEventListener('click', ev => {
   const li = ev.target.closest && ev.target.closest('.feed-l li[data-tab]');
-  if (li) zeigeTab(parseInt(li.dataset.tab, 10));
+  if (li) zeigeTab(({0:16, 6:15, 8:18})[li.dataset.tab] ?? parseInt(li.dataset.tab, 10));
 });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return;
   const li = ev.target.closest && ev.target.closest('.feed-l li[data-tab]');
-  if (li) zeigeTab(parseInt(li.dataset.tab, 10));
+  if (li) zeigeTab(({0:16, 6:15, 8:18})[li.dataset.tab] ?? parseInt(li.dataset.tab, 10));
 });
 function aktivitaetsLeiste(){
   const el = $('ticker'); if (!el) return;
@@ -10750,7 +10900,7 @@ function aktivitaetsLeiste(){
 }
 
 function zeichneBilanz(){
-  let h = `<details class="mehr alt"><summary>Altes Signalsystem: Auswertung der früheren Trades (Archiv)</summary>` + laborKasten();
+  let h = `<details class="mehr alt" open><summary>Altes Signalsystem: Auswertung der früheren Trades (Archiv)</summary>` + laborKasten();
   h += sicherText(diagnoseKasten);
   h += bilanzKasten();
   h += sicherText(wasFunktioniertKasten);
@@ -10762,7 +10912,7 @@ function zeichneBilanz(){
     <p>Die Bilanz entsteht im Tageslauf aus der Wachliste. Solange kein Signal
     abgeschlossen ist, gibt es hier nichts zu zeigen — und dann steht hier nichts,
     statt einer geschoenten Null.</p></div>`;
-  $('bilanz').innerHTML = Kurzfrist.bilanzHtml(KP, KP3, kfOpt()) + h + '</details>';
+  $('bilanz').innerHTML = h + '</details>';
 }
 
 /* Wissensbank: kurze Karten zu den Begriffen, die die App benutzt. Keine Statistik-
@@ -11026,7 +11176,7 @@ function dtKrypto(w){
       <p><strong>Kosten:</strong> ${esc(st.kosten || '')}.</p>
       ${st.tor ? `<p><strong>Lohnt-sich-Tor:</strong> ${esc(st.tor)}.</p>` : ''}
       <p><strong>Status:</strong> ${esc(st.status || '')}. Gold: ${esc((w.studie && w.studie.gold && w.studie.gold.status) || '')}.</p>
-      <p style="font-family:'Barlow Semi Condensed',sans-serif;font-size:11px">${esc(st.doc || '')}</p></details>`;
+      <p style="font-family:Figtree,sans-serif;font-size:11px">${esc(st.doc || '')}</p></details>`;
   return h;
 }
 
@@ -11650,12 +11800,12 @@ function dtCanvas(cv, alle, fertigN, linien, emaReihe, tf, baender){
     if (!(y2 > y1)) continue;
     ctx.fillStyle = dtFarbe('--accent'); ctx.globalAlpha = .07;
     ctx.fillRect(M.l, y1, W - M.l - M.r, y2 - y1); ctx.globalAlpha = 1;
-    ctx.fillStyle = dtFarbe('--accent'); ctx.globalAlpha = .75; ctx.font = '9.5px "Barlow Semi Condensed",sans-serif';
+    ctx.fillStyle = dtFarbe('--accent'); ctx.globalAlpha = .75; ctx.font = '9.5px Figtree,sans-serif';
     ctx.textBaseline = 'top'; ctx.fillText(b.lab, M.l + 4, y1 + 2); ctx.globalAlpha = 1;
   }
   const x = i => M.l + i * sw + sw / 2;
   const cGrid = dtFarbe('--grid'), cInk3 = dtFarbe('--ink-3'), cUp = dtFarbe('--long'), cDn = dtFarbe('--bad');
-  ctx.font = '10px "Barlow Semi Condensed",sans-serif'; ctx.textBaseline = 'middle';
+  ctx.font = '10px Figtree,sans-serif'; ctx.textBaseline = 'middle';
   for (let g = 0; g <= 4; g++){
     const pr = lo + (hi - lo) * g / 4, yy = y(pr);
     ctx.strokeStyle = cGrid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(M.l, yy); ctx.lineTo(W - M.r, yy); ctx.stroke();
@@ -11681,7 +11831,7 @@ function dtCanvas(cv, alle, fertigN, linien, emaReihe, tf, baender){
     ctx.stroke(); ctx.globalAlpha = 1;
     const eEnde = emaReihe[a0 + n - 1];
     if (eEnde != null && eEnde <= hi && eEnde >= lo){
-      ctx.fillStyle = dtFarbe('--ink-3'); ctx.font = '9.5px "Barlow Semi Condensed",sans-serif'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = dtFarbe('--ink-3'); ctx.font = '9.5px Figtree,sans-serif'; ctx.textBaseline = 'bottom';
       ctx.fillText(`EMA 200 (${DT_TF_NAME[tf] || tf})`, Math.max(M.l + 2, x(n - 1) - 110), y(eEnde) - 3);
       ctx.textBaseline = 'alphabetic';
     }
@@ -11708,10 +11858,10 @@ function dtCanvas(cv, alle, fertigN, linien, emaReihe, tf, baender){
     ctx.setLineDash([]);
     const ty = Math.min(H - M.b, mk.ty ?? mk.yy);
     ctx.fillStyle = dtFarbe('--bg'); ctx.globalAlpha = .85; ctx.fillRect(W - M.r + 1, ty - 7, M.r - 2, 14); ctx.globalAlpha = 1;
-    ctx.fillStyle = mk.col; ctx.font = '9.5px "Barlow Semi Condensed",sans-serif';
+    ctx.fillStyle = mk.col; ctx.font = '9.5px Figtree,sans-serif';
     ctx.fillText(mk.lab.slice(0, 13), W - M.r + 4, ty);
   }
-  ctx.font = '10px "Barlow Semi Condensed",sans-serif';
+  ctx.font = '10px Figtree,sans-serif';
   let oben = M.t + 8, unten = H - M.b - 8;
   for (const [lab, pr, col] of rand){
     const aufw = pr > hi; ctx.fillStyle = dtFarbe(col);
@@ -11720,7 +11870,7 @@ function dtCanvas(cv, alle, fertigN, linien, emaReihe, tf, baender){
   }
   const last = v[v.length - 1][4], yl = y(last);
   ctx.fillStyle = dtFarbe('--ink'); ctx.fillRect(W - M.r + 1, yl - 8, M.r - 2, 16);
-  ctx.fillStyle = dtFarbe('--bg'); ctx.font = '600 10px "Barlow Semi Condensed",sans-serif';
+  ctx.fillStyle = dtFarbe('--bg'); ctx.font = '600 10px Figtree,sans-serif';
   ctx.fillText(num(last), W - M.r + 4, yl);
 }
 function dtWahlListe(){
@@ -12209,7 +12359,7 @@ function zeichneDaytrading(){
         <div class="rowx"><span class="lab">Studie</span><span class="val">${esc(s.titel)}</span></div>
         <div class="rowx"><span class="lab">Zeitraum</span><span class="val">${esc(s.zeitraum)}</span></div>
         <div class="rowx"><span class="lab">Ergebnis</span><span class="val">${esc(s.ergebnis)}</span></div>
-        <div class="rowx"><span class="lab">Beleg</span><span class="val" style="font-family:'Barlow Semi Condensed',sans-serif;font-size:11px">${esc(s.doc)}</span></div>
+        <div class="rowx"><span class="lab">Beleg</span><span class="val" style="font-family:Figtree,sans-serif;font-size:11px">${esc(s.doc)}</span></div>
       </div>`;
     }
   }
@@ -12338,7 +12488,7 @@ function start(){
   $('daytrading').innerHTML = `<p class="leer">Stand wird geladen …</p>`;
   depotAusLink();
   const t = parseInt((location.hash||'').replace('#',''), 10);
-  zeigeTab(isFinite(t) && t>=0 && t<TABS.length ? t : 0);
+  zeigeTab(isFinite(t) && t>=0 && t<TABS.length && t !== 13 ? t : 0, true);
   ladeScan();
   // Der Scan wird alle zehn Minuten neu gebaut. Alle fuenf Minuten nachsehen kostet
   // nichts und erspart das manuelle Neuladen.

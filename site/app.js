@@ -1,0 +1,236 @@
+/* App-Oberflaeche (26.12.2026): Start, Handeln, Depot, Verlauf, Mehr und die Coin-Seite.
+
+   Reine Funktionen: ein Zustand x rein, HTML raus. Rechnen tun Kurzfrist, Uebung und
+   Kalkulator; hier wird nur gezeigt. Verdrahtet wird im Template (App-Rahmen). */
+const App = (() => {
+  const F = typeof Kurzfrist !== 'undefined' ? Kurzfrist : require('./kurzfrist.js');
+  const U = typeof Uebung !== 'undefined' ? Uebung : require('./uebung.js');
+  const K = typeof Kalkulator !== 'undefined' ? Kalkulator : require('./kalkulator.js');
+  const COINS = { BTC: ['Bitcoin', '₿', '#F7931A'], ETH: ['Ethereum', 'Ξ', '#7C8FF0'], SOL: ['Solana', 'S', '#19C39A'] };
+  const H4 = 4 * 3600e3;
+  const RAUM = { '1T': ['M15', 96], '1W': ['H1', 168], '1M': ['H4', 180], '3M': ['D1', 90], Max: ['D1', 400] };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ok = v => typeof v === 'number' && isFinite(v);
+  const z = (v, d) => ok(v) ? v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+  const preis = v => !ok(v) ? '—' : z(v, Math.abs(v) >= 10000 ? 0 : Math.abs(v) >= 1 ? 2 : 4);
+  const usd = v => preis(v) + ' $';
+  const eur = (v, d) => ok(v) ? z(v, d == null ? 2 : d) + ' €' : '—';
+  const mit = (v, d, e) => ok(v) ? (v > 0 ? '+' : v < 0 ? '−' : '') + z(Math.abs(v), d) + e : '—';
+  const proz = v => mit(v, 2, ' %');
+  const farbe = v => v > 0 ? 'plus' : v < 0 ? 'minus' : '';
+  const uhr = t => new Date(t).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+  const naechste = jetzt => (Math.floor(jetzt / H4) + 1) * H4;
+  const dauer = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} Std. ${m % 60} Min.` : `${m} Min.`; };
+
+  const I = {   // Strich-Symbole, 24er Raster
+    rechts: 'M9 5l7 7-7 7', zurueck: 'M15 5l-7 7 7 7', glocke: 'M6 16v-5a6 6 0 1 1 12 0v5l2 2H4zM10 21h4', plus: 'M12 5v14M5 12h14', schild: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z',
+    kerzen: 'M7 4v16M4 8h6v7H4zM17 3v18M14 7h6v6h-6z', chart: 'M4 20V4M4 20h16M8 15l4-5 3 3 5-7', lupe: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.500 16.500L21 21', buch: 'M4 5c3-1.500 6-1 8 1 2-2 5-2.500 8-1v14c-3-1.500-6-1-8 1-2-2-5-2.500-8-1zM12 6v14',
+    news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7', chat: 'M4 5h16v11H9l-5 4z', sync: 'M4 12a8 8 0 0 1 14-5l2 2M20 5v4h-4M20 12a8 8 0 0 1-14 5l-2-2M4 19v-4h4',
+    system: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4.500v5M6 14.500v5', liste: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', archiv: 'M4 5h16v4H4zM6 9v10h12V9M10 13h4', depot: 'M4 8h16v11H4zM9 8V5h6v3', ok: 'M5 12.500l4.500 4.500L19 7' };
+  const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+  function marke(sym, name) {
+    const c = COINS[sym]; if (c) return `<span class="mk" style="--m:${c[2]}" aria-hidden="true">${c[1]}</span>`;
+    let h = 0; for (const b of String(sym)) h = (h * 31 + b.charCodeAt(0)) % 360;
+    return `<span class="mk" style="--m:hsl(${h} 45% 52%)" aria-hidden="true">${esc(String(name || sym).slice(0, 1).toUpperCase())}</span>`;
+  }
+
+  function funke(werte, b, h) {
+    const w = (werte || []).filter(ok); if (w.length < 2) return '<span></span>';
+    const lo = Math.min(...w), sp = Math.max(...w) - lo || 1;
+    const p = w.map((v, i) => `${(i / (w.length - 1) * b).toFixed(1)} ${(h - 2 - (v - lo) / sp * (h - 4)).toFixed(1)}`);
+    return `<svg class="funke ${w[w.length - 1] >= w[0] ? 'plus' : 'minus'}" viewBox="0 0 ${b} ${h}" aria-hidden="true"><path d="M${p.join('L')}"/></svg>`;
+  }
+
+  /* Wert der HEUTIGEN Positionen ueber die letzten 90 Tage. Werte ohne Verlauf gehen mit dem
+     heutigen Wert ein. Das ist kein Kontoverlauf: Kaeufe und Verkaeufe kennt die App nicht. */
+  function depotVerlauf(pos, verlauf) {
+    const n = Math.max(0, ...pos.map(p => (verlauf[p.scan] || []).length)); if (n < 2) return null;
+    const mitV = pos.filter(p => (verlauf[p.scan] || []).length === n && p.eur > 0), rest = pos.filter(p => !mitV.includes(p)).reduce((a, p) => a + (p.eur || 0), 0);
+    if (!mitV.length) return null;
+    const reihe = []; for (let i = 0; i < n; i++) reihe.push(rest + mitV.reduce((a, p) => { const k = verlauf[p.scan]; return a + p.eur * k[i] / k[n - 1]; }, 0));
+    return { reihe, ohne: pos.length - mitV.length };
+  }
+
+  /* Die vier Bedingungen eines Signals, einmal fuer alle Bildschirme. */
+  function schritte(l) {
+    if (!l) return [];
+    const x = l.x, vol = x.volumen_noetig > 0 ? x.volumen_letzte / x.volumen_noetig * 1.5 : null, auf = l.s === 1;
+    if (!l.s) return [{ ok: false, t: '4-Stunden-Trend', w: 'unklar' }, { ok: false, t: 'Tagestrend', w: '—' }, { ok: false, t: 'Ausbruch', w: '—' }, { ok: false, t: 'Volumen', w: '—' }];
+    return [{ ok: true, t: '4-Stunden-Trend', w: auf ? 'steigt' : 'fällt' }, { ok: l.tag === true, t: 'Tagestrend', w: l.tag == null ? '—' : l.tag ? 'passt' : 'dagegen' },
+      { ok: false, t: 'Ausbruch', w: l.ueber ? `Schluss ${l.schluss ? uhr(l.schluss) : ''} zählt` : `noch ${z(l.abstand, 1)} %` },
+      { ok: false, t: 'Volumen', w: vol == null ? '—' : `${z(vol, 1)} von 1,5` }];
+  }
+  const lage = (x, c) => F.lageCoin(c, x.KP, x.KP3, (x.live[c] || {}).p);
+
+  function coinZeile(x, c) {
+    const l = lage(x, c); if (!l) return '';
+    const pct = (x.live[c] || {}).pct, unter = l.offen ? 'Test-Position offen' : !l.s ? 'keine klare Richtung' : l.ueber ? 'am Auslöser' : `${z(l.abstand, 1)} % bis ${l.s === 1 ? 'Long' : 'Short'}`;
+    return `<button type="button" class="zl" data-coin-auf="${c}">${marke(c)}<span class="zl-n"><b>${COINS[c][0]}</b><small>${unter}</small></span>${funke((l.x.kerzen || []).map(k => k[4]), 64, 30)}<span class="zl-w"><b>${usd(l.kurs)}</b><small class="${farbe(pct)}">${proz(pct)}</small></span></button>`;
+  }
+
+  /* Alte oder fehlende Signaldaten muessen auffallen: sonst sieht Stillstand wie Ruhe aus. */
+  function warnung(x) {
+    const q = x.KP3 || x.KP, l = [];
+    if (!q) l.push('Die Signaldaten sind gerade nicht erreichbar.');
+    else {
+      const alt = x.jetzt - Date.parse(q.stand);
+      if (!(alt < 90 * 60000)) l.push(isFinite(alt) ? `Die Signale sind ${dauer(alt)} alt. Bis neue da sind, zählt hier nichts.` : 'Der Stand der Signale ist unbekannt.');
+      if ((q.fehler || []).length) l.push('Beim letzten Signal-Lauf fehlten Daten: ' + q.fehler.join(', '));
+    }
+    if (x.alt) l.push(x.alt);
+    return l.map(t => `<p class="hin">${esc(t)}</p>`).join('');
+  }
+
+  function signalKarte(x) {
+    const an = x.anstehend.filter(s => !s.zu);
+    if (an.length) return `<button type="button" class="hk an" data-seite="6" data-teil="signale"><small>Neues Übungssignal</small><b>${COINS[an[0].coin][0]} ${an[0].seite === 1 ? 'Long' : 'Short'}</b><span>Ansehen und entscheiden</span>${icon('rechts')}</button>`;
+    const ls = Object.keys(COINS).map(c => lage(x, c)).filter(Boolean), auf = ls.find(l => l.offen);
+    if (auf) { const o = auf.offen, r = o.seite * (auf.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start);
+      return `<button type="button" class="hk" data-coin-auf="${auf.coin}"><small>Test-Position läuft</small><b>${auf.name} ${o.seite === 1 ? 'Long' : 'Short'} <em class="${farbe(r)}">${mit(r, 2, ' R')}</em></b><span>Stop bei ${usd(o.stop)}</span>${icon('rechts')}</button>`; }
+    const n = ls.filter(l => l.abstand != null).sort((a, b) => a.abstand - b.abstand)[0];
+    if (!n) return `<div class="hk"><small>Nächstes Signal</small><b>Gerade keins in Sicht</b><span>Kein Coin hat eine klare Richtung.</span></div>`;
+    const weg = Math.max(4, Math.min(100, 100 - n.abstand / (n.stopPct || 5) * 100));
+    return `<button type="button" class="hk" data-coin-auf="${n.coin}"><small>Nächstes mögliches Signal</small><b>${n.name} ${n.s === 1 ? 'Long' : 'Short'}</b>
+      <span class="balken"><i style="width:${n.ueber ? 100 : weg.toFixed(0)}%"></i></span><span>${n.ueber ? 'Am Auslöser' : `Noch ${z(n.abstand, 1)} %`}<u>Entscheidung in ${dauer(naechste(x.jetzt) - x.jetzt)}</u></span>${icon('rechts')}</button>`;
+  }
+
+  const kopfWert = (titel, wert, zusatz) => `<div class="gw"><small>${titel}</small><strong>${wert}</strong>${zusatz}</div>`;
+  const abschnitt = (t, inhalt, link) => `<section class="ab"><header><h2>${t}</h2>${link || ''}</header>${inhalt}</section>`;
+  const segment = (gruppe, wahl, teile) => `<div class="seg" role="tablist">${teile.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === wahl}" data-seg="${gruppe}:${k}">${t}</button>`).join('')}</div>`;
+
+  function vermoegen(x) {
+    const d = x.depot;
+    if (!d || !d.pos.length) return `<div class="leerk"><b>Trag dein Depot ein</b><p>Dann siehst du hier dein Vermögen, den Verlauf und Warnungen zu jedem Wert.</p><button type="button" class="kn" data-seite="17" data-eingabe="1">Positionen eintragen</button></div>`;
+    const seit = { '1W': '1 Woche', '1M': '1 Monat', '3M': '3 Monaten' }[x.raum], v = d.verlauf, r = v ? v.reihe.slice(-({ '1W': 8, '1M': 31, '3M': 90 }[x.raum] || 31)) : null, diff = r ? d.wert - r[0] : null;
+    return `${kopfWert('Vermögen', eur(d.wert), `<span class="${farbe(diff)}">${diff == null ? '' : `${mit(diff, 2, ' €')} (${mit(diff / r[0] * 100, 1, ' %')}) in ${seit}`}</span>`)}
+      ${r ? `<canvas class="gch" data-chart="depot" height="150" aria-label="Verlauf der heutigen Positionen"></canvas>${raumWahl('depot', x.raum, ['1W', '1M', '3M'])}` : ''}`;
+  }
+  const raumWahl = (g, wahl, l) => `<div class="rw">${l.map(r => `<button type="button" aria-pressed="${r === wahl}" data-raum="${g}:${r}">${r}</button>`).join('')}</div>`;
+
+  function start(x) {
+    const s = F.statistik((x.KP3 || {}).trades), u = x.ueb;
+    return `<div class="sp"><div class="haupt">${vermoegen(x)}</div><div class="neben">
+      ${x.wartet ? '' : warnung(x)}${signalKarte(x)}
+      ${abschnitt('Coins', `<div class="li">${Object.keys(COINS).map(c => coinZeile(x, c)).join('')}</div>`)}
+      <div class="zwei"><button type="button" class="ka2" data-seite="6" data-teil="uebung"><small>Übungskonto</small><b>${eur(u.konto)}</b><span class="${farbe(u.konto - u.start)}">${u.konto === u.start ? 'Startkapital' : mit(u.konto - u.start, 2, ' €')}</span></button>
+        <button type="button" class="ka2" data-seite="8"><small>Teststrategie</small><b class="${farbe(s.summe)}">${s.n ? mit(s.summe, 2, ' R') : '—'}</b><span>${s.n} von 30 Trades</span></button></div>
+      ${x.todo.length ? abschnitt('Zu tun im Depot', `<div class="li">${x.todo.slice(0, 3).map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : ''}
+      ${x.termine.length ? abschnitt('Wichtige Termine', `<div class="li">${x.termine.slice(0, 3).map(t => `<div class="zl"><span class="tm">${esc(t.wann)}</span><span class="zl-n"><b>${esc(t.titel)}</b><small>${esc(t.land)}</small></span></div>`).join('')}</div>`) : ''}
+      </div></div>`;
+  }
+
+  function coin(x) {
+    const c = x.coin, l = lage(x, c); if (!l) return `<div class="leerk"><b>Keine Daten</b><p>Die Kurse für diesen Coin sind gerade nicht erreichbar.</p></div>`;
+    const pct = (x.live[c] || {}).pct, st = schritte(l), n = st.filter(s => s.ok).length, o = l.offen, wort = l.s === 1 ? 'Long' : 'Short', ks = x.kerzenDa;
+    const g = l.marke && !o ? K.rechne({ kapital: x.ueb.konto, risikoPct: x.risiko, einstieg: l.marke, stop: l.stop, richtung: l.s === 1 ? 'long' : 'short', annahmen: { maxHebel: 3 } }) : null;
+    return `<div class="sp"><div class="haupt"><div class="ck">${marke(c)}<div class="gw"><small>Live-Kurs</small><strong>${usd(l.kurs)}</strong><span class="${farbe(pct)}">${proz(pct)} in 24 Std.</span></div>
+        <button type="button" class="rund" data-typ aria-label="${x.typ === 'kerzen' ? 'Als Linie zeigen' : 'Als Kerzen zeigen'}">${icon(x.typ === 'kerzen' ? 'chart' : 'kerzen')}</button></div>
+      ${ks ? '<canvas class="gch gross" data-chart="coin" height="300"></canvas>' : '<div class="gch gross laedt">Chart lädt</div>'}${raumWahl('coin', x.craum, Object.keys(RAUM))}</div>
+      <div class="neben">${warnung(x)}${o ? `<div class="ka3"><h2>Test-Position</h2><dl><dt>Einstieg</dt><dd>${usd(o.einstieg)}</dd><dt>Stop</dt><dd>${usd(o.stop)}</dd><dt>Stand</dt><dd class="${farbe(o.seite * (l.kurs - o.einstieg))}">${mit(o.seite * (l.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start), 2, ' R')}</dd></dl></div>` : ''}
+      <div class="ka3"><header><h2>Signal-Check</h2><b class="zahl">${n}/4</b></header><ol class="st">${st.map(s => `<li class="${s.ok ? 'an' : ''}"><i>${s.ok ? icon('ok') : ''}</i><span>${s.t}</span><b>${s.w}</b></li>`).join('')}</ol>
+        <p class="kl">${l.s ? `Erst wenn alle vier stimmen, entsteht ein Test-Signal. Entscheidung am Ende der 4-Stunden-Kerze um ${uhr(naechste(x.jetzt))} Uhr.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
+      ${g ? `<div class="ka3"><header><h2>So sähe der Trade aus</h2><span class="ri ${l.s === 1 ? 'plus' : 'minus'}">${wort}</span></header>
+        <div class="dr"><div><small>Auslöser</small><b>${usd(l.marke)}</b></div><div><small>Stop</small><b class="minus">${usd(l.stop)}</b></div><div><small>Abstand</small><b>${z(l.stopPct, 1)} %</b></div></div>
+        <label class="rg">Risiko <output data-r="risiko">${z(x.risiko, 1)} %</output><input type="range" min="0.5" max="2" step="0.5" value="${x.risiko}" data-risiko aria-label="Risiko je Trade in Prozent"></label>
+        <dl data-r="rechnung">${rechnung(g)}</dl><p class="kl">Gerechnet mit ${eur(x.ueb.konto, 0)} Spielgeld und den Gebühren von Bybit EU. Kein Kaufrat.</p></div>` : ''}
+      <button type="button" class="kn zweit" data-profi="${c}">Profi-Chart und Analyse</button></div></div>`;
+  }
+  const rechnung = g => `<dt>Einsatz</dt><dd>${eur(g.positionEur, 0)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${eur(g.verlustStopEur)}</dd><dt>davon Gebühren</dt><dd>${eur(g.verlustStopEur * g.kostenAnteilR)}</dd><dt>Hebel</dt><dd>${g.geliehenEur > 0 ? z(g.hebel, 1) + 'x, geliehen' : 'keiner'}</dd>`;
+
+  function handeln(x) {
+    const teil = x.teil, seg = segment('handeln', teil, [['signale', 'Signale'], ['uebung', 'Übung'], ['testnetz', 'Testnetz'], ['echt', 'Echtgeld']]);
+    let h = '';
+    if (teil === 'signale') {
+      const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3)).join('');
+      if (!an.length) h += `<div class="uh"><small>Nächste Entscheidung</small><strong>${dauer(naechste(x.jetzt) - x.jetzt)}</strong><span>um ${uhr(naechste(x.jetzt))} Uhr, am Ende der 4-Stunden-Kerze</span></div>`;
+      h += `<div class="ti">${Object.keys(COINS).map(c => { const l = lage(x, c); if (!l) return ''; const st = schritte(l);
+        return `<button type="button" class="tk" data-coin-auf="${c}"><header>${marke(c)}<b>${l.name}</b><span class="ri">${l.offen ? 'Position offen' : l.s ? `${st.filter(q => q.ok).length} von 4 für ${l.s === 1 ? 'Long' : 'Short'}` : 'kein Trend'}</span></header>
+          <div class="tk-b">${st.map(s => `<span class="${s.ok ? 'an' : ''}"><i></i><small>${s.t.replace('4-Stunden-Trend', '4-Std.-Trend')}</small><b>${s.w}</b></span>`).join('')}</div></button>`; }).join('')}</div>`;
+    } else if (teil === 'uebung') {
+      const u = x.ueb, d = u.konto - u.start;
+      h = `${kopfWert('Übungskonto', eur(u.konto), `<span class="${farbe(d)}">${d ? `${mit(d, 2, ' €')} (${mit(d / u.start * 100, 1, ' %')})` : 'Startkapital, reines Spielgeld'}</span>`)}
+        ${u.zeilen.length ? `<div class="li">${u.zeilen.slice().reverse().map(w => `<div class="zl">${marke(w.coin)}<span class="zl-n"><b>${COINS[w.coin][0]} ${w.seite === 1 ? 'Long' : 'Short'}</b><small>${w.art === 'nein' ? 'abgelehnt' : w.art === 'offen' ? `offen, ${z(w.risikoPct, 1)} % Risiko` : 'beendet'}</small></span><span class="zl-w"><b class="${farbe(w.art === 'nein' ? w.r : w.eur)}">${w.art === 'nein' ? (w.r == null ? 'läuft' : `wäre ${mit(w.r, 2, ' R')}`) : w.eur == null ? '—' : mit(w.eur, 2, ' €')}</b></span></div>`).join('')}</div><button type="button" class="kn text" data-ue="reset">Übungskonto neu starten</button>`
+          : `<div class="leerk"><b>Noch keine Trades</b><p>Sobald ein Signal kommt, kannst du es hier mit Spielgeld annehmen oder ablehnen. Das Konto rechnet Gebühren und Zinsen wie bei Bybit ab.</p><button type="button" class="kn" data-seg="handeln:signale">Zu den Signalen</button></div>`}`;
+    } else if (teil === 'echt') {
+      const l = U.kriterien(x.KP3, x.krit), n = l.filter(k => k.ok).length;
+      h = `<div class="uh"><small>Bis zum ersten echten Trade</small><strong>${n} von ${l.length}</strong><span class="balken"><i style="width:${n / l.length * 100}%"></i></span></div>
+        <ol class="st gr">${l.map(k => `<li class="${k.ok ? 'an' : ''}"><i>${k.ok ? icon('ok') : ''}</i><span>${k.t}</span><b>${k.w}</b></li>`).join('')}</ol>
+        <p class="kl">Echtgeld bleibt gesperrt, bis alle Punkte stehen und du ausdrücklich zustimmst. Auch dann ist ein Gewinn nicht sicher.</p>`;
+    }
+    return seg + `<div class="teil" data-t="${teil}">${teil === 'signale' && !x.wartet ? warnung(x) : ''}${h}</div>`;
+  }
+
+  function depot(x) {
+    const d = x.depot; if (!d || !d.pos.length) return vermoegen(x);
+    const p = d.pos.slice().sort((a, b) => (b.eur || 0) - (a.eur || 0)), top = p.slice(0, 5), rest = p.slice(5).reduce((a, q) => a + (q.eur || 0), 0);
+    const F5 = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)', 'var(--g5)'];
+    return `<div class="sp"><div class="haupt">${kopfWert('Depotwert', eur(d.wert), `<span class="${farbe(d.gv)}">${mit(d.gv, 2, ' €')} seit Kauf${ok(d.gvPct) ? ` (${mit(d.gvPct, 1, ' %')})` : ''}</span>`)}
+      ${d.verlauf ? `<canvas class="gch" data-chart="depot" height="150"></canvas>${raumWahl('depot', x.raum, ['1W', '1M', '3M'])}<p class="kl">Verlauf deiner heutigen Positionen, ohne frühere Käufe und Verkäufe.</p>` : ''}
+      ${ok(d.wert) ? `<div class="vt">${top.map((q, i) => `<i style="width:${(q.eur / d.wert * 100).toFixed(2)}%;background:${F5[i]}"></i>`).join('')}${rest > 0 ? `<i style="width:${(rest / d.wert * 100).toFixed(2)}%;background:var(--g6)"></i>` : ''}</div>
+      <ul class="vl">${top.map((q, i) => `<li><i style="background:${F5[i]}"></i>${esc(q.name)}<b>${z(q.eur / d.wert * 100, 0)} %</b></li>`).join('')}${rest > 0 ? `<li><i style="background:var(--g6)"></i>Rest<b>${z(rest / d.wert * 100, 0)} %</b></li>` : ''}</ul>` : ''}</div>
+      <div class="neben">${x.todo.length ? abschnitt(`Zu tun`, `<div class="li">${x.todo.map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : !x.geladen ? '<div class="gut offen"><span><b>Prüfung läuft noch</b><small>Ohne frische Analyse gibt es keine Entwarnung.</small></span></div>'
+        : `<div class="gut${x.ohneStop ? ' offen' : ''}">${x.ohneStop ? icon('schild') : icon('ok')}<span><b>${x.ohneStop ? `${x.ohneStop === 1 ? 'Eine Position hat' : x.ohneStop + ' Positionen haben'} keinen Stop` : 'Nichts zu tun'}</b><small>${x.ohneStop ? 'Dort kann die App dich nicht warnen, wenn es eng wird.' : 'Kein Stop gerissen, kein Ziel erreicht.'}</small></span></div>`}
+      ${abschnitt('Positionen', `<div class="li">${p.map(q => `<button type="button" class="zl" data-pos="${esc(q.key)}">${marke(q.basis, q.name)}<span class="zl-n"><b>${esc(q.name)}</b><small>${esc(q.konto || 'ohne Konto')}${q.stopWeg != null ? `, Stop ${z(q.stopWeg, 1)} % weg` : ''}</small></span><span class="zl-w"><b>${eur(q.eur, q.eur < 100 ? 2 : 0)}</b><small class="${farbe(q.gvPct)}">${mit(q.gvPct, 1, ' %')}</small></span></button>`).join('')}</div>`, `<button type="button" class="rund" data-seite="17" data-eingabe="1" aria-label="Position hinzufügen">${icon('plus')}</button>`)}
+      <button type="button" class="kn zweit" data-seite="17">Bybit verbinden und Details</button></div></div>`;
+  }
+
+  function position(x) {
+    const q = x.nur; if (!q) return '';
+    const w = v => ok(v) ? preis(v) + (q.w === 'EUR' ? ' €' : q.w === 'USDT' ? ' USDT' : ' $') : '—';
+    return `<div class="ck">${marke(q.basis, q.name)}<div class="gw"><small>${esc(q.name)}</small><strong>${eur(q.eur)}</strong><span class="${farbe(q.gv)}">${mit(q.gv, 2, ' €')}${ok(q.gvPct) ? ` (${mit(q.gvPct, 1, ' %')})` : ''} seit Kauf</span></div></div>
+      ${q.scan ? '<canvas class="gch" data-chart="pos" height="170" aria-label="Kursverlauf über drei Monate"></canvas><p class="kl">Kurs der letzten drei Monate</p>' : ''}
+      <div class="ti4"><div><small>Kurs</small><b>${w(q.kurs)}</b></div><div><small>Kaufkurs</small><b>${w(q.einstieg)}</b></div><div><small>Menge</small><b>${ok(q.menge) ? q.menge.toLocaleString('de-DE', { maximumFractionDigits: 6 }) : '—'}</b></div><div><small>Stop</small><b>${q.stop != null ? w(q.stop) : 'keiner'}</b></div></div>`;
+  }
+
+  function verlauf(x) {
+    const v3 = F.statistik((x.KP3 || {}).trades), f3 = F.statistik((x.KP3 || {}).trades, 'r_futures'), alle = F.zusammen(x.KP, x.KP3), t = x.vteil, start = ((x.KP3 || x.KP || {}).start_ms) || x.jetzt;
+    let h = '';
+    if (t === 'uebersicht') h = `${kopfWert('Teststrategie seit 17. Dezember', v3.n ? mit(v3.summe, 2, ' R') : '—', `<span>1 R ist der Verlust an einem Stop</span>`)}
+      ${v3.n ? '<canvas class="gch" data-chart="paper" height="150"></canvas>' : ''}
+      <div class="ti4"><div><small>Trades</small><b>${v3.n}</b></div><div><small>Gewonnen</small><b>${v3.n ? z(v3.treffer * 100, 0) + ' %' : '—'}</b></div><div><small>Schnitt</small><b class="${farbe(v3.mittel)}">${v3.n ? mit(v3.mittel, 2, ' R') : '—'}</b></div><div><small>Rückgang</small><b>${v3.n ? z(Math.abs(v3.rueckgang), 1) + ' R' : '—'}</b></div></div>
+      <div class="ka3"><header><h2>Aussagekraft</h2><b class="zahl">${v3.n}/30</b></header><span class="balken"><i style="width:${Math.min(100, v3.n / 30 * 100)}%"></i></span><p class="kl">${F.einordnung(v3)}</p></div>
+      <div class="ka3"><h2>Was die Gebühren ausmachen</h2><dl><dt>Bybit EU</dt><dd class="${farbe(v3.summe)}">${v3.n ? mit(v3.summe, 2, ' R') : '—'}</dd><dt>Kraken-Futures</dt><dd class="${farbe(f3.summe)}">${f3.n ? mit(f3.summe, 2, ' R') : '—'}</dd></dl><p class="kl">Dieselben Trades. Im Backtest lag der Schnitt je Trade bei +0,02 R mit Bybit und +0,14 R mit Futures.</p></div>`;
+    else if (t === 'kalender') h = `<div class="kf" data-kfkal>${F.kalenderHtml(alle, x.monat || F.tagKey(x.jetzt).slice(0, 7), start)}</div>`;
+    else h = alle.length ? `<div class="kf">${alle.slice().reverse().map(q => F.tradeHtml(q, { kapital: x.ueb.start })).join('')}</div>` : '<div class="leerk"><b>Noch keine Trades</b><p>Beendete Test-Trades erscheinen hier mit Chart und Begründung.</p></div>';
+    return segment('verlauf', t, [['uebersicht', 'Übersicht'], ['kalender', 'Kalender'], ['trades', 'Trades']]) + `<div class="teil">${h}</div><button type="button" class="kn zweit" data-seite="18">Archiv des alten Systems</button>`;
+  }
+
+  function mehr(x) {
+    const g = [['Analyse', [[1, 'chart', 'Profi-Chart', 'Zonen, Swings, RSI'], [2, 'lupe', 'Analyse', 'Zeitebenen und Muster'], [16, 'liste', 'Marktbeobachtung', 'Alle gescannten Werte'], [7, 'news', 'Termine', 'Was den Markt bewegt']]],
+      ['Lernen', [[12, 'buch', 'Lernen', 'Begriffe, Quiz, Übungen'], [9, 'chat', 'Chat', 'Fragen zur App']]],
+      ['Einrichten', [[15, 'glocke', 'Meldungen', x.push ? 'Eingerichtet' : 'Auf diesem Gerät noch aus'], [17, 'depot', 'Depot und Bybit', 'Positionen, Stops, Konto'], [4, 'sync', 'Geräte abgleichen', 'Depot auf iPhone und Mac'], [10, 'system', 'System', 'Läuft alles?'], [18, 'archiv', 'Archiv', 'Auswertung des alten Systems']]]];
+    return g.map(([t, l]) => abschnitt(t, `<div class="li">${l.map(([i, ic, n, u]) => `<button type="button" class="zl" data-dock="${i}"><span class="mi">${icon(ic)}</span><span class="zl-n"><b>${n}</b><small>${u}</small></span>${icon('rechts')}</button>`).join('')}</div>`)).join('')
+      + `<button type="button" class="kn zweit" data-hell>${x.hell ? 'Dunkles Design' : 'Helles Design'}</button><p class="kl">Testbetrieb. Die App führt keine echten Käufe oder Verkäufe aus.</p>`;
+  }
+
+  /* ---- Chart: Flaeche oder Kerzen, mit Fadenkreuz beim Wischen. p = [{t, o, h, l, c}] ---- */
+  function zeichneChart(cv, p, o) {
+    if (!cv || !p || p.length < 2) return;
+    const dpr = Math.min(3, globalThis.devicePixelRatio || 1), W = cv.clientWidth, H = Number(cv.getAttribute('height')), g = cv.getContext('2d');
+    if (!W) return;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const css = getComputedStyle(document.documentElement), F1 = n => css.getPropertyValue(n).trim(), kerzen = o.typ === 'kerzen' && p[0].h != null;
+    const linien = (o.linien || []).filter(l => l.p > 0); let lo = Infinity, hi = -Infinity;
+    for (const q of p) { lo = Math.min(lo, kerzen ? q.l : q.c); hi = Math.max(hi, kerzen ? q.h : q.c); }
+    const sp0 = hi - lo; for (const l of linien) if (l.p > lo - sp0 * 0.6 && l.p < hi + sp0 * 0.6) { lo = Math.min(lo, l.p); hi = Math.max(hi, l.p); }
+    const oben = o.schmal ? 10 : 18, unten = 10, sp = hi - lo || 1, X = i => kerzen ? (i + 0.5) / p.length * W : i / (p.length - 1) * W, Y = v => oben + (hi - v) / sp * (H - oben - unten);
+    const auf = p[p.length - 1].c >= p[0].c, f = F1(o.farbe || (auf ? '--long' : '--bad'));
+    g.clearRect(0, 0, W, H);
+    if (kerzen) { const b = Math.max(1, W / p.length * 0.62); p.forEach((q, i) => { g.fillStyle = g.strokeStyle = F1(q.c >= q.o ? '--long' : '--bad'); g.lineWidth = 1; g.beginPath(); g.moveTo(X(i), Y(q.h)); g.lineTo(X(i), Y(q.l)); g.stroke(); g.fillRect(X(i) - b / 2, Y(Math.max(q.o, q.c)), b, Math.max(1, Math.abs(Y(q.o) - Y(q.c)))); }); }
+    else {
+      g.beginPath(); p.forEach((q, i) => i ? g.lineTo(X(i), Y(q.c)) : g.moveTo(0, Y(q.c))); g.strokeStyle = f; g.lineWidth = 2.2; g.lineJoin = 'round'; g.stroke();
+      g.lineTo(W, H); g.lineTo(0, H); g.closePath(); const v = g.createLinearGradient(0, oben, 0, H); v.addColorStop(0, f); v.addColorStop(1, 'transparent'); g.globalAlpha = 0.2; g.fillStyle = v; g.fill(); g.globalAlpha = 1;
+    }
+    g.font = '600 12px Figtree, sans-serif';
+    for (const l of linien) { if (l.p < lo || l.p > hi) continue; const y = Y(l.p), c = F1(l.f); g.strokeStyle = c; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
+      const w = g.measureText(l.t).width + 14; g.fillStyle = c; g.beginPath(); g.roundRect(4, y - 10, w, 20, 5); g.fill(); g.fillStyle = F1('--bg'); g.textBaseline = 'middle'; g.fillText(l.t, 11, y + 0.5); }
+    if (o.finger != null) { const i = Math.max(0, Math.min(p.length - 1, Math.round(kerzen ? o.finger / W * p.length - 0.5 : o.finger / W * (p.length - 1)))), q = p[i];
+      g.strokeStyle = F1('--ink-3'); g.lineWidth = 1; g.beginPath(); g.moveTo(X(i), 0); g.lineTo(X(i), H); g.stroke(); g.fillStyle = F1('--ink'); g.beginPath(); g.arc(X(i), Y(q.c), 5, 0, 7); g.fill(); return q; }
+    if (!kerzen) { g.fillStyle = f; g.beginPath(); g.arc(W - 4, Y(p[p.length - 1].c), 4, 0, 7); g.fill(); }
+  }
+  const punkteAus = (zeichnung, raum) => { const r = RAUM[raum] || RAUM['1M'], k = ((zeichnung || {})[r[0]] || {}).kerzen; return k && k.length > 1 ? k.slice(-r[1]).map(a => ({ t: Date.parse(a[0]), o: a[1], h: a[2], l: a[3], c: a[4] })) : null; };
+
+  return { COINS, start, coin, handeln, depot, position, verlauf, mehr, rechnung, schritte, depotVerlauf, zeichneChart, punkteAus, naechste, dauer, marke, usd, eur, icon };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = App;

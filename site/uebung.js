@@ -129,6 +129,6 @@ const Uebung = (() => {
       <p class="kf-f">Die Grenzen stehen seit dem 24.12. fest, damit sie nicht nachträglich zum Ergebnis passen. Auch 30 Trades beweisen noch keinen Vorteil, deshalb wäre der Start klein: 0,5 % Risiko.</p></section>`;
   }
 
-  return { neu, anstehend, entscheide, stand, html, kriterien, kriterienHtml, ergebnis, FENSTER };
+  return { neu, anstehend, entscheide, stand, signalKarte, html, kriterien, kriterienHtml, ergebnis, FENSTER };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Uebung;

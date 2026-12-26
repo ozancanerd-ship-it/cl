@@ -1,0 +1,53 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const req = createRequire(import.meta.url);
+const A = req('../../site/app.js'), U = req('../../site/uebung.js');
+const H4 = 4 * 3600e3, JETZT = Date.UTC(2026, 11, 26, 1);
+const kerzen = Array.from({ length: 48 }, (_, i) => [JETZT - (48 - i) * H4, 100, 101, 99, 100.5]);
+const st = o => Object.assign({ kurs: 100, richtung: 1, ausbruch_oben: 102, ausbruch_unten: 90, volumen_noetig: 150, volumen_letzte: 100, atr_4h: 2, stop_abstand: 4, tagestrend: 1, letzte_4h: '2026-12-25T20:00:00+00:00', kerzen }, o);
+const paket = (mehr, status) => Object.assign({ start_ms: Date.UTC(2026, 11, 17), stand: new Date(JETZT - 10 * 60000).toISOString(), trades: [], offen: [], fehler: [], status: status || { BTC: st(), ETH: st({ richtung: 0 }), SOL: st({ richtung: -1, tagestrend: 1 }) } }, mehr);
+const x = (o = {}) => { const KP3 = 'KP3' in o ? o.KP3 : paket(), ub = U.neu(311);
+  return Object.assign({ jetzt: JETZT, live: { BTC: { p: 101, pct: 1 } }, KP: null, KP3, depot: null, todo: [], geladen: true, ohneStop: 0, ueb: { ...U.stand(ub, null, KP3, {}, JETZT), start: 311 },
+    anstehend: U.anstehend(ub, null, KP3, { BTC: 101 }, JETZT), krit: {}, termine: [], alt: '', coin: 'BTC', raum: '1M', craum: '1W', typ: 'linie', teil: 'signale', vteil: 'uebersicht', monat: null, risiko: 1, kerzenDa: true, push: false, hell: false, nur: null }, o); };
+const pos = o => Object.assign({ key: 'NVDA|tr', name: 'NVIDIA', basis: 'NVDA', konto: 'TR', menge: 2, einstieg: 80, eur: 200, gv: 40, gvPct: 25, w: 'EUR', kurs: 100, stop: 90, scan: 'NVDA', stopWeg: 10 }, o);
+const depot = l => ({ pos: l, wert: l.reduce((a, p) => a + (p.eur || 0), 0), gv: 40, gvPct: 25, verlauf: null });
+const alle = z => ['start', 'coin', 'depot', 'position', 'verlauf', 'mehr'].map(n => A[n](z)).concat(['signale', 'uebung', 'testnetz', 'echt'].map(teil => A.handeln({ ...z, teil })), ['kalender', 'trades'].map(vteil => A.verlauf({ ...z, vteil })));
+
+test('kein Bildschirm zeigt kaputte Werte', () => {
+  const faelle = [x(), x({ KP3: null }), x({ live: {} }), x({ depot: depot([pos(), pos({ key: 'b', eur: null, gv: null, gvPct: null, kurs: null, stop: null, stopWeg: null })]), nur: pos() }), x({ KP3: paket({}, {}) }),
+    x({ KP3: paket({ trades: [{ coin: 'ETH', einstieg_t: JETZT - 9 * H4, ausstieg_t: JETZT - 5 * H4, seite: 1, einstieg: 100, stop: 95, ausstieg: 95, grund: 'stop', r: -1.1, r_futures: -1, brutto_pct: -5, risiko_pct: 5, stunden: 16 }] }) })];
+  for (const f of faelle) for (const h of alle(f)) assert.doesNotMatch(h, /undefined|NaN|\[object|null|Infinity/);
+});
+test('ohne Bewertung steht nie 0 Euro als Vermoegen', () => {
+  const d = depot([pos({ eur: null })]); d.wert = null; d.gv = null; d.gvPct = null;
+  assert.doesNotMatch(A.start(x({ depot: d })), /Vermögen<\/small><strong>0/); assert.doesNotMatch(A.depot(x({ depot: d })), /Depotwert<\/small><strong>0/);
+});
+test('Entwarnung nur mit frischer Analyse und vollstaendigen Stops', () => {
+  const d = depot([pos()]);
+  assert.match(A.depot(x({ depot: d })), /Nichts zu tun/);
+  assert.doesNotMatch(A.depot(x({ depot: d, geladen: false })), /Nichts zu tun/);
+  const o = A.depot(x({ depot: d, ohneStop: 1 })); assert.doesNotMatch(o, /Nichts zu tun/); assert.match(o, /keinen Stop/);
+});
+test('alte, fehlende und fehlerhafte Signaldaten fallen auf', () => {
+  const alt = paket({ stand: new Date(JETZT - 3 * 3600e3).toISOString() });
+  for (const f of ['start', 'handeln', 'coin']) assert.match(A[f](x({ KP3: alt })), /3 Std\. 0 Min\. alt/);
+  assert.match(A.start(x({ KP3: null })), /nicht erreichbar/); assert.match(A.start(x({ KP3: paket({ fehler: ['BTC <b>'] }) })), /fehlten Daten: BTC &lt;b&gt;/);
+  assert.doesNotMatch(A.start(x()), /class="hin"/); assert.doesNotMatch(A.start(x({ KP3: null, wartet: true })), /nicht erreichbar/);
+});
+test('ein Ausbruch im laufenden Kurs gilt noch nicht als erfuellt', () => {
+  const h = A.coin(x({ live: { BTC: { p: 103, pct: 3 } } })); assert.match(h, /2\/4/); assert.match(h, /Schluss .* zählt/);
+});
+test('Echtgeld bleibt sichtbar gesperrt', () => assert.match(A.handeln(x({ teil: 'echt', krit: { verbunden: true, testnetz: 10 } })), /Echtgeld bleibt gesperrt/));
+test('wartendes Signal steht auf Start und laesst sich entscheiden', () => {
+  const KP3 = paket({ offen: [{ coin: 'BTC', seite: 1, einstieg_t: JETZT - 600e3, einstieg: 101, stop: 97, stop_start: 97 }] });
+  assert.match(A.start(x({ KP3 })), /Neues Übungssignal/); const h = A.handeln(x({ KP3 })); assert.match(h, /data-ue="ja"/); assert.match(h, /data-ue="nein"/);
+  assert.match(A.coin(x({ KP3 })), /Test-Position/);
+});
+test('Verlauf endet beim heutigen Wert, Werte ohne Kurse bleiben konstant', () => {
+  const v = A.depotVerlauf([pos({ eur: 200 }), pos({ scan: null, eur: 50 })], { NVDA: [50, 100] });
+  assert.deepEqual(v, { reihe: [150, 250], ohne: 1 }); assert.equal(A.depotVerlauf([pos({ scan: null })], {}), null);
+});
+test('Namen werden nie als HTML ausgefuehrt', () => {
+  const b = '<img src=x onerror=1>', q = pos({ name: b, konto: b, key: b }); for (const h of alle(x({ depot: depot([q]), nur: q, todo: [{ key: b, sym: b, name: b, text: b }] }))) assert.doesNotMatch(h, /<img/);
+});

@@ -281,6 +281,6 @@ const Kurzfrist = (() => {
       <p class="kf-l"><button type="button" data-kftab="0">Lage mit Charts</button><button type="button" data-kftab="8">Bilanz und Journal</button></p></section>`;
   }
 
-  return { lageHtml, coinHtml, bilanzHtml, testHtml, kalenderHtml, statistik, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, kopfSatz, tagKey };
+  return { lageHtml, coinHtml, bilanzHtml, testHtml, kalenderHtml, statistik, einordnung, tradeHtml, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, kopfSatz, tagKey };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Kurzfrist;

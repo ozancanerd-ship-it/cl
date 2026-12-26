@@ -6,13 +6,16 @@ REPO = Path(__file__).resolve().parents[2]
 TPL = (REPO / "site/template.html").read_text(encoding="utf-8")
 
 
-def test_lage_steht_vor_dem_alten_markt() -> None:
-    assert TPL.index('id="lage"') < TPL.index('id="altmarkt"') < TPL.index('id="marktstatus"')
+def test_start_zeigt_die_neue_app_und_nicht_das_alte_system() -> None:
+    p0 = TPL[TPL.index('id="p0"') : TPL.index('id="p1"')]
+    assert 'data-app="start"' in p0
+    for altes in ("marktstatus", "radar", "bilanz", "alarme"):
+        assert f'id="{altes}"' not in p0
 
 
 def test_neue_version_wird_auch_bei_js_aenderung_erkannt() -> None:
     bau = (REPO / "scripts/build_site.py").read_text(encoding="utf-8")
-    assert "sha256((tpl + kalk + kurz + ueb + stil + test)" in bau
+    assert "(tpl + kalk + kurz + ueb + stil + test + app)" in bau
 
 
 def test_alter_einstiegsalarm_ist_als_test_gekennzeichnet() -> None:
@@ -49,5 +52,7 @@ def test_jeder_sichtbare_bereich_ist_am_handy_erreichbar() -> None:
     import re
 
     sichtbar = {int(i) for i, h in re.findall(r'id="t(\d+)"( hidden)?>', TPL) if not h}
+    app = (REPO / "site/app.js").read_text(encoding="utf-8")
     unten = {int(i) for i in re.findall(r'data-dock="(\d+)"', TPL)}
+    unten |= {int(i) for i in re.findall(r"\[(\d+), '\w+', '", app)}
     assert sichtbar == unten

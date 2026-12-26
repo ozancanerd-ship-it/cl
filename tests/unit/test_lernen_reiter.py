@@ -18,9 +18,9 @@ def test_reiter_dock_und_startkarte_vorhanden() -> None:
     s = _s()
     assert 'id="t12">Lernen</button>' in s
     assert 'id="p12"' in s and 'id="lernen"' in s
-    assert 'data-dock="12"' in s
+    assert "[12, 'buch', 'Lernen'" in (TEMPLATE.parent / "app.js").read_text(encoding="utf-8")
     assert "sicherText(lernKarteStart)" in s
-    assert "'Day-Trading','Lernen']" in s
+    assert "const TITEL = TABS.map" in s
     assert "if (i===12)" in s
 
 
