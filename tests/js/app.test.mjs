@@ -69,7 +69,7 @@ test('Bybit verbinden: Schluessel erst nach bestandenem Test, nie Eingabe in der
   const T = 'geheim123', U1 = 'https://a.b.workers.dev';
   assert.match(v({}), /Schritt 1 von 4/); assert.match(v({ token: T }), /einrichten\/lesen"/); assert.doesNotMatch(v({ token: T }), /BYBIT&#95;API/);
   const zu = v({ token: T, url: U1, test: { ok: false, bybit_eu: 403, ort: 'FRA' } }); assert.match(zu, /keinen Bybit-Schlüssel ein/); assert.doesNotMatch(zu, /BYBIT&#95;API/);
-  const auf = v({ token: T, url: U1, test: { ok: true, ort: 'FRA' } }); assert.match(auf, /BYBIT&#95;API&#95;KEY/); assert.match(auf, /Read-Only/);
+  const auf = v({ token: T, url: U1, test: { ok: true, ort: 'FRA' } }); assert.match(auf, /BYBIT&#95;API&#95;KEY/); assert.match(auf, /Nur lesen/);
   assert.match(v({ token: T, url: U1, test: { ok: true }, konto: { ok: true } }), /Bybit ist verbunden/);
   for (const h of [zu, auf]) { assert.doesNotMatch(h, new RegExp(T)); assert.doesNotMatch(h, /undefined|NaN/); assert.equal((h.match(/<input/g) || []).length, h === zu ? 1 : 0); }
 });
