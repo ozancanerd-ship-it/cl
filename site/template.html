@@ -9081,7 +9081,7 @@ document.addEventListener('click', e => {
     const t = String(prompt('Am anderen Gerät unter „Verbindung“ auf „Für ein weiteres Gerät kopieren“ tippen und hier einfügen:') || '').trim().split(/\s+/), url = byAdresse(t[0]);
     if (!t[0]) return;
     if (!url || !/^[0-9a-f]{64}$/.test(t[1] || '')){ TH.fehler = 'Das passt nicht. Kopier es am anderen Gerät noch einmal.'; return neu(); }
-    bySet(TH_URL, url); bySet(TH_TOKEN, t[1]); return thLauf();
+    bySet(TH_URL, url); bySet(TH_TOKEN, t[1]); neu(); return thLauf();   // neu() klappt „Neu einrichten“ zu, sonst bliebe die alte Seite stehen
   }
   if (was === 'stand') return thLauf();
   if (was === 'frei') return thLauf(() => thAbruf('/freigabe', { key: b.dataset.key, risikoPct: 0.5 }));
