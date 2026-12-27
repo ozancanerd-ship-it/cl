@@ -10,6 +10,7 @@
 import { COINS, GRENZEN, abgleich, client, demoClient, einsteigen, planen, regeln, verwalten } from './handel.js';
 import { krakenClient } from './kraken.js';
 import { trockenClient } from './trocken.js';
+import { anmelden, meldeSignale, schluesselpaar, sende } from './push.js';
 
 /* Kerzenende von der Seite; Sofort-Signal direkt aus dem Repo, weil es dort Minuten frueher steht. */
 const PAPER = ['https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json', 'https://raw.githubusercontent.com/ozancanerd-ship-it/cl/main/data/repository_real/live/kurzfrist_paper_v8.json'];
@@ -157,11 +158,17 @@ export async function anfrage(req, env, abh = {}) {
   try {
     const sp = abh.sp || speicher(env.DB), fetcher = abh.fetcher || ((...a) => fetch(...a));
     if (req.method === 'GET' && pfad === '/stand') { const z = await zustand(sp, jetzt); return antwort({ ok: true, modus: env.HANDEL_MODUS, ...z }); }
+    if (req.method === 'GET' && pfad === '/push') return antwort({ ok: true, schluessel: (await schluesselpaar(sp)).oeffentlich, geraete: (await sp.liste('push-abo:')).length });
     if (req.method !== 'POST') return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
     const body = await req.json().catch(() => ({}));
     // Not-Aus zuerst und ohne Boerse: Er muss auch gehen, wenn sonst nichts geht.
     if (pfad === '/notaus') { await sp.schreibe('notaus', { an: body.an !== false, t: jetzt }); return antwort({ ok: true, an: body.an !== false }); }
     if (pfad === '/geklaert') { if (body.geprueft !== true) return antwort({ ok: false, gruende: ['Bestätigung fehlt'] }, 400); return antwort(await geklaert(sp, jetzt)); }
+    if (pfad === '/push' || pfad === '/push-test') {
+      if (pfad === '/push') { const a = await anmelden(sp, body.abo || {}); if (!a.ok) return antwort(a, 400); }
+      const g = await sende(sp, { titel: 'Meldungen sind an', text: 'So kommt ein Signal künftig bei dir an, auch wenn die App zu ist.', dedup: 'push-test', ziel: './#15' }, { fetcher, jetzt });
+      return antwort({ ok: g.gesendet > 0, ...g, gruende: g.gesendet ? [] : g.fehler.length ? g.fehler : ['Kein Gerät angemeldet'] }, g.gesendet ? 200 : 502);
+    }
     if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || boerse(env, sp), fetcher, opt: abh.opt }));
     if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env, sp), opt: abh.opt }));
     return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
@@ -170,5 +177,7 @@ export async function anfrage(req, env, abh = {}) {
 
 export default {
   fetch: (req, env) => anfrage(req, env),
-  scheduled: (ev, env, ctx) => { const sp = speicher(env.DB); ctx.waitUntil(runde(env, { sp, api: boerse(env, sp), fetcher: (...a) => fetch(...a) })); },
+  scheduled: (ev, env, ctx) => { const sp = speicher(env.DB); ctx.waitUntil(runde(env, { sp, api: boerse(env, sp), fetcher: (...a) => fetch(...a) }));
+    // Getrennt von den Positionen: Ein Fehler hier darf dort nichts aufhalten, und umgekehrt.
+    ctx.waitUntil(meldeSignale(sp, { fetcher: (...a) => fetch(...a), jetzt: Date.now() }).catch(e => console.error('Push:', String(e.message || e)))); },
 };

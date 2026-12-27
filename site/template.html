@@ -9162,7 +9162,7 @@ function apZustand(){
     coin: APP.coin, raum: APP.raum, tf: APP.tf, typ: APP.typ, teil: APP.teil, vteil: APP.vteil, monat: KF_MONAT, risiko: apRisiko(), ...kzStand(APP.coin, jetzt),
     by: { ...BY_STAND, url: byGet(BY_URL_KEY), token: byGet(BY_TOKEN_KEY), test: BY_STAND.pruefung || (byGet('bybit_test_ok') ? { ok: true, ort: byGet('bybit_test_ok') } : null) },
     kr: { ...KR_STAND, url: byGet(KR_URL), token: byGet(KR_TOKEN) },
-    push: !!byGet('push_abo'), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
+    push: pushAn(), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
 }
 function apMarkt(){
   const kurse = (S && S.gleichlauf && S.gleichlauf.k) || {}, eigen = new Set();
@@ -9520,31 +9520,9 @@ function altersBanner(){
 
    Ein Ausfall, den man nicht sieht, ist schlimmer als einer, der kracht. */
 function stoerungsBanner(){
-  const push = (()=>{ try { return !!localStorage.getItem('push_abo'); } catch(e){ return false; } })();
-  if (push) return '';
-  /* Eingeklappt: der Grund bleibt ganz oben und rot, aber er schiebt nicht mehr den
-     ganzen Markt aus dem Bild. Die Schritte kommen mit einem Tipp. */
-  return `<details class="stoerung klapp">
-    <summary><h3>Auf diesem Gerät kommt kein Push an</h3>
-      <span class="klapp-hint">Tippen für die zwei Minuten, die das behebt</span></summary>
-    <p>Der Scanner läuft rund um die Uhr und erzeugt Ereignisse. Aber es gibt derzeit
-    <strong>keinen eingerichteten Weg auf dein Telefon</strong>. Solange das so ist, landen
-    alle Alarme nur hier in der App — auch die guten.</p>
-    <p>Das lässt sich in zwei Minuten beheben, einmalig:</p>
-    <ol>
-      <li><strong>Auf dem iPhone zuerst:</strong> Teilen → Zum Home-Bildschirm. Dann die App
-        von dort öffnen. iOS lässt Push für normale Safari-Tabs nicht zu.</li>
-      <li>Unten auf <strong>Alarme aufs Gerät</strong> tippen und den angezeigten Text kopieren.</li>
-      <li>Auf GitHub unter <span class="mono">Settings → Secrets → Actions</span> zwei Secrets
-        anlegen: <span class="mono">PUSH_ABOS</span> (der kopierte Text) und
-        <span class="mono">VAPID_PRIVATE_KEY</span> (den Wert hast du von mir).</li>
-    </ol>
-    <p style="margin-top:10px">Bis dahin gibt es einen Notweg, der schon läuft und nichts
-    braucht: <strong>dringende Signale werden als GitHub-Issue eröffnet</strong> und du
-    darin erwähnt. Das kommt per E-Mail an und, wenn du die GitHub-App auf dem Handy
-    hast, auch als Push. Langsamer als der richtige Weg und in einer Liste, die
-    eigentlich für Fehlerberichte da ist — aber es kommt an.</p>
-  </details>`;
+  if (pushAn()) return '';
+  return `<div class="stoerung klapp"><h3>Auf diesem Gerät sind Meldungen noch aus</h3>
+    <p>Einschalten unter <strong>Mehr, Meldungen</strong>.</p></div>`;
 }
 
 /* ===================================================== ALARME BEI ZUER APP
@@ -9561,7 +9539,6 @@ function stoerungsBanner(){
    „Zum Home-Bildschirm" installiert wurde. Steht so unten auch drin — daran
    scheitert es sonst, ohne dass irgendeine Fehlermeldung erscheint.
    ===================================================================== */
-const VAPID = '__VAPID__';
 
 /* ================================= BEIDE GERAETE, DIESELBE APP
 
@@ -9608,102 +9585,61 @@ function istInstalliert(){
   return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 }
 
-function pushBlock(){
-  const abo = localStorage.getItem('push_abo') || '';
-  const erlaubt = typeof Notification !== 'undefined' && Notification.permission === 'granted';
-  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+/* Seit 27.12.2026 sendet der Worker, nicht mehr GitHub: Dort fehlte der geheime Schluessel, also kam
+   nie etwas an. Hier genuegt ein Tipp, nichts wird kopiert. */
+const PUSH_AN = 'push_an';
+const PUSH = { text: '', schlecht: false, laedt: false };
+function pushAn(){ return !!byGet(PUSH_AN) && typeof Notification !== 'undefined' && Notification.permission === 'granted'; }
 
-  if (!pushMoeglich()){
-    return `<div class="note-box warn"><span class="nt">Alarme bei geschlossener App</span>
-      <p>Dieser Browser kann kein Web Push. Auf dem iPhone geht es ab iOS 16.4 —
-      aber nur, wenn die Seite über <em>Teilen → Zum Home-Bildschirm</em> installiert wurde.</p></div>`;
-  }
-  if (iOS && !istInstalliert()){
-    return `<div class="note-box warn"><span class="nt">Ein Schritt fehlt noch</span>
-      <p>Damit Alarme auch bei geschlossener App ankommen, muss diese Seite auf dem
-      iPhone installiert sein: <strong>Teilen → Zum Home-Bildschirm</strong>. Danach die
-      App von dort öffnen und hier weitermachen — vorher lässt iOS Push nicht zu.</p></div>`;
-  }
-  if (abo){
-    return `<div class="note-box"><span class="nt">Alarme bei geschlossener App</span>
-      <p>Dieses Gerät ist angemeldet. Wenn trotzdem nichts ankommt, ist das Abo noch
-      nicht im Secret <code>PUSH_ABOS</code> hinterlegt —
-      <button class="link" id="pushzeig">Abo nochmal anzeigen</button>.</p>
-      <div id="pushdaten"></div></div>`;
-  }
-  return `<div class="note-box warn"><span class="nt">Alarme bei geschlossener App</span>
-    <p>Noch nicht eingerichtet. Ein Klick, dann einmal einfügen — danach meldet sich das
-    Gerät auch, wenn die App zu ist.</p>
-    <p style="margin-top:10px"><button class="btn prim" id="pushan">Alarme aufs Gerät</button>
-    ${erlaubt?'':'<span style="margin-left:10px;font-size:12px;color:var(--ink-3)">fragt zuerst nach Erlaubnis</span>'}</p>
-    <div id="pushdaten"></div></div>`;
+function pushBlock(){
+  const kasten = (art, titel, text, knopf) => `<div class="note-box${art}" id="pushkasten"><span class="nt">${titel}</span><p>${text}</p>
+    ${knopf ? `<p style="margin-top:10px"><button type="button" class="btn prim" id="pushan"${PUSH.laedt ? ' disabled' : ''}>${PUSH.laedt ? 'Einen Moment …' : knopf}</button></p>` : ''}
+    ${PUSH.text ? `<p role="status" style="margin-top:10px;color:var(${PUSH.schlecht ? '--bad' : '--ink-2'})">${esc(PUSH.text)}</p>` : ''}</div>`;
+  if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !istInstalliert())
+    return kasten(' warn', 'Ein Schritt fehlt noch', 'Meldungen gehen auf dem iPhone nur, wenn die App auf dem Home-Bildschirm liegt: <strong>Teilen, dann „Zum Home-Bildschirm“</strong>. Öffne sie danach von dort.');
+  if (!pushMoeglich()) return kasten(' warn', 'Meldungen aufs Handy', 'Dieser Browser kann keine Meldungen empfangen. Auf dem iPhone geht es ab iOS 16.4.');
+  if (!byGet(TH_URL) || !byGet(TH_TOKEN)) return kasten(' warn', 'Meldungen aufs Handy', 'Verbinde zuerst den Probelauf: <strong>Handeln, dann „Probelauf“</strong>. Von dort kommen die Meldungen.');
+  if (Notification.permission === 'denied') return kasten(' warn', 'Meldungen sind gesperrt', 'Du hast Meldungen für diese App abgelehnt. Auf dem iPhone änderst du das unter <strong>Einstellungen, Mitteilungen</strong> bei dieser App.');
+  return pushAn()
+    ? kasten('', 'Meldungen sind an', 'Bei einem neuen Signal meldet sich dieses Gerät, auch wenn die App zu ist. Sonst kommt nichts.', 'Testmeldung senden')
+    : kasten(' warn', 'Meldungen aufs Handy', 'Ein Signal gilt nur 30 Minuten. Mit Meldungen erfährst du davon, auch wenn die App zu ist.', 'Meldungen einschalten');
+}
+
+function pushZeige(text, schlecht){
+  PUSH.text = text; PUSH.schlecht = !!schlecht;
+  const k = $('pushkasten'); if (k){ k.outerHTML = pushBlock(); bindePush(); }
 }
 
 async function pushAnmelden(){
-  const ziel = $('pushdaten');
-  try{
-    const rechte = await Notification.requestPermission();
-    if (rechte !== 'granted'){
-      ziel.innerHTML = `<p style="color:var(--warn);margin-top:10px">Ohne Erlaubnis geht es
-        nicht. Die Einstellung lässt sich im Browser wieder ändern.</p>`;
-      return;
-    }
-    const reg = await navigator.serviceWorker.register('sw.js');
-    await navigator.serviceWorker.ready;
+  if (PUSH.laedt) return;
+  PUSH.laedt = true;
+  try {
+    // Zuerst fragen: Das iPhone erlaubt die Frage nur direkt nach dem Tippen.
+    const recht = await Notification.requestPermission();
+    if (recht !== 'granted') throw new Error('Ohne deine Erlaubnis geht es nicht.');
+    pushZeige('');
+    const { schluessel } = await thAbruf('/push');
+    await navigator.serviceWorker.register('sw.js');
+    const reg = await navigator.serviceWorker.ready, soll = vapidBytes(schluessel);
     let sub = await reg.pushManager.getSubscription();
-    if (!sub){
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: vapidBytes(VAPID),
-      });
-    }
+    const ist = sub && sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+    // Eine alte Anmeldung gehoert zu einem anderen Absender und wuerde nichts mehr empfangen.
+    if (sub && !(ist && ist.length === soll.length && ist.every((v, i) => v === soll[i]))){ await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: soll });
     const j = sub.toJSON();
-    const kompakt = JSON.stringify({endpoint: j.endpoint, keys: j.keys});
-    localStorage.setItem('push_abo', kompakt);
-    pushZeigen(kompakt);
-  } catch(e){
-    ziel.innerHTML = `<p style="color:var(--bad);margin-top:10px">Hat nicht geklappt: ${esc(String(e))}</p>`;
-  }
+    await thAbruf('/push', { abo: { endpoint: j.endpoint, keys: j.keys } });
+    bySet(PUSH_AN, '1'); PUSH.laedt = false;
+    pushZeige('Testmeldung ist unterwegs. Sie kommt in ein paar Sekunden.');
+  } catch(e){ PUSH.laedt = false; pushZeige('Hat nicht geklappt: ' + String(e.message || e), true); }
 }
 
-function pushZeigen(kompakt){
-  const ziel = $('pushdaten');
-  if (!ziel) return;
-  ziel.innerHTML = `
-    <p style="margin-top:12px">Fertig auf diesem Gerät. Damit die CI weiß, wohin sie senden
-    soll, muss dieser eine Text noch ins Repository — einmalig:</p>
-    <pre id="pushtext">${esc(kompakt)}</pre>
-    <p><button class="btn" id="pushkopie">Kopieren</button>
-       <a class="btn" style="text-decoration:none;display:inline-block;margin-left:8px"
-          href="https://github.com/ozancanerd-ship-it/cl/settings/secrets/actions/new"
-          target="_blank" rel="noopener">Secret anlegen</a></p>
-    <ol class="steps" style="margin-top:12px">
-      <li>Oben auf <strong>Kopieren</strong> tippen.</li>
-      <li><strong>Secret anlegen</strong> öffnen (führt direkt zur richtigen Seite).</li>
-      <li>Name: <code>PUSH_ABOS</code> — Wert: einfügen. Speichern.</li>
-      <li>Zweites Gerät später: hier nochmal anmelden, beide Texte als JSON-Liste
-          <code>[{…},{…}]</code> ins selbe Secret.</li>
-    </ol>
-    <p style="font-size:11.5px;color:var(--ink-3)">Der Text enthält keine Zugangsdaten —
-    nur die Adresse, an die dein Browser Push zustellt. Der geheime Teil (der private
-    VAPID-Schlüssel) liegt ausschließlich im Secret <code>VAPID_PRIVATE_KEY</code>.</p>`;
-  const kb = $('pushkopie');
-  if (kb) kb.addEventListener('click', async ()=>{
-    try{ await navigator.clipboard.writeText(kompakt); kb.textContent = 'Kopiert'; }
-    catch(e){
-      const r = document.createRange(); r.selectNode($('pushtext'));
-      window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
-      kb.textContent = 'Markiert — jetzt kopieren';
-    }
-  });
-}
+function bindePush(){ const an = $('pushan'); if (an) an.addEventListener('click', pushAnmelden); }
 
-function bindePush(){
-  const an = $('pushan');
-  if (an) an.addEventListener('click', pushAnmelden);
-  const zeig = $('pushzeig');
-  if (zeig) zeig.addEventListener('click', ()=>pushZeigen(localStorage.getItem('push_abo')||''));
-}
+/* Meldung angetippt, waehrend die App offen ist: gleich zur richtigen Seite. */
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const m = /^\.\/#(\d+)$/.exec((e.data && e.data.ziel) || ''); if (m) pushZiel(+m[1]);
+});
+function pushZiel(n){ if (n === 6) APP.teil = 'testnetz'; zeigeTab(n); zeichneApp(true); }
 
 
 /* ============================================================ CHAT

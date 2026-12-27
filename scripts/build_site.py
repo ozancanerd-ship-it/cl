@@ -28,7 +28,6 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from trading_agent.ops.notify import VAPID_PUBLIC
 
 # Lesbare Namen. Der Instrumentenschluessel ist fuer die Maschine, nicht fuer Ozan.
 NAMES: dict[str, str] = {
@@ -244,9 +243,6 @@ def main() -> int:
     tpl = (repo / "site" / "template.html").read_text(encoding="utf-8")
     # In ein <script type="application/json"> darf kein "</script>" geraten.
     blob = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    # Der oeffentliche VAPID-Schluessel wird beim Bauen eingesetzt statt fest im
-    # Template zu stehen — so gibt es genau eine Quelle dafuer (den Code), und ein
-    # Schluesselwechsel muss nicht an zwei Stellen nachgezogen werden.
     # Der Trade-Kalkulator (16.12.) liegt als eigene, getestete Datei daneben — dieselbe
     # Rechnung soll spaeter die Ausfuehrung benutzen, deshalb keine Kopie im Template.
     kalk = (repo / "site" / "kalkulator.js").read_text(encoding="utf-8")
@@ -272,7 +268,6 @@ def main() -> int:
         raise SystemExit("analyse.js darf kein </script> enthalten")
     seite = (
         tpl.replace("__DATA__", blob)
-        .replace("__VAPID__", VAPID_PUBLIC)
         .replace("__KALKULATOR__", kalk)
         .replace("__KURZFRIST__", kurz)
         .replace("__UEBUNG__", ueb)

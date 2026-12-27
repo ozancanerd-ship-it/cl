@@ -9,7 +9,7 @@
  * als gar keiner. Die Daten sollen immer frisch vom Netz kommen.
  */
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 
 self.addEventListener('install', (e) => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -34,19 +34,20 @@ self.addEventListener('push', (event) => {
       // Vibration nur bei dringenden Meldungen — sonst gewoehnt man sich daran
       // und ueberliest genau die, auf die es ankommt.
       vibrate: d.dringend ? [80, 50, 80, 50, 160] : undefined,
-      data: { ts: d.ts || '', dringend: !!d.dringend },
+      data: { ts: d.ts || '', dringend: !!d.dringend, ziel: /^\.\/#\d+$/.test(d.ziel || '') ? d.ziel : './' },
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const ziel = (event.notification.data || {}).ziel || './';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((liste) => {
       for (const c of liste) {
-        if ('focus' in c) return c.focus();
+        if ('focus' in c) { c.postMessage({ ziel }); return c.focus(); }
       }
-      return self.clients.openWindow('./');
+      return self.clients.openWindow(ziel);
     })
   );
 });

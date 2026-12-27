@@ -38,7 +38,7 @@ def main() -> None:
 def testhandel() -> None:
     """Zweiter Worker: fuehrt Test-Trades aus (nur Testserver). Eigene Datei, damit der
     Lese-Worker keine Zeile Handelscode enthaelt."""
-    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in ("bybit.js", "handel.js", "kraken.js", "trocken.js", "handel-index.js")]
+    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in ("bybit.js", "handel.js", "kraken.js", "trocken.js", "push.js", "handel-index.js")]
     pruef = hashlib.sha256("".join(teile).encode()).hexdigest()[:16]
     # Aus bybit.js wird nur die Signatur gebraucht. Der Rest (mit der Live-Adresse) bleibt weg.
     a = teile[0].index("const hex = ")
