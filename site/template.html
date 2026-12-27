@@ -1282,7 +1282,7 @@ async function ladeSofort(){
     KPS = { ...n, status: { ...((KPS && KPS.status) || {}), ...n.status } }; return true;
   } catch(e){ return false; }
 }
-setInterval(async () => { const m = new Date().getMinutes(); if (document.hidden || m > 6 || (KPS && Date.parse(KPS.stand) >= Math.floor(Date.now() / 3600e3) * 3600e3)) return;   // 60 Abfragen je Stunde sind frei if (await ladeSofort()){ zeichneApp(); zeichneTesthandel(); } }, 30000);
+setInterval(async () => { const m = new Date().getMinutes(); if (document.hidden || m > 6 || (KPS && Date.parse(KPS.stand) >= Math.floor(Date.now() / 3600e3) * 3600e3)) return; /* 60 Abfragen je Stunde sind frei */ if (await ladeSofort()){ zeichneApp(); zeichneTesthandel(); } }, 30000);
 async function ladeScan(){
   try {
     const r = await fetch('scan.json?v=' + Date.now(), {cache:'no-store'});

@@ -514,6 +514,12 @@ jobs:
           done
           echo "::warning::Stand dieses Laufs konnte NICHT gesichert werden — er geht verloren"
 
+      # Eine Seite mit Syntaxfehler bleibt leer. Dann lieber die alte stehen lassen: Scheitert dieser
+      # Schritt, wird nicht veroeffentlicht. Der Stand des Laufs ist da schon gesichert.
+      - name: Seite pruefen
+        if: env.LAUF != 'waechter'
+        run: node --test tests/js/seite_syntax.test.mjs
+
       - uses: actions/upload-pages-artifact@v3
         if: env.LAUF != 'waechter'
         with:
