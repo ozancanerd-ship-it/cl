@@ -204,7 +204,7 @@ const App = (() => {
   }
 
   function handeln(x) {
-    const teil = x.teil, seg = segment('handeln', teil, [['signale', 'Signale'], ['uebung', 'Übung'], ['testnetz', 'Testnetz'], ['echt', 'Echtgeld']]);
+    const teil = x.teil, seg = segment('handeln', teil, [['signale', 'Signale'], ['uebung', 'Übung'], ['testnetz', 'Probelauf'], ['echt', 'Echtgeld']]);
     let h = '';
     if (teil === 'signale') {
       const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3) + (s.zu ? '' : bybitZettel(x, s.coin, s.seite, s.kurs || s.einstieg, s.stop, true))).join('');

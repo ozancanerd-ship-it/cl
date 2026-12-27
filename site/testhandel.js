@@ -1,6 +1,6 @@
 /* Testnetz-Bedienung (25.12.2026): Anzeige fuer den Test-Worker (worker/src/handel-index.js).
 
-   Reine Funktion: Zustand rein, HTML raus. Es geht nur um Testboersen (Demo-Modus von Bybit EU); der
+   Reine Funktion: Zustand rein, HTML raus. Es geht nur um Testboersen und den Kraken-Trockenlauf; der
    Worker kennt keine Live-Adresse. Die App schickt nur, WELCHES Signal gemeint ist. */
 const Testhandel = (() => {
   const NAMEN = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' }, FRIST = 30 * 60000;
@@ -26,18 +26,17 @@ const Testhandel = (() => {
   const knopf = (was, text, mehr) => `<button type="button" data-th="${was}"${mehr || ''}>${text}</button>`;
 
   function html(x, paper, jetzt) {
-    const s = x.stand, bereit = x.url && x.token, laeuft = s && s.ok;
-    const kopf = `<div class="kf-t"><span class="kf-test">Testnetz</span> <h2>Üben an der Testbörse</h2></div>`;
+    const s = x.stand, bereit = x.url && x.token, laeuft = s && s.ok, trocken = !laeuft || s.modus === 'kraken-trocken';
+    const kopf = `<div class="kf-t"><span class="kf-test">Test</span> <h2>${trocken ? 'Probelauf mit Kraken-Kursen' : 'Üben an der Testbörse'}</h2></div>`;
     const token = x.neuesToken ? `<p class="kf-s"><b>Neues Token. Trage es jetzt in Cloudflare als Secret HANDEL&#95;TOKEN ein:</b><br><code class="th-c">${esc(x.neuesToken)}</code><br>Es wird nur einmal angezeigt. Nicht in Chats kopieren.</p>` : '';
     const fehler = x.fehler ? `<p class="kf-s dn">${esc(x.fehler)}</p>` : '';
     const einrichten = `<p class="kf-l">${knopf('url', x.url ? 'Adresse ändern' : 'Worker-Adresse eintragen')}${knopf('token', x.token ? 'Neues Token' : 'Token erzeugen')}</p>`;
     if (!bereit) return `<section class="kf">${kopf}
-      <p class="kf-s">Hier kaufst und verkaufst du mit Spielgeld. Einmal einrichten, etwa 10 Minuten:</p>
-      <ol class="kf-o"><li><a href="https://www.bybit.eu" target="_blank" rel="noopener">Bybit EU öffnen</a>, anmelden und oben unter „Tools“ den <b>Demo-Modus</b> einschalten. Oben steht dann „Demo Trading“.</li>
-      <li>Im Demo-Modus einen API-Schlüssel erstellen: „Lesen und Schreiben“, nur <b>Spot</b>. <b>Nie einen Schlüssel deines echten Kontos.</b></li>
-      <li>Hier „Token erzeugen“ antippen und den Code kopieren.</li>
-      <li><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/ozancanerd-ship-it/cl/tree/main/worker/einrichten/bybit-demo" target="_blank" rel="noopener">Bei Cloudflare anlegen</a>: Code, Schlüssel und Secret eintragen.</li>
-      <li>Die Adresse, die auf „workers.dev“ endet, hier eintragen.</li></ol>${einrichten}${token}${fehler}</section>`;
+      <p class="kf-s">Hier läuft der ganze Trade mit echten Kraken-Kursen durch: Kauf, Stop, Verkauf. Es wird aber nie eine Order gesendet.</p>
+      <p class="kf-l">${knopf('uebernehmen', 'Schon auf einem anderen Gerät eingerichtet')}</p>
+      <details class="mehr"><summary>Neu einrichten</summary><ol class="kf-o"><li>„Token erzeugen“ antippen und den Code kopieren.</li>
+      <li><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/ozancanerd-ship-it/cl/tree/main/worker/einrichten/kraken-trocken" target="_blank" rel="noopener">Bei Cloudflare anlegen</a> und den Code eintragen. Ein Kraken-Schlüssel ist nicht nötig.</li>
+      <li>Die Adresse, die auf „workers.dev“ endet, hier eintragen.</li></ol>${einrichten}</details>${token}${fehler}</section>`;
     const an = laeuft ? frei(paper, s, jetzt) : [];
     const gesperrt = laeuft && (s.notaus || s.abweichung), offen = laeuft ? s.offen : [], klaer = offen.filter(p => p.status === 'beginnt' || p.status === 'gefahr');
     return `<section class="kf">${kopf}
@@ -46,18 +45,18 @@ const Testhandel = (() => {
       ${s.abweichung ? `<p class="kf-s dn"><b>Gesperrt, bis das geklärt ist:</b> ${esc((s.grund || []).join('; ')) || 'Bestand und Börse stimmen nicht überein'}</p>` : ''}
       ${an.map(o => `<div class="kf-c ue-s"><div class="kf-k"><b>${wort(o)}</b><span class="mono kf-kurs">${usd(o.einstieg)}</span></div>
         <p class="kf-s">Stop ${usd(o.stop)}. Der Worker prüft Kurs, Verlustgrenzen und Größe noch einmal selbst.</p>
-        ${gesperrt ? '' : `<p class="kf-l">${knopf('frei', 'Im Testnetz ausführen, 0,5 % Risiko', ` data-key="${esc(key(o))}"${x.laedt ? ' disabled' : ''}`)}</p>`}</div>`).join('')}
+        ${gesperrt ? '' : `<p class="kf-l">${knopf('frei', 'Ja, im Probelauf ausführen, 0,5 % Risiko', ` data-key="${esc(key(o))}"${x.laedt ? ' disabled' : ''}`)}</p>`}</div>`).join('')}
       ${offen.length ? `<table class="kalk"><tr><th>Offen</th><td class="kopf">Einstieg</td><td class="kopf">Stop</td></tr>${offen.map(p => `<tr><th>${wort(p)}${p.probe ? '<br><small>Probe</small>' : ''}${p.status !== 'offen' ? '<br><small class="dn">ungeklärt</small>' : ''}</th><td>${usd(p.einstieg)}</td><td>${usd(p.stop)}</td></tr>`).join('')}</table>`
         : an.length ? '' : '<p class="kf-s">Keine offene Position und kein frisches Signal. Ausführen geht nur in den ersten 30 Minuten nach einem Signal.</p>'}
       ${s.fertig.length ? `<table class="kalk"><tr><th>Beendet</th><td class="kopf">Grund</td><td class="kopf">Ergebnis</td></tr>${s.fertig.slice().sort((a, b) => b.zuT - a.zuT).slice(0, 10).map(t => `<tr><th>${wort(t)}${t.probe ? '<br><small>Probe</small>' : ''}</th><td>${esc(t.probe && t.grund === 'engine' ? 'planmäßig' : GRUND[t.grund] || t.grund)}</td><td class="${t.usd > 0 ? 'up' : 'dn'}">${t.usd > 0 ? '+' : ''}${usd(t.usd)}</td></tr>`).join('')}</table>` : ''}
-      <p class="kf-s">${sauber(s)} von 10 Test-Trades nach echtem Signal sauber beendet.</p>
+      <p class="kf-s">${sauber(s)} von 10 Test-Trades nach echtem Signal sauber beendet.${trocken ? ' Ob Kraken echte Orders deines Kontos annimmt, zeigt der Probelauf nicht.' : ''}</p>
       ${gesperrt || offen.length ? '' : `<div class="kf-c ue-s"><b>Ablauf jetzt ausprobieren</b>
-        <p class="kf-s">Ein kleiner Trade mit Spielgeld: Kauf, Stop setzen, Stop nachziehen, nach etwa 5 Minuten Verkauf. Er prüft nur die Technik, nicht die Strategie.${proben(s) ? ` Bisher ${proben(s)} sauber durchgelaufen.` : ''}</p>
+        <p class="kf-s">${trocken ? 'Ein kleiner Trade auf dem Papier' : 'Ein kleiner Trade mit Spielgeld'}: Kauf, Stop setzen, Stop nachziehen, nach etwa 5 Minuten Verkauf. Er prüft nur die Technik, nicht die Strategie.${proben(s) ? ` Bisher ${proben(s)} sauber durchgelaufen.` : ''}</p>
         <p class="kf-l">${['BTC', 'ETH', 'SOL'].map(c => knopf('probe', NAMEN[c], ` data-coin="${c}"${x.laedt ? ' disabled' : ''}`)).join('')}</p></div>`}`}
       ${fehler}
       <p class="kf-l">${knopf('stand', 'Stand laden', x.laedt ? ' disabled' : '')}${laeuft && s.notaus ? knopf('aus', 'Not-Aus aufheben') : knopf('notaus', 'Not-Aus', ' class="th-n"')}${klaer.length || (laeuft && s.abweichung && !offen.length) ? knopf('geklaert', 'An der Börse geprüft, Sperre lösen') : ''}</p>
-      <details class="mehr"><summary>Verbindung</summary><p class="kf-s">${esc(x.url)}</p>${einrichten}</details>${token}
-      <p class="kf-f">Nur Testgeld. Dieser Worker kennt keine Adresse, über die echte Orders laufen könnten.</p></section>`;
+      <details class="mehr"><summary>Verbindung</summary><p class="kf-s">${esc(x.url)}</p><p class="kf-l">${knopf('geraet', 'Für ein weiteres Gerät kopieren')}</p>${einrichten}</details>${token}
+      <p class="kf-f">${trocken ? 'Kein echtes Geld. Dieser Teil liest nur öffentliche Kurse und hat keinen Zugang zu deinem Kraken-Konto.' : 'Nur Testgeld. Dieser Worker kennt keine Adresse, über die echte Orders laufen könnten.'}</p></section>`;
   }
   return { html, frei, sauber, proben, key, FRIST };
 })();

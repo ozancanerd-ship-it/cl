@@ -9076,12 +9076,19 @@ document.addEventListener('click', e => {
   const was = b.dataset.th, neu = () => { thFinger = 0; $('testhandel')._html = ''; $('testhandel').querySelectorAll('details').forEach(d => { d.open = false; }); zeichneTesthandel(); };
   if (was === 'url'){ const v = prompt('Adresse des Test-Workers:', byGet(TH_URL)); if (v != null){ bySet(TH_URL, v.trim()); TH.stand = null; } return neu(); }
   if (was === 'token'){ if (byGet(TH_TOKEN) && !confirm('Neues Token erzeugen? Das alte gilt dann nicht mehr, sobald du das neue einträgst.')) return; TH.neuesToken = byToken(); bySet(TH_TOKEN, TH.neuesToken); return neu(); }
+  if (was === 'geraet'){ navigator.clipboard.writeText(byGet(TH_URL) + ' ' + byGet(TH_TOKEN)).then(() => { b.textContent = 'Kopiert. Am anderen Gerät einfügen'; }, () => { b.textContent = 'Kopieren ging nicht'; }); return; }
+  if (was === 'uebernehmen'){
+    const t = String(prompt('Am anderen Gerät unter „Verbindung“ auf „Für ein weiteres Gerät kopieren“ tippen und hier einfügen:') || '').trim().split(/\s+/), url = byAdresse(t[0]);
+    if (!t[0]) return;
+    if (!url || !/^[0-9a-f]{64}$/.test(t[1] || '')){ TH.fehler = 'Das passt nicht. Kopier es am anderen Gerät noch einmal.'; return neu(); }
+    bySet(TH_URL, url); bySet(TH_TOKEN, t[1]); return thLauf();
+  }
   if (was === 'stand') return thLauf();
   if (was === 'frei') return thLauf(() => thAbruf('/freigabe', { key: b.dataset.key, risikoPct: 0.5 }));
-  if (was === 'probe' && confirm('Probe-Trade mit Spielgeld im Testnetz starten?')) return thLauf(() => thAbruf('/probe', { coin: b.dataset.coin }));
+  if (was === 'probe' && confirm('Probe-Trade ohne echtes Geld starten?')) return thLauf(() => thAbruf('/probe', { coin: b.dataset.coin }));
   if (was === 'notaus') return thLauf(() => thAbruf('/notaus', { an: true }));
   if (was === 'aus' && confirm('Not-Aus aufheben und neue Test-Trades wieder erlauben?')) return thLauf(() => thAbruf('/notaus', { an: false }));
-  if (was === 'geklaert' && confirm('Hast du im Testnetz nachgesehen, dass dort keine Position ohne Stop offen ist?')) return thLauf(() => thAbruf('/geklaert', { geprueft: true }));
+  if (was === 'geklaert' && confirm('Hast du nachgesehen, dass im Test keine Position ohne Stop offen ist?')) return thLauf(() => thAbruf('/geklaert', { geprueft: true }));
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-ue]'); if (!b) return;
@@ -9135,7 +9142,7 @@ function apZustand(){
     stopOffen: d ? d.pos.filter(p => p.b.pos.plan && p.b.pos.plan.broker_offen && p.b.pos.plan.broker_offen.ebene !== 'basis').length : 0,
     ohneStop: d ? d.pos.filter(p => !p.bar && p.stopWeg == null && p.kurs != null && p.b.pos.ko == null).length : 0,
     ueb: { ...ue, start: st.start }, anstehend: Uebung.anstehend(st, KP, KP3, lk, jetzt),
-    krit: { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) },
+    krit: { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok), kraken: !!(KR_STAND.konto && KR_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) },
     eurusd: (S && S.eurusd) || null,
     termine: ((S && S.makro && S.makro.termine) || []).filter(t => t.wirkung === 'High' && Date.parse(t.zeitpunkt) > jetzt).sort((a, b) => Date.parse(a.zeitpunkt) - Date.parse(b.zeitpunkt)).map(t => ({ titel: t.titel, land: t.land, wann: tag(Date.parse(t.zeitpunkt)) })),
     wartet: !S && !APP.versucht,

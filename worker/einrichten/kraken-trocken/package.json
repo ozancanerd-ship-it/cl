@@ -1,0 +1,18 @@
+{
+  "name": "trading-kraken-trocken",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "HANDEL_TOKEN": {
+        "description": "Der Zugangscode aus der App (Handeln, Testnetz). Kein Kraken-Schlüssel nötig."
+      }
+    }
+  }
+}

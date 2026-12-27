@@ -9,8 +9,8 @@
 import { mitGeduld } from './bybit.js';
 
 export const KRAKEN_DEMO = 'https://demo-futures.kraken.com';
-const PF = Object.freeze({ BTCUSDT: 'PF_XBTUSD', ETHUSDT: 'PF_ETHUSD', SOLUSDT: 'PF_SOLUSD' });
-const COIN = Object.freeze({ PF_XBTUSD: 'BTC', PF_ETHUSD: 'ETH', PF_SOLUSD: 'SOL' });
+export const PF = Object.freeze({ BTCUSDT: 'PF_XBTUSD', ETHUSDT: 'PF_ETHUSD', SOLUSDT: 'PF_SOLUSD' });
+export const COIN = Object.freeze({ PF_XBTUSD: 'BTC', PF_ETHUSD: 'ETH', PF_SOLUSD: 'SOL' });
 /* Taker 0,05 % + 0,05 % angenommene Slippage je Seite, wie in der Studie V5. */
 export const KRAKEN_KOSTEN_PCT = 0.10;
 
@@ -24,6 +24,11 @@ export async function authent(secret, parameter, pfad) {
   const k = await crypto.subtle.importKey('raw', ausB64(secret), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
   return b64(await crypto.subtle.sign('HMAC', k, await crypto.subtle.digest('SHA-256', text)));
 }
+
+/* Die Order, wie Kraken sie bekommt. Demo und Trockenlauf bauen sie hier gemeinsam.
+   Alles ausser dem Einstieg darf nur verkleinern: So kann ein Ausstieg nie eine Gegenposition eroeffnen. */
+export const auftrag = (d, sym) => ({ orderType: d.orderFilter === 'StopOrder' ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: d.orderLinkId,
+  ...(d.orderFilter === 'StopOrder' ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: /-E$/.test(d.orderLinkId) ? 'false' : 'true' });
 
 export function krakenClient(env, fetcher = fetch, opt) {
   const merk = new Map();   // Kennung -> Orderstand aus dieser Runde (Kraken zeigt Beendetes nur 5 Sekunden)
@@ -60,9 +65,7 @@ export function krakenClient(env, fetcher = fetch, opt) {
 
   async function order(d) {
     const sym = symbol(d.symbol), id = d.orderLinkId, stop = d.orderFilter === 'StopOrder', einstieg = /-E$/.test(id);
-    // Alles ausser dem Einstieg darf nur verkleinern: So kann ein Ausstieg nie eine Gegenposition eroeffnen.
-    const j = await rufe('POST', 'sendorder', { orderType: stop ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: id,
-      ...(stop ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: einstieg ? 'false' : 'true' });
+    const j = await rufe('POST', 'sendorder', auftrag(d, sym));
     const s = j.sendStatus || {};
     if (['placed', 'partiallyFilled', 'filled'].includes(s.status)) {
       if (stop) return;

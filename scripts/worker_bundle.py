@@ -38,7 +38,7 @@ def main() -> None:
 def testhandel() -> None:
     """Zweiter Worker: fuehrt Test-Trades aus (nur Testserver). Eigene Datei, damit der
     Lese-Worker keine Zeile Handelscode enthaelt."""
-    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in ("bybit.js", "handel.js", "kraken.js", "handel-index.js")]
+    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in ("bybit.js", "handel.js", "kraken.js", "trocken.js", "handel-index.js")]
     pruef = hashlib.sha256("".join(teile).encode()).hexdigest()[:16]
     # Aus bybit.js wird nur die Signatur gebraucht. Der Rest (mit der Live-Adresse) bleibt weg.
     a = teile[0].index("const hex = ")
@@ -123,6 +123,21 @@ ORDNER: dict[str, dict] = {
             "TEST_API_KEY": "API-Schlüssel, im DEMO-Modus von bybit.eu erstellt. NIE der des echten Kontos.",
             "TEST_API_SECRET": "Das API-Secret zu diesem Demo-Schlüssel.",
         },
+    },
+    "kraken-trocken": {
+        "quelle": "worker-test.js",
+        "titel": "Kraken-Futures, Trockenlauf (echte Kurse, keine Orders)",
+        "wrangler": {
+            "name": "trading-kraken-trocken",
+            "main": "src/worker.js",
+            "compatibility_date": "2026-12-01",
+            "observability": {"enabled": False},
+            "workers_dev": True,
+            "vars": {"HANDEL_MODUS": "kraken-trocken", "KAPITAL_USD": "330"},
+            "triggers": {"crons": ["* * * * *"]},
+            "d1_databases": [{"binding": "DB", "database_name": "trading-kraken-trocken"}],
+        },
+        "geheim": {"HANDEL_TOKEN": "Der Zugangscode aus der App (Handeln, Testnetz). Kein Kraken-Schlüssel nötig."},
     },
     "kraken-demo": {
         "quelle": "worker-test.js",

@@ -97,8 +97,8 @@ const Uebung = (() => {
       { ok: reif && s.mittel > 0, t: 'Im Schnitt Gewinn nach Kosten', w: s.n ? `${s.mittel > 0 ? '+' : '−'}${z(Math.abs(s.mittel), 2)} R` : '—' },
       { ok: reif && (s.pf == null ? s.summe > 0 : s.pf >= 1.2), t: 'Profitfaktor mindestens 1,2', w: s.n && s.pf != null ? z(s.pf, 2) : '—' },
       { ok: reif && s.rueckgang >= -15, t: 'Rückgang höchstens 15 R', w: s.n ? `${z(Math.abs(s.rueckgang), 1)} R` : '—' },
-      { ok: !!(x && x.verbunden), t: 'Verbindung zu Bybit geprüft', w: x && x.verbunden ? 'steht' : 'braucht dich' },
-      { ok: ((x && x.testnetz) || 0) >= 10, t: '10 fehlerfreie Testnetz-Trades', w: `${(x && x.testnetz) || 0} von 10` },
+      { ok: !!(x && (x.verbunden || x.kraken)), t: 'Verbindung zur Börse geprüft', w: x && (x.verbunden || x.kraken) ? 'steht' : 'braucht dich' },
+      { ok: ((x && x.testnetz) || 0) >= 10, t: '10 fehlerfreie Probeläufe nach echtem Signal', w: `${(x && x.testnetz) || 0} von 10` },
       { ok: false, t: 'Plattform entschieden', w: 'braucht dich' },
       { ok: false, t: 'Deine ausdrückliche Freigabe', w: 'ganz am Ende' },
     ];
