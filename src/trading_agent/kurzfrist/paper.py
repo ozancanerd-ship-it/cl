@@ -303,7 +303,8 @@ def main() -> int:
             x = json.loads(Path(a.ausser).read_text(encoding="utf-8"))
             schon = {(o["coin"], int(o["seite"])) for o in x.get("offen") or [] if f"{o['coin']}:{o['einstieg_t']}" in (x.get("gemeldet") or [])}
         try:  # eine gestoerte Meldung darf die Messung nicht aufhalten
-            print(f"Gemeldet: {einstieg_melden(neu, jetzt, Notifier([WebPushSink(), GitHubIssueSink(), TelegramSink()]), schon, a.kandidat == "v8")}")
+            n = einstieg_melden(neu, jetzt, Notifier([WebPushSink(), GitHubIssueSink(), TelegramSink()]), schon, a.kandidat == "v8")
+            print(f"Gemeldet: {n}")
         except Exception as ex:
             print(f"Melden fehlgeschlagen: {type(ex).__name__}")
     # Der gespeicherte Stand kommt ohne die laufenden Kerzen: die aendern sich bei jedem

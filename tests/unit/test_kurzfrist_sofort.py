@@ -21,7 +21,15 @@ def _tagesbeginn(m):
 
 
 def _daten(n=16000, seed=5):
-    return _tagesbeginn(_markt(n, seed))
+    """Zufallskurse mit etwa einem kraeftigen Schub je 20 Kerzen (Kurs und Volumen), sonst gaebe es kaum Signale."""
+    t, o, h, low, c, v = _markt(n, seed)
+    rng = np.random.default_rng(seed)
+    schub = np.repeat(np.where(rng.uniform(size=n // 16 + 1) < 0.05, rng.choice([-1, 1], n // 16 + 1), 0), 16)[:n]
+    f = np.exp(np.cumsum(schub * 0.004))
+    vor = np.concatenate([[1.0], f[:-1]])
+    o2, c2 = o * vor, c * f
+    return _tagesbeginn((t, o2, np.maximum(np.maximum(o2, c2), h * np.minimum(f, vor)), np.minimum(np.minimum(o2, c2), low * np.maximum(f, vor)), c2,
+                         v * np.where(schub != 0, 4, 1)))
 
 
 def test_takt_4h_ist_die_v3_regel() -> None:
@@ -51,9 +59,11 @@ def test_kein_blick_nach_vorn() -> None:
         assert [o["einstieg_t"] for o in offen] == [t]
 
 
-def test_paper_wie_backtest() -> None:
+def test_paper_wie_backtest(monkeypatch) -> None:
+    monkeypatch.setattr(paper, "COINS", {"BTC": "XBTUSD"})
     m = _daten()
     start = int(m[0][0]) + 230 * H4
+    ende = start + 200 * H4
     stand: dict = {"start_ms": start}
 
     def holer_bis(jetzt):
@@ -66,10 +76,10 @@ def test_paper_wie_backtest() -> None:
             return basis(pair, minuten)
         return holer
 
-    for jetzt in range(start + H, int(m[0][-1]), H):
+    for jetzt in range(start + H, ende, H):
         stand = paper.schritt(stand, jetzt, holer_bis(jetzt), paper.KANDIDATEN["v8"])
     r15, r4, rd = _reihen(m)
-    bt = sofort.verwalte("BTC", sofort.signale(r15, r4, rd), r15, r4, paper.KOSTEN, start, int(m[0][-1]))
+    bt = sofort.verwalte("BTC", sofort.signale(r15, r4, rd), r15, r4, paper.KOSTEN, start, ende)
     pt = [t for t in stand["trades"] if t["coin"] == "BTC"]
     assert len(pt) >= 3
     gleich = sum(p["einstieg_t"] in {b.einstieg_t for b in bt} for p in pt)
