@@ -98,3 +98,20 @@ def test_kein_zweiter_klingelton_fuer_denselben_ausbruch() -> None:
     s = {"offen": [o]}
     assert paper.einstieg_melden(s, 2000, nt, {("BTC", 1)}) == 0
     assert sink.sent == 0 and paper.einstieg_melden({"offen": [o]}, 2000, nt, {("BTC", -1)}) == 1
+
+
+def test_laufende_kerze_passt_zum_signal() -> None:
+    """Im Moment eines Signals muss die Anzeige alle Bedingungen als erfuellt zeigen."""
+    m = _daten()
+    r15, r4, rd = _reihen(m)
+    n = 0
+    for k, s, _ in sofort.signale(r15, r4, rd):
+        t = int(r15.t[k - 1]) + M15
+        if t % H4 == 0 or k >= len(r15.t):
+            continue
+        q15, q4, _qd = _reihen(tuple(x[m[0] < t] for x in m))
+        x = sofort.laufende_kerze(q15, q4)
+        assert x and x["bis_t"] == t and x["vol_faktor"] >= 1.5 and x["koerper_atr"] >= 0.5
+        assert x["abstand_hoch" if s == 1 else "abstand_tief"] <= 0.3
+        n += 1
+    assert n > 3

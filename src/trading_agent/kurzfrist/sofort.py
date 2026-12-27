@@ -96,6 +96,20 @@ def _offen(coin: str, t: int, s: int, ein: float, st: float, stop: float, einsta
             "letzter_kurs": float(r15.c[-1])}
 
 
+def laufende_kerze(r15: Reihe, r4: Reihe) -> dict[str, Any] | None:
+    """Wie steht die laufende 4H-Kerze zu Volumen und Kerzenform der Regel? Nur Anzeige."""
+    x = _mit_laufender(r4, r15)
+    if len(x.t) == len(r4.t) or len(r4.t) < 60:
+        return None
+    o, hi, lo, c = float(x.o[-1]), float(x.h[-1]), float(x.l[-1]), float(x.c[-1])
+    vor, spanne = float(r4.c[-1]), hi - lo
+    a = (float(atr(r4)[-1]) * 13 + max(spanne, abs(hi - vor), abs(lo - vor))) / 14
+    m = (r15.t >= x.t[-1]) & (r15.t < x.t[-1] + H4)
+    return {"start_t": int(x.t[-1]), "bis_t": int(r15.t[m][-1]) + M15, "vol_faktor": round(float(x.v[-1] / r4.v[-20:].mean()), 2),
+            "koerper_atr": round(abs(c - o) / a, 2), "abstand_hoch": round((hi - c) / spanne, 2) if spanne > 0 else 1.0,
+            "abstand_tief": round((c - lo) / spanne, 2) if spanne > 0 else 1.0}
+
+
 def naechstes_fenster(t: int) -> int:
     """Nach einem Ausstieg kein zweiter Einstieg im selben 4H-Fenster."""
     return -(-t // H4) * H4

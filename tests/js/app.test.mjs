@@ -88,6 +88,13 @@ test('Tagesschluss nennt die richtige Seite, fuer Long und Short', () => {
   const w = (richtung, tagestrend) => A.schritte(req('../../site/kurzfrist.js').lageCoin('BTC', null, paket({}, { BTC: st({ richtung, tagestrend }) }), 100))[1];
   assert.deepEqual([w(1, 1), w(1, -1), w(-1, -1), w(-1, 1)].map(s => [s.ok, s.w]), [[true, 'über Schnitt 20'], [false, 'unter Schnitt 20'], [true, 'unter Schnitt 20'], [false, 'über Schnitt 20']]);
 });
+test('Signal-Check auf der laufenden Kerze: fuenf Punkte, alte Kerze zaehlt nicht', () => {
+  const lf = m => ({ start_t: JETZT - 3600e3, bis_t: JETZT - 15 * 60000, vol_faktor: 1.7, koerper_atr: 0.8, abstand_hoch: 0.1, abstand_tief: 0.9, ...m }), KPS = m => paket({}, { BTC: { laufend: lf(m) } });
+  const voll = A.coin(x({ live: { BTC: { p: 103, pct: 1 } }, KPS: KPS() })); assert.match(voll, /class="zahl">5\/5</); assert.match(voll, /laufende 4-Stunden-Kerze/);
+  assert.match(A.coin(x({ KPS: KPS({ abstand_hoch: 0.6 }) })), /lief zurück/); assert.match(A.coin(x({ KPS: KPS({ koerper_atr: 0.2 }) })), /noch zu klein/);
+  assert.match(A.coin(x({ KPS: KPS({ start_t: JETZT - 9 * 3600e3 }) })), /class="zahl">2\/4</);
+  for (const h of alle(x({ KPS: KPS() }))) assert.doesNotMatch(h, /undefined|NaN|null/);
+});
 const BY = (coins, mehr) => ({ konto: { ok: true, zeit: new Date(JETZT - 6e4).toISOString(), konto: { gesamtUsd: 320, verfuegbarUsd: 250, coins }, ...mehr } });
 const USDC = { coin: 'USDC', menge: 236.66, usd: 236.6, geliehen: 0, gesperrt: 0 }, SOLC = { coin: 'SOL', menge: 0.79, usd: 47.6, geliehen: 0, gesperrt: 0 };
 test('Bybit-Konto: Wert, Coins und Zettel kommen aus dem echten Konto; ohne Verbindung steht nichts davon', () => {

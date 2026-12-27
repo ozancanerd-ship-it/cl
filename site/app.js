@@ -52,15 +52,18 @@ const App = (() => {
     return { reihe, ohne: pos.length - mitV.length };
   }
 
-  /* Die vier Bedingungen eines Signals, einmal fuer alle Bildschirme. */
-  function schritte(l) {
+  /* Die Bedingungen eines Signals, einmal fuer alle Bildschirme. ``lf``: die laufende Kerze,
+     so wie das Sofort-Signal sie sieht. Ohne sie bleibt es bei der letzten fertigen Kerze. */
+  function schritte(l, lf) {
     if (!l) return [];
     const x = l.x, vol = x.volumen_noetig > 0 ? x.volumen_letzte / x.volumen_noetig * 1.5 : null, auf = l.s === 1;
     if (!l.s) return [{ ok: false, t: '4-Stunden-Schnitt 50', w: 'unklar' }, { ok: false, t: 'Tagesschluss', w: '—' }, { ok: false, t: 'Ausbruch', w: '—' }, { ok: false, t: 'Volumen', w: '—' }];
     return [{ ok: true, t: '4-Stunden-Schnitt 50', w: auf ? 'steigt' : 'fällt' }, { ok: l.tag === true, t: 'Tagesschluss', w: l.tag == null ? '—' : l.tag === auf ? 'über Schnitt 20' : 'unter Schnitt 20' },
-      { ok: false, t: 'Ausbruch', w: l.ueber ? `Schluss ${l.schluss ? uhr(l.schluss) : ''} zählt` : `noch ${z(l.abstand, 1)} %` },
-      { ok: false, t: 'Volumen', w: vol == null ? '—' : `${z(vol, 1)} von 1,5` }];
+      { ok: !!lf && l.ueber, t: 'Ausbruch', w: l.ueber ? (lf ? `${auf ? 'über' : 'unter'} der Marke` : `Schluss ${l.schluss ? uhr(l.schluss) : ''} zählt`) : `noch ${z(l.abstand, 1)} %` },
+      { ok: !!lf && lf.vol_faktor > 1.5, t: 'Volumen', w: lf ? `${z(lf.vol_faktor, 1)} von 1,5` : vol == null ? '—' : `${z(vol, 1)} von 1,5` },
+      ...(lf ? [{ ok: lf.koerper_atr > 0.5 && (auf ? lf.abstand_hoch : lf.abstand_tief) <= 0.3, t: 'Kräftige Kerze', w: lf.koerper_atr <= 0.5 ? 'noch zu klein' : (auf ? lf.abstand_hoch : lf.abstand_tief) <= 0.3 ? 'ja' : 'lief zurück' }] : [])];
   }
+  const laufend = (x, c) => { const q = (((x.KPS || {}).status || {})[c] || {}).laufend; return q && x.jetzt >= q.start_t && x.jetzt < q.start_t + 4 * 3600e3 + 20 * 60000 ? q : null; };
   const lage = (x, c) => F.lageCoin(c, x.KP, x.KP3, (x.live[c] || {}).p);
 
   function coinZeile(x, c) {
@@ -152,12 +155,12 @@ const App = (() => {
       <p class="kl">Hier zählt ein Trend erst, wenn auch die Durchschnitte 20 und 50 geordnet sind. Das ist strenger als der Signal-Check. Tippe auf eine Ebene für Chart und Erklärung. ${g.auf} zeigen aufwärts, ${g.ab} abwärts, ${g.n - g.auf - g.ab} unklar.</p></div>
       <div class="ka3"><h2>Wichtige Marken</h2><div class="zm">${mk('Darüber', m.oben, 'minus')}${mk('Darunter', m.unten, 'plus')}</div>
         <p class="kl">Marken sind frühere Hochs und Tiefs, an denen der Kurs schon gedreht hat. ${m.oben[1] ? `Über ${usd(m.oben[0].p)} liegt die nächste bei ${usd(m.oben[1].p)}. ` : ''}${m.unten[1] ? `Unter ${usd(m.unten[0].p)} liegt die nächste bei ${usd(m.unten[1].p)}.` : ''}</p></div>
-      ${me ? `<div class="ka3"><h2>Wie viel ist das wert?</h2><p class="zb">Seit 2024 gab es ${z(me[0], 0)} ähnliche Lagen bei Bitcoin, Ethereum und Solana. Vier Tage später stand der Kurs in <b>${me[1]} %</b> davon höher, im Schnitt ${mit(me[2], 2, ' %')} vor Kosten.</p><p class="kl">Das ist fast ein Münzwurf. Die Zeitebenen zeigen dir, wo du stehst. Ein Signal entsteht nur, wenn der Signal-Check oben alle vier Punkte erfüllt.</p></div>` : ''}`;
+      ${me ? `<div class="ka3"><h2>Wie viel ist das wert?</h2><p class="zb">Seit 2024 gab es ${z(me[0], 0)} ähnliche Lagen bei Bitcoin, Ethereum und Solana. Vier Tage später stand der Kurs in <b>${me[1]} %</b> davon höher, im Schnitt ${mit(me[2], 2, ' %')} vor Kosten.</p><p class="kl">Das ist fast ein Münzwurf. Die Zeitebenen zeigen dir, wo du stehst. Ein Signal entsteht nur, wenn der Signal-Check oben alle Punkte erfüllt.</p></div>` : ''}`;
   }
 
   function coin(x) {
     const c = x.coin, l = lage(x, c); if (!l) return `${warnung(x)}<div class="leerk"><b>Keine Daten</b><p>Die Kurse für diesen Coin sind gerade nicht erreichbar.</p></div>`;
-    const pct = (x.live[c] || {}).pct, st = schritte(l), n = st.filter(s => s.ok).length, o = l.offen, wort = l.s === 1 ? 'Long' : 'Short';
+    const pct = (x.live[c] || {}).pct, lf = laufend(x, c), st = schritte(l, lf), n = st.filter(s => s.ok).length, o = l.offen, wort = l.s === 1 ? 'Long' : 'Short';
     const g = l.marke && !o ? K.rechne({ kapital: x.ueb.konto, risikoPct: x.risiko, einstieg: l.marke, stop: l.stop, richtung: l.s === 1 ? 'long' : 'short', annahmen: { maxHebel: 3 } }) : null;
     return `<div class="sp"><div class="haupt"><div class="ck">${marke(c)}<div class="gw"><small>Live-Kurs</small><strong>${usd(l.kurs)}</strong><span class="${farbe(pct)}">${proz(pct)} in 24 Std.</span></div>
         <button type="button" class="rund" data-typ aria-label="${x.typ === 'kerzen' ? 'Als Linie zeigen' : 'Als Kerzen zeigen'}">${icon(x.typ === 'kerzen' ? 'chart' : 'kerzen')}</button></div>
@@ -165,8 +168,8 @@ const App = (() => {
       <div class="rw tfs">${Z.TF.map(([id, , n]) => `<button type="button" aria-pressed="${id === x.tf}" aria-label="${n}" data-tf="${id}">${id === '1M' ? '1Mo' : id}</button>`).join('')}</div>
       ${x.typ === 'kerzen' ? '<p class="kl leg"><i style="background:var(--g3)"></i>Durchschnitt 20 <i style="background:var(--g4)"></i>Durchschnitt 50</p>' : ''}</div>
       <div class="neben">${warnung(x)}${o ? `<div class="ka3"><h2>Test-Position</h2><dl><dt>Einstieg</dt><dd>${usd(o.einstieg)}</dd><dt>Stop</dt><dd>${usd(o.stop)}</dd><dt>Stand</dt><dd class="${farbe(o.seite * (l.kurs - o.einstieg))}">${mit(o.seite * (l.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start), 2, ' R')}</dd></dl></div>` : ''}
-      <div class="ka3"><header><h2>Signal-Check</h2><b class="zahl">${n}/4</b></header><ol class="st">${st.map(s => `<li class="${s.ok ? 'an' : ''}"><i>${s.ok ? icon('ok') : ''}</i><span>${s.t}</span><b>${s.w}</b></li>`).join('')}</ol>
-        <p class="kl">${l.s ? `Erst wenn alle vier stimmen und die Kerze kräftig ist, entsteht ein Test-Signal. Geprüft wird zu jeder vollen Stunde.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
+      <div class="ka3"><header><h2>Signal-Check</h2><b class="zahl">${n}/${st.length}</b></header><ol class="st">${st.map(s => `<li class="${s.ok ? 'an' : ''}"><i>${s.ok ? icon('ok') : ''}</i><span>${s.t}</span><b>${s.w}</b></li>`).join('')}</ol>
+        <p class="kl">${l.s ? `${lf ? 'Erst wenn alle fünf stimmen, entsteht ein Test-Signal.' : 'Erst wenn alles stimmt und die Kerze kräftig ist, entsteht ein Test-Signal.'} Geprüft wird zu jeder vollen Stunde.${lf ? ` Volumen und Kerze: laufende 4-Stunden-Kerze, Stand ${uhr(lf.bis_t)} Uhr.` : ''}` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
       ${analyse(x, l)}
       ${g ? `<div class="ka3"><header><h2>So sähe der Trade aus</h2><span class="ri ${l.s === 1 ? 'plus' : 'minus'}">${wort}</span></header>
         <div class="dr"><div><small>Auslöser</small><b>${usd(l.marke)}</b></div><div><small>Stop</small><b class="minus">${usd(l.stop)}</b></div><div><small>Abstand</small><b>${z(l.stopPct, 1)} %</b></div></div>
@@ -236,9 +239,9 @@ const App = (() => {
       h += `<details class="mehr"><summary>Wie oft prüft die App?</summary><p class="kf-s">Die Kurse laufen ständig mit. Zu jeder vollen Stunde prüft die App auf der laufenden 4-Stunden-Kerze, ob alles passt. Dann kommt das Signal sofort und nicht erst am Ende der Kerze. Beides läuft als Test nebeneinander. So schnitt es 2024 bis November 2026 nach Kosten ab:</p>
         <table class="kalk"><tr><th>Prüfung</th><td class="kopf">Trades</td><td class="kopf">je 1 € Risiko</td></tr><tr><th>jede Stunde</th><td>414</td><td class="up">+15 Cent</td></tr><tr><th>alle 4 Stunden</th><td>360</td><td class="up">+14 Cent</td></tr><tr><th>alle 15 Minuten</th><td>454</td><td class="up">+12 Cent</td></tr><tr><th>15-Min.-Kerzen</th><td>1.177</td><td class="dn">−10 Cent</td></tr></table>
         <p class="kf-s">Die ersten drei liegen so nah beieinander, dass der Unterschied Zufall sein kann. Auch ein Gewinn ist damit noch nicht bewiesen.</p></details>`;
-      h += `<div class="ti">${Object.keys(COINS).map(c => { const l = lage(x, c); if (!l) return ''; const st = schritte(l);
-        return `<button type="button" class="tk" data-coin-auf="${c}"><header>${marke(c)}<b>${l.name}</b><span class="ri">${l.offen ? 'Position offen' : l.s ? `${st.filter(q => q.ok).length} von 4 für ${l.s === 1 ? 'Long' : 'Short'}` : 'kein Trend'}</span></header>
-          <div class="tk-b">${st.map(s => `<span class="${s.ok ? 'an' : ''}"><i></i><small>${s.t.replace('4-Stunden-Schnitt 50', '4 Stunden').replace('Tagesschluss', 'Tag')}</small><b>${s.w}</b></span>`).join('')}</div></button>`; }).join('')}</div>`;
+      h += `<div class="ti">${Object.keys(COINS).map(c => { const l = lage(x, c); if (!l) return ''; const st = schritte(l, laufend(x, c));
+        return `<button type="button" class="tk" data-coin-auf="${c}"><header>${marke(c)}<b>${l.name}</b><span class="ri">${l.offen ? 'Position offen' : l.s ? `${st.filter(q => q.ok).length} von ${st.length} für ${l.s === 1 ? 'Long' : 'Short'}` : 'kein Trend'}</span></header>
+          <div class="tk-b">${st.slice(0, 4).map(s => `<span class="${s.ok ? 'an' : ''}"><i></i><small>${s.t.replace('4-Stunden-Schnitt 50', '4 Stunden').replace('Tagesschluss', 'Tag')}</small><b>${s.w}</b></span>`).join('')}</div></button>`; }).join('')}</div>`;
     } else if (teil === 'uebung') {
       const u = x.ueb, d = u.konto - u.start;
       h = `${kopfWert('Übungskonto', eur(u.konto), `<span class="${farbe(d)}">${d ? `${mit(d, 2, ' €')} (${mit(d / u.start * 100, 1, ' %')})` : 'Startkapital, reines Spielgeld'}</span>`)}

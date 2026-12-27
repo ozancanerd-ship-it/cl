@@ -199,6 +199,7 @@ def schritt(
             # Tagestrend wie in engine.simuliere: letzter abgeschlossener Tag gegen EMA20
             "tagestrend": (int(np.sign(rd.c[-1] - ema(rd.c, 20)[-1])) if rd is not None and len(rd.t) else None),
             "kerzen": _kerzen(r4, int(r4.t[-1]) - 47 * H4, jetzt_ms),
+            "laufend": sofort.laufende_kerze(r15, r4) if KANDIDAT.get("sofort") else None,
             "letzte_4h": datetime.fromtimestamp((int(r4.t[-1]) + H4) / 1000, UTC).isoformat(),
         }
     stand["trades"].sort(key=lambda t: t["einstieg_t"])
