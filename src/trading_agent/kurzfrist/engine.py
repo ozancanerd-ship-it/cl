@@ -276,11 +276,12 @@ def simuliere(
     maske: np.ndarray | None = None,
     frueh_h: int | None = None,
     limit_schluss: bool = False,
+    max_h: int = 96,
 ) -> list[Trade]:
     """V6-Zusaetze (Standard: aus): ``maske`` je Setup-Kerze (False = Signal verwerfen),
     ``frueh_h`` schliesst einen Trade nach so vielen Stunden, wenn er dann im Minus ist,
     ``limit_schluss`` steigt per Limit zum Signalschluss ein (1 h gueltig, der Kurs muss
-    den Preis durchschreiten).
+    den Preis durchschreiten). ``max_h``: laengste Haltedauer in Stunden.
 
     ``r1`` ist die Setup-Reihe mit Kerzenlaenge ``tf`` (V1: 1H, V2: 4H).
 
@@ -359,7 +360,7 @@ def simuliere(
         akt_stop = st
         einstand = False
         bester_schluss = ein
-        ende = schluss + 96 * H
+        ende = schluss + max_h * H
         raus_preis, raus_t, grund = None, None, ""
         j = k
         while j < len(t15):
