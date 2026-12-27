@@ -1,0 +1,24 @@
+{
+  "name": "trading-kraken-echt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "HANDEL_TOKEN": {
+        "description": "Der Zugangscode aus der App (Handeln, Echtgeld)."
+      },
+      "KRAKEN_FUTURES_KEY": {
+        "description": "Kraken-Futures: öffentlicher Schlüssel. General API: Full Access. Withdrawal API: No Access."
+      },
+      "KRAKEN_FUTURES_SECRET": {
+        "description": "Der private Schlüssel dazu."
+      }
+    }
+  }
+}

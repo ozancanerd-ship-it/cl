@@ -25,3 +25,8 @@ Geprüft wird Kandidat **V3 (B4-X2)**, mit den Kosten der Plattform, für die Oz
 - **Kosten:** Plattform ist Kraken-Futures (Ozan folgte der Empfehlung vom 27.12.). Die Kriterien 2 bis 4 rechnen deshalb mit 0,10 % je Seite und 0,03 % Finanzierung je Tag, wie oben vorgesehen. Die beiden Trades stehen damit bei −2,09 R statt −2,23 R.
 - **Kriterium 6:** Für Kraken-Futures gibt es aus Deutschland keine nutzbare Testbörse. Gezählt werden stattdessen 10 fehlerfreie Probeläufe nach echtem Signal (echtes Orderbuch, keine Order). Das ist schwächer: Ob Kraken die Orders dieses Kontos annimmt, zeigt erst ein kleinster echter Trade nach Kriterium 8.
 - Das Sofort-Signal (V8 S1) wird getrennt gezählt und erfüllt die Kriterien von V3 nicht mit.
+
+**28.12.2026, weiterhin 2 abgeschlossene Paper-Trades:**
+- Der Ausführungsteil für echtes Geld ist gebaut (`worker/src/echt.js`, eigener Worker), aber nicht ausgeliefert und nicht verbunden. Statt einer Codeänderung sperrt jetzt ein Schalter bei Cloudflare, den nur Ozan umstellt: `ECHTGELD` = NEIN (Vorgabe), TEST (nur Technik-Test bis 8 $) oder JA (auch Signale). Dazu kommen eine Bestätigung je Order und höchstens 10 $ je Order.
+- Die Grenzen 1 bis 4 sind unverändert und nicht erfüllt. Der Technik-Test prüft nur, ob Kraken die Orders annimmt, und zählt nicht für die Strategie.
+- Mindestgröße bei Kraken korrigiert: Vorher galt die 5-$-Grenze von Bybit, dadurch wären kleine Orders im Probelauf abgelehnt worden.

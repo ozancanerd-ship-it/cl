@@ -30,13 +30,14 @@ export async function authent(secret, parameter, pfad) {
 export const auftrag = (d, sym) => ({ orderType: d.orderFilter === 'StopOrder' ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: d.orderLinkId,
   ...(d.orderFilter === 'StopOrder' ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: /-E$/.test(d.orderLinkId) ? 'false' : 'true' });
 
-export function krakenClient(env, fetcher = fetch, opt) {
+/* ``ziel`` nennt Boerse und Schluessel. Ohne Angabe immer die Demo; das echte Ziel kennt nur echt.js. */
+export function krakenClient(env, fetcher = fetch, opt, ziel = { url: KRAKEN_DEMO, key: env.TEST_API_KEY, secret: env.TEST_API_SECRET }) {
   const merk = new Map();   // Kennung -> Orderstand aus dieser Runde (Kraken zeigt Beendetes nur 5 Sekunden)
   const rufe = (methode, pfad, daten = {}) => mitGeduld(async () => {
     const p = new URLSearchParams(daten).toString(), kurz = '/api/v3/' + pfad, post = methode === 'POST';
-    const r = await fetcher(`${KRAKEN_DEMO}/derivatives${kurz}${!post && p ? '?' + p : ''}`, {
+    const r = await fetcher(`${ziel.url}/derivatives${kurz}${!post && p ? '?' + p : ''}`, {
       method: methode, body: post ? p : undefined,
-      headers: { ...(post ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), APIKey: env.TEST_API_KEY, Authent: await authent(env.TEST_API_SECRET, p, kurz) },
+      headers: { ...(post ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), APIKey: ziel.key, Authent: await authent(ziel.secret, p, kurz) },
     });
     if (!r.ok) throw new Error(`Kraken HTTP ${r.status} bei ${pfad}`);
     const j = await r.json();
@@ -87,7 +88,7 @@ export function krakenClient(env, fetcher = fetch, opt) {
       case '/v5/market/tickers': return { list: [{ lastPrice: String((await rufe('GET', 'tickers/' + symbol(d.symbol))).ticker.markPrice) }] };
       case '/v5/market/instruments-info': {
         const i = (await rufe('GET', 'instruments')).instruments.find(x => x.symbol === symbol(d.symbol)); if (!i) return { list: [] };
-        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '0' },
+        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '1' },
           priceFilter: { tickSize: String(i.tickSize) }, gebuehr: 0, kostenSeitePct: KRAKEN_KOSTEN_PCT }] };
       }
       case '/v5/account/wallet-balance': {

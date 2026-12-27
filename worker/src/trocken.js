@@ -100,7 +100,7 @@ export function trockenClient(env, sp, fetcher = fetch, { uhr = Date.now, ...opt
       case '/v5/market/tickers': return { list: [{ lastPrice: String(await mark(symbol(d.symbol))) }] };
       case '/v5/market/instruments-info': {
         const i = await instrument(symbol(d.symbol)); if (!i) return { list: [] };
-        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '0' },
+        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '1' },
           priceFilter: { tickSize: String(i.tickSize) }, gebuehr: 0, kostenSeitePct: KRAKEN_KOSTEN_PCT }] };
       }
       case '/v5/account/wallet-balance': {

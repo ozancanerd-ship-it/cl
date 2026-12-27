@@ -16,7 +16,7 @@ import { anmelden, meldeSignale, schluesselpaar, sende } from './push.js';
 const PAPER = ['https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json', 'https://raw.githubusercontent.com/ozancanerd-ship-it/cl/main/data/repository_real/live/kurzfrist_paper_v8.json'];
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
-const ECHTE_KURSE = new Set(['demo', 'kraken-trocken']);
+const ECHTE_KURSE = new Set(['demo', 'kraken-trocken', 'kraken-echt']);
 /* Welche Testboerse? HANDEL_MODUS: testnet (Bybit) | demo (Bybit EU) | kraken-demo.
    kraken-trocken braucht keinen Schluessel: echte Kurse, simulierte Ausfuehrung (trocken.js). */
 const boerse = (env, sp, fetcher) => env.HANDEL_MODUS === 'kraken-trocken' ? trockenClient(env, sp, fetcher) : env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : env.HANDEL_MODUS === 'demo' ? demoClient(env, fetcher) : client(env, fetcher);
@@ -77,12 +77,12 @@ export async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(
   return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct }, { sp, api, jetzt, opt });
 }
 
-export async function probe(env, body, { sp, api, jetzt = Date.now(), opt }) {
+export async function probe(env, body, { sp, api, jetzt = Date.now(), opt, probeUsd }) {
   const coin = String(body.coin), seite = body.seite === -1 ? -1 : 1;
   if (!Object.hasOwn(COINS, coin)) return { ok: false, gruende: ['Coin nicht erlaubt'] };
   const [kurs, regel, w] = await Promise.all([kursVon(api, COINS[coin]), regeln(api, COINS[coin]), wallet(api)]);
   const s = { coin, seite, einstieg_t: jetzt, einstieg: kurs, stop: kurs * (1 - seite * PROBE.stopPct / 100) };
-  return ausfuehren(env, s, { kurs, regel, w, faktor: 1, risikoPct: PROBE.risikoPct, mehr: { probe: true } }, { sp, api, jetzt, opt });
+  return ausfuehren(env, s, { kurs, regel, w, faktor: 1, risikoPct: probeUsd ? probeUsd * (PROBE.stopPct + 2 * regel.kostenSeitePct) / Math.min(Number(w.totalEquity) || 0, Number(env.KAPITAL_USD) || 330) : PROBE.risikoPct, mehr: { probe: true } }, { sp, api, jetzt, opt });
 }
 
 async function ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct, mehr }, { sp, api, jetzt, opt }) {
@@ -147,7 +147,7 @@ export async function geklaert(sp, jetzt) {
   return { ok: true, geloest: weg.length };
 }
 
-const gleich = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || !b || a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
+export const gleich = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || !b || a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
 
 export async function anfrage(req, env, abh = {}) {
   const kopf = { 'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', Vary: 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' };
@@ -155,6 +155,7 @@ export async function anfrage(req, env, abh = {}) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: kopf });
   if (!gleich((req.headers.get('Authorization') || '').replace(/^Bearer\s+/, ''), env.HANDEL_TOKEN)) return antwort({ ok: false, gruende: ['nicht berechtigt'] }, 401);
   const pfad = new URL(req.url).pathname, jetzt = Date.now();
+  if (abh.antwort) return antwort(abh.antwort);      // vorgeschaltete Sperre von echt.js, erst nach der Token-Pruefung
   try {
     const sp = abh.sp || speicher(env.DB), fetcher = abh.fetcher || ((...a) => fetch(...a));
     if (req.method === 'GET' && pfad === '/stand') { const z = await zustand(sp, jetzt); return antwort({ ok: true, modus: env.HANDEL_MODUS, ...z }); }
@@ -170,7 +171,7 @@ export async function anfrage(req, env, abh = {}) {
       return antwort({ ok: g.gesendet > 0, ...g, gruende: g.gesendet ? [] : g.fehler.length ? g.fehler : ['Kein Gerät angemeldet'] }, g.gesendet ? 200 : 502);
     }
     if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || boerse(env, sp), fetcher, opt: abh.opt }));
-    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env, sp), opt: abh.opt }));
+    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env, sp), opt: abh.opt, probeUsd: abh.probeUsd }));
     return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
   } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }
 }

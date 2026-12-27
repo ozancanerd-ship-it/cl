@@ -28,7 +28,6 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-
 # Lesbare Namen. Der Instrumentenschluessel ist fuer die Maschine, nicht fuer Ozan.
 NAMES: dict[str, str] = {
     "BTCUSDT": "Bitcoin",
@@ -254,6 +253,9 @@ def main() -> int:
     test = (repo / "site" / "testhandel.js").read_text(encoding="utf-8")
     if "</script" in test.lower():
         raise SystemExit("testhandel.js darf kein </script> enthalten")
+    echt = (repo / "site" / "echthandel.js").read_text(encoding="utf-8")
+    if "</script" in echt.lower():
+        raise SystemExit("echthandel.js darf kein </script> enthalten")
     stil = (repo / "site" / "stil.css").read_text(encoding="utf-8")
     if "</style" in stil.lower():
         raise SystemExit("stil.css darf kein </style> enthalten")
@@ -273,6 +275,7 @@ def main() -> int:
         .replace("__UEBUNG__", ueb)
         .replace("__STIL__", stil)
         .replace("__TESTHANDEL__", test)
+        .replace("__ECHTHANDEL__", echt)
         .replace("__APP__", app)
         .replace("__ANALYSE__", ana)
     )

@@ -38,7 +38,7 @@ test('alte, fehlende und fehlerhafte Signaldaten fallen auf', () => {
 test('ein Ausbruch im laufenden Kurs gilt noch nicht als erfuellt', () => {
   const h = A.coin(x({ live: { BTC: { p: 103, pct: 3 } } })); assert.match(h, /2\/4/); assert.match(h, /Schluss .* zählt/);
 });
-test('Echtgeld bleibt sichtbar gesperrt', () => assert.match(A.handeln(x({ teil: 'echt', krit: { verbunden: true, testnetz: 10 } })), /Echtgeld bleibt gesperrt/));
+test('Echtgeld bleibt sichtbar gesperrt', () => assert.match(A.handeln(x({ teil: 'echt', krit: { verbunden: true, testnetz: 10 } })), /Bis zum ersten echten Trade[\s\S]*ein Gewinn nicht sicher/));
 test('wartendes Signal steht auf Start und laesst sich entscheiden', () => {
   const KP3 = paket({ offen: [{ coin: 'BTC', seite: 1, einstieg_t: JETZT - 600e3, einstieg: 101, stop: 97, stop_start: 97 }] });
   assert.match(A.start(x({ KP3 })), /Neues Übungssignal/); const h = A.handeln(x({ KP3 })); assert.match(h, /data-ue="ja"/); assert.match(h, /data-ue="nein"/);

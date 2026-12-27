@@ -253,7 +253,7 @@ const App = (() => {
         <ol class="st gr">${l.map(k => `<li class="${k.ok ? 'an' : ''}"><i>${k.ok ? icon('ok') : ''}</i><span>${k.t}</span><b>${k.w}</b></li>`).join('')}</ol>
         ${x.krit.verbunden || x.krit.kraken ? '' : '<button type="button" class="kn" data-seite="19">Börse verbinden</button>'}
         ${fehlt > 0 ? `<div class="ka3"><h2>Wann ist es so weit?</h2><p class="zb">Im Rückblick gab es rund 124 Trades im Jahr. Für die fehlenden ${fehlt} dauert es damit etwa bis <b>${new Date(x.jetzt + fehlt / 124 * 365.25 * 864e5).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', month: 'long', year: 'numeric' })}</b>.</p></div>` : ''}
-        <p class="kl">Echtgeld bleibt gesperrt, bis alle Punkte stehen und du ausdrücklich zustimmst. Auch dann ist ein Gewinn nicht sicher.</p>`;
+        <p class="kl">Diese Punkte hast du vorher festgelegt, damit nicht das Bauchgefühl entscheidet. Auch wenn alle stehen, ist ein Gewinn nicht sicher.</p>`;
     }
     return seg + `<div class="teil" data-t="${teil}">${teil === 'signale' && !x.wartet ? warnung(x) : ''}${h}</div>`;
   }

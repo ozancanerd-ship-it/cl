@@ -74,7 +74,7 @@ export function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risiko
   let wert = kapital * r / 100 / (stopAnteil + kosten);
   wert = Math.min(wert, kapital * G.maxHebel);
   const menge = abrunden(wert / kurs, regel.mengenSchritt);
-  if (!(menge > 0) || menge * kurs < Math.max(G.mindestUsd, regel.mindestUsd || 0)) nein.push('Position waere unter der Mindestgroesse');
+  if (!(menge > 0) || menge * kurs < (regel.mindestUsd || G.mindestUsd)) nein.push('Position waere unter der Mindestgroesse');
   return { ok: nein.length === 0, gruende: nein, symbol: COINS[s.coin], seite: s.seite, menge, wert: menge * kurs,
     risikoPct: r, verlustAmStop: menge * kurs * (stopAnteil + kosten),
     leihen: s.seite === -1 || menge * kurs > kapital };

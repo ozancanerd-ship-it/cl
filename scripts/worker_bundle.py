@@ -55,6 +55,26 @@ def testhandel() -> None:
     print(f"worker/dist/worker-test.js ({pruef})")
 
 
+def echthandel() -> None:
+    """Dritter Worker: echte Orders bei Kraken-Futures, gesperrt bis Ozan bei Cloudflare
+    ECHTGELD auf JA stellt. Eigene Datei: Die Test-Worker kennen echt.js nicht."""
+    namen = ("bybit.js", "handel.js", "kraken.js", "trocken.js", "push.js", "handel-index.js", "echt.js")
+    teile = [(W / "src" / n).read_text(encoding="utf-8") for n in namen]
+    pruef = hashlib.sha256("".join(teile).encode()).hexdigest()[:16]
+    a = teile[0].index("const hex = ")
+    teile[0] = teile[0][a : teile[0].index("export async function lese(")]
+    # Nur echt.js liefert den Einstiegspunkt; der von handel-index.js faellt weg.
+    teile[5] = teile[5][: teile[5].index("\nexport default {")]
+    code = re.sub(r"^import .*?;\n", "", "\n".join(teile), flags=re.M)
+    code = re.sub(r"^export (const|async function|function) ", r"\1 ", code, flags=re.M)
+    kopf = (
+        "/* trading-kraken-echt Worker — ECHTES GELD, gesperrt bis ECHTGELD=JA.\n"
+        f"   Erzeugt aus worker/src (Pruefsumme {pruef}). Nicht hier aendern. */\n"
+    )
+    (W / "dist" / "worker-echt.js").write_text(kopf + code, encoding="utf-8")
+    print(f"worker/dist/worker-echt.js ({pruef})")
+
+
 HERKUNFT = "https://ozancanerd-ship-it.github.io"
 ORDNER: dict[str, dict] = {
     "lesen": {
@@ -139,6 +159,26 @@ ORDNER: dict[str, dict] = {
         },
         "geheim": {"HANDEL_TOKEN": "Der Zugangscode aus der App (Handeln, Testnetz). Kein Kraken-Schlüssel nötig."},
     },
+    "kraken-echt": {
+        "quelle": "worker-echt.js",
+        "titel": "Kraken-Futures, ECHTES GELD (gesperrt, bis ECHTGELD auf JA steht)",
+        "wrangler": {
+            "name": "trading-kraken-echt",
+            "main": "src/worker.js",
+            "compatibility_date": "2026-12-01",
+            "observability": {"enabled": False},
+            "workers_dev": True,
+            # ECHTGELD steht hier immer auf NEIN. Auf JA stellt es nur Ozan, bei Cloudflare.
+            "vars": {"ECHTGELD": "NEIN", "MAX_ORDER_USD": "10", "KAPITAL_USD": "330"},
+            "triggers": {"crons": ["* * * * *"]},
+            "d1_databases": [{"binding": "DB", "database_name": "trading-kraken-echt"}],
+        },
+        "geheim": {
+            "HANDEL_TOKEN": "Der Zugangscode aus der App (Handeln, Echtgeld).",
+            "KRAKEN_FUTURES_KEY": "Kraken-Futures: öffentlicher Schlüssel. General API: Full Access. Withdrawal API: No Access.",
+            "KRAKEN_FUTURES_SECRET": "Der private Schlüssel dazu.",
+        },
+    },
     "kraken-demo": {
         "quelle": "worker-test.js",
         "titel": "Kraken-Futures-Demo, nur Spielgeld",
@@ -185,4 +225,5 @@ def ordner() -> None:
 if __name__ == "__main__":
     main()
     testhandel()
+    echthandel()
     ordner()

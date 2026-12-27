@@ -912,6 +912,7 @@ __STIL__
   <section class="panel" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
     <div class="app" data-app="handeln"></div>
     <div id="testhandel" hidden></div>
+    <div id="echthandel" hidden></div>
   </section>
 
   <section class="panel" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
@@ -984,6 +985,7 @@ __STIL__
 <script>__KURZFRIST__</script>
 <script>__UEBUNG__</script>
 <script>__TESTHANDEL__</script>
+<script>__ECHTHANDEL__</script>
 <script>__ANALYSE__</script>
 <script>__APP__</script>
 <script>
@@ -9063,11 +9065,11 @@ function zeichneTesthandel(){
   const neu = Testhandel.html({ ...TH, url: byGet(TH_URL), token: byGet(TH_TOKEN) }, { geladen: !!(KPS && KP3), offen: [...((KPS && KPS.offen) || []), ...((KP3 && KP3.offen) || [])], trades: [...((KPS && KPS.trades) || []), ...((KP3 && KP3.trades) || [])] }, Date.now());
   if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
 }
-async function thAbruf(pfad, body){
-  const url = byGet(TH_URL).replace(/\/+$/, '');
+async function thAbruf(pfad, body, U = TH_URL, T = TH_TOKEN){
+  const url = byGet(U).replace(/\/+$/, '');
   if (!/^https:\/\/[^/]+/.test(url)) throw new Error('Die Adresse muss mit https:// beginnen.');
   const r = await fetch(url + pfad, { method: body ? 'POST' : 'GET', cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
-    headers: { Authorization: 'Bearer ' + byGet(TH_TOKEN), ...(body ? { 'Content-Type': 'application/json' } : {}) } })
+    headers: { Authorization: 'Bearer ' + byGet(T), ...(body ? { 'Content-Type': 'application/json' } : {}) } })
     .catch(() => { throw new Error('Der Worker antwortet nicht. Stimmt die Adresse?'); });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) throw new Error('Token stimmt nicht mit dem in Cloudflare überein.');
@@ -9101,6 +9103,43 @@ document.addEventListener('click', e => {
   if (was === 'notaus') return thLauf(() => thAbruf('/notaus', { an: true }));
   if (was === 'aus' && confirm('Not-Aus aufheben und neue Test-Trades wieder erlauben?')) return thLauf(() => thAbruf('/notaus', { an: false }));
   if (was === 'geklaert' && confirm('Hast du nachgesehen, dass im Test keine Position ohne Stop offen ist?')) return thLauf(() => thAbruf('/geklaert', { geprueft: true }));
+});
+/* Echtgeld (28.12.2026): eigener Worker, eigene Adresse, eigenes Token. Jede Order braucht hier ein
+   eigenes Ja mit Betrag; ohne ``echt: true`` und ohne den Schalter bei Cloudflare lehnt der Worker ab. */
+const EH_URL = 'echthandel_url', EH_TOKEN = 'echthandel_token';
+const EH = { pruefung: null, stand: null, fehler: '', laedt: false, neuesToken: '' };
+let ehFinger = 0;
+$('echthandel').addEventListener('pointerdown', () => { ehFinger = Date.now(); });
+function zeichneEcht(sofort){
+  const el = $('echthandel'); if (!sofort && (Date.now() - ehFinger < 1200 || el.querySelector('details[open]'))) return;
+  const alle = [KPS, KP3], neu = Echthandel.html({ ...EH, url: byGet(EH_URL), token: byGet(EH_TOKEN), reif: Uebung.kriterien(KP3, { kraken: !!(KR_STAND.konto && KR_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) }).slice(0, 7).every(k => k.ok) },
+    { offen: alle.flatMap(d => (d && d.offen) || []) }, Date.now());
+  if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
+}
+async function ehLauf(tat){
+  if (EH.laedt) return;
+  EH.zeit = Date.now(); EH.laedt = true; EH.fehler = ''; zeichneEcht(true);
+  const ruf = (p, b) => thAbruf(p, b, EH_URL, EH_TOKEN);
+  try { if (tat) await tat(ruf); } catch(e){ EH.fehler = String(e.message || e); }
+  try { [EH.stand, EH.pruefung] = await Promise.all([ruf('/stand'), ruf('/pruefung')]); EH.neuesToken = ''; } catch(e){ EH.fehler = EH.fehler || String(e.message || e); }
+  EH.laedt = false; zeichneEcht(true);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-eh]'); if (!b || EH.laedt) return;
+  const was = b.dataset.eh, neu = () => zeichneEcht(true);
+  if (was === 'token'){ if (byGet(EH_TOKEN) && !confirm('Neuen Code erzeugen? Der alte gilt dann nicht mehr, sobald du den neuen bei Cloudflare einträgst.')) return; EH.neuesToken = byToken(); bySet(EH_TOKEN, EH.neuesToken); return neu(); }
+  if (was === 'kopie'){ navigator.clipboard.writeText(EH.neuesToken).then(() => { b.textContent = 'Kopiert'; }, () => { b.textContent = 'Kopieren ging nicht'; }); return; }
+  if (was === 'url'){ const v = prompt('Adresse von Cloudflare, sie endet auf workers.dev:', byGet(EH_URL)); if (v == null) return; const u = byAdresse(v);
+    if (!u || u === byGet(TH_URL)){ EH.fehler = u ? 'Das ist die Adresse des Probelaufs. Echtgeld braucht einen eigenen Worker.' : 'Die Adresse muss auf workers.dev enden.'; return neu(); } bySet(EH_URL, u); EH.pruefung = EH.stand = null; return ehLauf(); }
+  if (was === 'geraet'){ navigator.clipboard.writeText(byGet(EH_URL) + ' ' + byGet(EH_TOKEN)).then(() => { b.textContent = 'Kopiert. Am anderen Gerät einfügen'; }, () => { b.textContent = 'Kopieren ging nicht'; }); return; }
+  if (was === 'uebernehmen'){ const t = String(prompt('Am anderen Gerät auf „Für ein weiteres Gerät kopieren“ tippen und hier einfügen:') || '').trim().split(/\s+/), u = byAdresse(t[0]); if (!t[0]) return;
+    if (!u || u === byGet(TH_URL) || !/^[0-9a-f]{64}$/.test(t[1] || '')){ EH.fehler = 'Das passt nicht. Kopier es am anderen Gerät noch einmal.'; return neu(); } bySet(EH_URL, u); bySet(EH_TOKEN, t[1]); return ehLauf(); }
+  if (was === 'stand') return ehLauf();
+  if (was === 'notaus') return ehLauf(r => r('/notaus', { an: true }));
+  if (was === 'aus' && confirm('Not-Aus aufheben? Danach sind neue Käufe mit echtem Geld wieder möglich.')) return ehLauf(r => r('/notaus', { an: false }));
+  if (was === 'geklaert' && confirm('Hast du bei Kraken nachgesehen, dass keine Position ohne Stop offen ist?')) return ehLauf(r => r('/geklaert', { geprueft: true }));
+  if (was === 'probe' && confirm(`ECHTES GELD\n\n${b.dataset.name} für höchstens 8 $ kaufen, nach etwa 5 Minuten verkauft die App wieder. Das kostet wahrscheinlich ein paar Cent.\n\nWirklich kaufen?`)) return ehLauf(r => r('/probe', { coin: b.dataset.coin, echt: true }));
+  if (was === 'frei' && confirm(`ECHTES GELD\n\n${b.dataset.text}\n\nWirklich ausführen?`)) return ehLauf(r => r('/freigabe', { key: b.dataset.key, risikoPct: 0.5, echt: true }));
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-ue]'); if (!b) return;
@@ -9247,7 +9286,7 @@ async function apKerzen(c){
 function zeichneApp(sofort){
   const n = APP_SEITEN[SEITE]; if (!n || apWisch || Date.now() - APP.finger < 6000 || (n === 'position' && !APP.nur)) { if (n === 'position' && !APP.nur) $('p17').querySelector('.app').innerHTML = ''; return; }
   const el = $('p' + SEITE).querySelector('.app'), x = apZustand();
-  if (n === 'handeln'){ const th = $('testhandel'); th.hidden = x.teil !== 'testnetz'; if (!th.hidden){ zeichneTesthandel(); if (byGet(TH_URL) && byGet(TH_TOKEN) && !TH.laedt && !document.hidden && Date.now() - (TH.zeit || 0) > 60000) thLauf(); } }
+  if (n === 'handeln'){ const eh = $('echthandel'); eh.hidden = x.teil !== 'echt'; if (!eh.hidden){ zeichneEcht(); if (byGet(EH_URL) && byGet(EH_TOKEN) && !EH.laedt && !document.hidden && Date.now() - (EH.zeit || 0) > 60000) ehLauf(); } const th = $('testhandel'); th.hidden = x.teil !== 'testnetz'; if (!th.hidden){ zeichneTesthandel(); if (byGet(TH_URL) && byGet(TH_TOKEN) && !TH.laedt && !document.hidden && Date.now() - (TH.zeit || 0) > 60000) thLauf(); } }
   if (n === 'markt'){ if (!sofort) return; Object.assign(x, { markt: apMarkt(), suche: APP.suche, klasse: APP.klasse }); }
   const neu = App[n](x);
   if (neu !== el._html){ el._html = neu; App.abgleich(el, neu, umlauteIn); }

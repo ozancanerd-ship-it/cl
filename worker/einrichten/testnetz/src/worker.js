@@ -1,5 +1,5 @@
 /* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme 33bc3d2d31261fec). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme 016cb05c2291e864). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
@@ -98,7 +98,7 @@ function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risikoPct, gr
   let wert = kapital * r / 100 / (stopAnteil + kosten);
   wert = Math.min(wert, kapital * G.maxHebel);
   const menge = abrunden(wert / kurs, regel.mengenSchritt);
-  if (!(menge > 0) || menge * kurs < Math.max(G.mindestUsd, regel.mindestUsd || 0)) nein.push('Position waere unter der Mindestgroesse');
+  if (!(menge > 0) || menge * kurs < (regel.mindestUsd || G.mindestUsd)) nein.push('Position waere unter der Mindestgroesse');
   return { ok: nein.length === 0, gruende: nein, symbol: COINS[s.coin], seite: s.seite, menge, wert: menge * kurs,
     risikoPct: r, verlustAmStop: menge * kurs * (stopAnteil + kosten),
     leihen: s.seite === -1 || menge * kurs > kapital };
@@ -313,13 +313,14 @@ async function authent(secret, parameter, pfad) {
 const auftrag = (d, sym) => ({ orderType: d.orderFilter === 'StopOrder' ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: d.orderLinkId,
   ...(d.orderFilter === 'StopOrder' ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: /-E$/.test(d.orderLinkId) ? 'false' : 'true' });
 
-function krakenClient(env, fetcher = fetch, opt) {
+/* ``ziel`` nennt Boerse und Schluessel. Ohne Angabe immer die Demo; das echte Ziel kennt nur echt.js. */
+function krakenClient(env, fetcher = fetch, opt, ziel = { url: KRAKEN_DEMO, key: env.TEST_API_KEY, secret: env.TEST_API_SECRET }) {
   const merk = new Map();   // Kennung -> Orderstand aus dieser Runde (Kraken zeigt Beendetes nur 5 Sekunden)
   const rufe = (methode, pfad, daten = {}) => mitGeduld(async () => {
     const p = new URLSearchParams(daten).toString(), kurz = '/api/v3/' + pfad, post = methode === 'POST';
-    const r = await fetcher(`${KRAKEN_DEMO}/derivatives${kurz}${!post && p ? '?' + p : ''}`, {
+    const r = await fetcher(`${ziel.url}/derivatives${kurz}${!post && p ? '?' + p : ''}`, {
       method: methode, body: post ? p : undefined,
-      headers: { ...(post ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), APIKey: env.TEST_API_KEY, Authent: await authent(env.TEST_API_SECRET, p, kurz) },
+      headers: { ...(post ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), APIKey: ziel.key, Authent: await authent(ziel.secret, p, kurz) },
     });
     if (!r.ok) throw new Error(`Kraken HTTP ${r.status} bei ${pfad}`);
     const j = await r.json();
@@ -370,7 +371,7 @@ function krakenClient(env, fetcher = fetch, opt) {
       case '/v5/market/tickers': return { list: [{ lastPrice: String((await rufe('GET', 'tickers/' + symbol(d.symbol))).ticker.markPrice) }] };
       case '/v5/market/instruments-info': {
         const i = (await rufe('GET', 'instruments')).instruments.find(x => x.symbol === symbol(d.symbol)); if (!i) return { list: [] };
-        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '0' },
+        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '1' },
           priceFilter: { tickSize: String(i.tickSize) }, gebuehr: 0, kostenSeitePct: KRAKEN_KOSTEN_PCT }] };
       }
       case '/v5/account/wallet-balance': {
@@ -494,7 +495,7 @@ function trockenClient(env, sp, fetcher = fetch, { uhr = Date.now, ...opt } = {}
       case '/v5/market/tickers': return { list: [{ lastPrice: String(await mark(symbol(d.symbol))) }] };
       case '/v5/market/instruments-info': {
         const i = await instrument(symbol(d.symbol)); if (!i) return { list: [] };
-        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '0' },
+        return { list: [{ lotSizeFilter: { basePrecision: (10 ** -i.contractValueTradePrecision).toFixed(Math.max(0, i.contractValueTradePrecision)), minOrderAmt: '1' },
           priceFilter: { tickSize: String(i.tickSize) }, gebuehr: 0, kostenSeitePct: KRAKEN_KOSTEN_PCT }] };
       }
       case '/v5/account/wallet-balance': {
@@ -644,7 +645,7 @@ async function meldeSignale(sp, { fetcher, jetzt }) {
 const PAPER = ['https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json', 'https://raw.githubusercontent.com/ozancanerd-ship-it/cl/main/data/repository_real/live/kurzfrist_paper_v8.json'];
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
-const ECHTE_KURSE = new Set(['demo', 'kraken-trocken']);
+const ECHTE_KURSE = new Set(['demo', 'kraken-trocken', 'kraken-echt']);
 /* Welche Testboerse? HANDEL_MODUS: testnet (Bybit) | demo (Bybit EU) | kraken-demo.
    kraken-trocken braucht keinen Schluessel: echte Kurse, simulierte Ausfuehrung (trocken.js). */
 const boerse = (env, sp, fetcher) => env.HANDEL_MODUS === 'kraken-trocken' ? trockenClient(env, sp, fetcher) : env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : env.HANDEL_MODUS === 'demo' ? demoClient(env, fetcher) : client(env, fetcher);
@@ -705,12 +706,12 @@ async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(), opt 
   return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct }, { sp, api, jetzt, opt });
 }
 
-async function probe(env, body, { sp, api, jetzt = Date.now(), opt }) {
+async function probe(env, body, { sp, api, jetzt = Date.now(), opt, probeUsd }) {
   const coin = String(body.coin), seite = body.seite === -1 ? -1 : 1;
   if (!Object.hasOwn(COINS, coin)) return { ok: false, gruende: ['Coin nicht erlaubt'] };
   const [kurs, regel, w] = await Promise.all([kursVon(api, COINS[coin]), regeln(api, COINS[coin]), wallet(api)]);
   const s = { coin, seite, einstieg_t: jetzt, einstieg: kurs, stop: kurs * (1 - seite * PROBE.stopPct / 100) };
-  return ausfuehren(env, s, { kurs, regel, w, faktor: 1, risikoPct: PROBE.risikoPct, mehr: { probe: true } }, { sp, api, jetzt, opt });
+  return ausfuehren(env, s, { kurs, regel, w, faktor: 1, risikoPct: probeUsd ? probeUsd * (PROBE.stopPct + 2 * regel.kostenSeitePct) / Math.min(Number(w.totalEquity) || 0, Number(env.KAPITAL_USD) || 330) : PROBE.risikoPct, mehr: { probe: true } }, { sp, api, jetzt, opt });
 }
 
 async function ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct, mehr }, { sp, api, jetzt, opt }) {
@@ -783,6 +784,7 @@ async function anfrage(req, env, abh = {}) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: kopf });
   if (!gleich((req.headers.get('Authorization') || '').replace(/^Bearer\s+/, ''), env.HANDEL_TOKEN)) return antwort({ ok: false, gruende: ['nicht berechtigt'] }, 401);
   const pfad = new URL(req.url).pathname, jetzt = Date.now();
+  if (abh.antwort) return antwort(abh.antwort);      // vorgeschaltete Sperre von echt.js, erst nach der Token-Pruefung
   try {
     const sp = abh.sp || speicher(env.DB), fetcher = abh.fetcher || ((...a) => fetch(...a));
     if (req.method === 'GET' && pfad === '/stand') { const z = await zustand(sp, jetzt); return antwort({ ok: true, modus: env.HANDEL_MODUS, ...z }); }
@@ -798,7 +800,7 @@ async function anfrage(req, env, abh = {}) {
       return antwort({ ok: g.gesendet > 0, ...g, gruende: g.gesendet ? [] : g.fehler.length ? g.fehler : ['Kein Gerät angemeldet'] }, g.gesendet ? 200 : 502);
     }
     if (pfad === '/freigabe') return antwort(await freigeben(env, body, { sp, api: abh.api || boerse(env, sp), fetcher, opt: abh.opt }));
-    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env, sp), opt: abh.opt }));
+    if (pfad === '/probe') return antwort(await probe(env, body, { sp, api: abh.api || boerse(env, sp), opt: abh.opt, probeUsd: abh.probeUsd }));
     return antwort({ ok: false, gruende: ['unbekannter Pfad'] }, 404);
   } catch (e) { return antwort({ ok: false, gruende: [String(e.message || e)] }, 502); }
 }
