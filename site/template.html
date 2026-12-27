@@ -871,7 +871,7 @@ __STIL__
       <button class="tab" role="tab" aria-selected="false" aria-controls="p16" id="t16">Marktbeobachtung</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p17" id="t17">Depot-Details</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p18" id="t18">Archiv</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p19" id="t19">Bybit verbinden</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p19" id="t19">Börsen verbinden</button>
     </div>
   </div>
 </header>
@@ -1342,6 +1342,7 @@ async function ladeScan(){
   sicher('Bybit', zeichneBybit);
   // Eingerichtet: Konto bei jedem Laden mitholen, damit „verbunden“ den echten Stand meint.
   if (byGet('bybit_test_ok') && byGet(BY_TOKEN_KEY)) byLade().then(() => { zeichneBybit(); zeichneApp(); byTakt(); });
+  if (byGet(KR_URL) && byGet(KR_TOKEN)) krTakt();
   pruefeFassung();
   if (!S) return;   // ein zweiter Ladevorgang hat den Stand inzwischen verworfen
   const start = scanRow('BTCUSD') || (S.gesamt||[])[0];
@@ -3486,6 +3487,39 @@ document.addEventListener('click', async e => {
     BY_STAND.laedt = false;
   } else if (was === 'konto'){ BY_STAND.laedt = true; zeige(); await byLade(); BY_STAND.laedt = false; }
   zeige();
+});
+/* Kraken, echtes Konto, nur lesen. Eigener Code und eigene Adresse, getrennt von Bybit. */
+const KR_URL = 'kraken_worker_url', KR_TOKEN = 'kraken_app_token';
+let KR_STAND = { konto: null, fehler: '', laedt: false, schritt: 2 }, KR_TAKT = null;
+async function krLade(){
+  const r = await fetch(byGet(KR_URL) + '/konto', { headers: { Authorization: 'Bearer ' + byGet(KR_TOKEN) }, cache: 'no-store' }), j = await r.json().catch(() => null);
+  if (!j) throw new Error('Unter dieser Adresse antwortet das Leseprogramm nicht (HTTP ' + r.status + ').');
+  return j;
+}
+/* Still nachladen: Ein Fehler laesst den alten Stand mit seiner Uhrzeit stehen. */
+async function krStill(){
+  const k = KR_STAND.konto, alt = k && k.zeit ? Date.now() - Date.parse(k.zeit) : Infinity;
+  if (document.hidden || KR_STAND.laedt || alt < 4.5 * 60000 || !byGet(KR_URL) || !byGet(KR_TOKEN)) return;
+  try { const n = await krLade(); if (n.ok || !k){ KR_STAND.konto = n; zeichneApp(); } } catch(e){ /* naechster Takt */ }
+}
+function krTakt(){ if (KR_TAKT) return; KR_TAKT = setInterval(krStill, 5 * 60000); document.addEventListener('visibilitychange', krStill); krStill(); }
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-kr]'); if (!b || KR_STAND.laedt) return;
+  const was = b.dataset.kr; KR_STAND.fehler = '';
+  const kopiere = async () => { try { await navigator.clipboard.writeText(byGet(KR_TOKEN)); return true; } catch(err){ prompt('Kopier diesen Code:', byGet(KR_TOKEN)); return false; } };
+  if (was === 'token') bySet(KR_TOKEN, byToken());
+  else if (was === 'weiter') KR_STAND.schritt = 3;
+  else if (was === 'kopie'){ if (await kopiere()) b.textContent = 'Kopiert'; return; }
+  else if (was === 'neu'){ if (!confirm('Kraken auf diesem Gerät neu einrichten?')) return; bySet(KR_URL, ''); bySet(KR_TOKEN, ''); KR_STAND = { konto: null, fehler: '', laedt: false, schritt: 2 }; }
+  else if (was === 'laden'){
+    const url = byAdresse(($('p19').querySelector('[data-kr-url]') || {}).value);
+    if (!url){ KR_STAND.fehler = 'Das ist keine Adresse von Cloudflare. Sie endet auf workers.dev.'; return zeichneApp(true); }
+    if (url === byGet(BY_URL_KEY)){ KR_STAND.fehler = 'Das ist die Adresse von Bybit. Die von Kraken beginnt mit trading-kraken.'; return zeichneApp(true); }
+    bySet(KR_URL, url); KR_STAND.laedt = true; zeichneApp(true);
+    try { KR_STAND.konto = await krLade(); if (KR_STAND.konto.ok) krTakt(); } catch(err){ KR_STAND.konto = null; KR_STAND.fehler = 'Das hat nicht geklappt. Stimmt die Adresse, und ist Cloudflare schon fertig? (' + String(err.message || err) + ')'; }
+    KR_STAND.laedt = false;
+  }
+  zeichneApp(true);
 });
 /* Gehaltene Werte ausser Bitcoin, Ethereum, Solana: Stand, Trend, Abstand zum Stop. Bewusst
    ohne Einstieg, Ziele und Score — sie werden beobachtet, nicht gehandelt. */
@@ -9096,6 +9130,7 @@ function apZustand(){
     alt: S && scanVeraltet() ? `Analyse ist ${altersText()} alt. Live-Kurse laufen weiter.` : '',
     coin: APP.coin, raum: APP.raum, tf: APP.tf, typ: APP.typ, teil: APP.teil, vteil: APP.vteil, monat: KF_MONAT, risiko: apRisiko(), ...kzStand(APP.coin, jetzt),
     by: { ...BY_STAND, url: byGet(BY_URL_KEY), token: byGet(BY_TOKEN_KEY), test: BY_STAND.pruefung || (byGet('bybit_test_ok') ? { ok: true, ort: byGet('bybit_test_ok') } : null) },
+    kr: { ...KR_STAND, url: byGet(KR_URL), token: byGet(KR_TOKEN) },
     push: !!byGet('push_abo'), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
 }
 function apMarkt(){

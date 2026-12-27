@@ -109,13 +109,14 @@ const App = (() => {
   const raumWahl = (g, wahl, l) => `<div class="rw">${l.map(r => `<button type="button" aria-pressed="${r === wahl}" data-raum="${g}:${r}">${r}</button>`).join('')}</div>`;
 
   function start(x) {
-    const s = F.statistik((x.KP3 || {}).trades), u = x.ueb, by = bybit(x);
+    const s = F.statistik((x.KP3 || {}).trades), u = x.ueb, by = bybit(x), kr = krakenKonto(x);
     return `<div class="sp"><div class="haupt">${vermoegen(x)}</div><div class="neben">
       ${x.wartet ? '' : warnung(x)}${signalKarte(x)}
       ${abschnitt('Coins', `<div class="li">${Object.keys(COINS).map(c => coinZeile(x, c)).join('')}</div>`)}
       <div class="zwei"><button type="button" class="ka2" data-seite="6" data-teil="uebung"><small>Übungskonto</small><b>${eur(u.konto)}</b><span class="${farbe(u.konto - u.start)}">${u.konto === u.start ? 'Startkapital' : mit(u.konto - u.start, 2, ' €')}</span></button>
         <button type="button" class="ka2" data-seite="8"><small>Teststrategie</small><b class="${farbe(s.summe)}">${s.n ? mit(s.summe, 2, ' R') : '—'}</b><span>${s.n} von 30 Trades</span></button></div>
       ${by ? `<button type="button" class="ka2 breit" data-seite="3"><small>Bybit-Konto</small><b>${by.eur ? eur(by.eur) : usd(by.usd)}</b><span>${z(by.frei, 2)} USDC frei, Stand ${uhr(by.zeit)} Uhr</span></button>` : ''}
+      ${kr ? `<button type="button" class="ka2 breit" data-seite="3"><small>Kraken-Konto</small><b>${eur(kr.eur)}</b><span>Stand ${uhr(kr.zeit)} Uhr</span></button>` : ''}
       ${x.todo.length ? abschnitt('Zu tun im Depot', `<div class="li">${x.todo.slice(0, 3).map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : ''}
       ${x.termine.length ? abschnitt('Wichtige Termine', `<div class="li">${x.termine.slice(0, 3).map(t => `<div class="zl"><span class="tm">${esc(t.wann)}</span><span class="zl-n"><b>${esc(t.titel)}</b><small>${esc(t.land)}</small></span></div>`).join('')}</div>`) : ''}
       </div></div>`;
@@ -228,7 +229,7 @@ const App = (() => {
   }
 
   function depot(x) {
-    const d = x.depot, by = bybit(x); if (!d || !d.pos.length) return vermoegen(x)  + (by ? `<div style="margin-top:28px">${bybitListe(by)}</div>` : '');
+    const d = x.depot, by = bybit(x); if (!d || !d.pos.length) return vermoegen(x)  + (by ? `<div style="margin-top:28px">${bybitListe(by)}</div>` : '') + krakenListe(krakenKonto(x));
     const p = d.pos.slice().sort((a, b) => (b.eur || 0) - (a.eur || 0)), top = p.slice(0, 5), rest = p.slice(5).reduce((a, q) => a + (q.eur || 0), 0);
     const F5 = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)', 'var(--g5)'];
     return `<div class="sp"><div class="haupt">${kopfWert('Depotwert', eur(d.wert), `<span class="${farbe(d.gv)}">${mit(d.gv, 2, ' €')} seit Kauf${ok(d.gvPct) ? ` (${mit(d.gvPct, 1, ' %')})` : ''}</span>`)}
@@ -239,7 +240,7 @@ const App = (() => {
         : !x.ohneStop && x.stopOffen ? `<button type="button" class="gut offen" data-seite="17">${icon('schild')}<span><b>${x.stopOffen === 1 ? 'Ein Stop liegt' : x.stopOffen + ' Stops liegen'} noch nicht beim Broker</b><small>Die App warnt nur. Verkauft wird erst mit einer Order.</small></span>${icon('rechts')}</button>`
         : `<div class="gut${x.ohneStop ? ' offen' : ''}">${x.ohneStop ? icon('schild') : icon('ok')}<span><b>${x.ohneStop ? `${x.ohneStop === 1 ? 'Eine Position hat' : x.ohneStop + ' Positionen haben'} keinen Stop` : 'Nichts zu tun'}</b><small>${x.ohneStop ? 'Dort kann die App dich nicht warnen, wenn es eng wird.' : 'Kein Stop gerissen, kein Ziel erreicht.'}</small></span></div>`}
       ${abschnitt('Positionen', `<div class="li">${p.map(q => `<button type="button" class="zl" data-pos="${esc(q.key)}">${marke(q.basis, q.name)}<span class="zl-n"><b>${esc(q.name)}</b><small>${esc(q.konto || 'ohne Konto')}, ${(x.todo.find(t => t.key === q.key) || {}).text ? 'siehe Zu tun' : q.stopWeg != null ? `Stop ${z(q.stopWeg, 1)} % weg` : 'kein Stop'}</small></span><span class="zl-w"><b>${eur(q.eur, q.eur < 100 ? 2 : 0)}</b><small class="${farbe(q.gvPct)}">${mit(q.gvPct, 1, ' %')}</small></span></button>`).join('')}</div>`, `<button type="button" class="rund" data-seite="17" data-eingabe="1" aria-label="Position hinzufügen">${icon('plus')}</button>`)}
-      ${by ? bybitListe(by) : ''}
+      ${by ? bybitListe(by) : ''}${krakenListe(krakenKonto(x))}
       <button type="button" class="kn zweit" data-seite="17">Stops und Auswertungen</button></div></div>`;
   }
 
@@ -268,7 +269,7 @@ const App = (() => {
   function mehr(x) {
     const g = [['Analyse', [[1, 'chart', 'Profi-Chart', 'Zonen, Swings, RSI'], [2, 'lupe', 'Analyse', 'Zeitebenen und Muster'], [16, 'liste', 'Marktbeobachtung', 'Alle gescannten Werte'], [7, 'news', 'Termine', 'Was den Markt bewegt']]],
       ['Lernen', [[12, 'buch', 'Lernen', 'Begriffe, Quiz, Übungen'], [9, 'chat', 'Chat', 'Fragen zur App']]],
-      ['Einrichten', [[15, 'glocke', 'Meldungen', x.push ? 'Eingerichtet' : 'Auf diesem Gerät noch aus'], [17, 'depot', 'Depot-Details', 'Stops, Auswertungen, Eingabe'], [19, 'schild', 'Bybit verbinden', x.krit.verbunden ? 'Verbunden, nur lesen' : 'In vier Schritten'], [4, 'sync', 'Geräte abgleichen', 'Depot auf iPhone und Mac'], [10, 'system', 'System', 'Läuft alles?'], [18, 'archiv', 'Archiv', 'Auswertung des alten Systems']]]];
+      ['Einrichten', [[15, 'glocke', 'Meldungen', x.push ? 'Eingerichtet' : 'Auf diesem Gerät noch aus'], [17, 'depot', 'Depot-Details', 'Stops, Auswertungen, Eingabe'], [19, 'schild', 'Börsen verbinden', [x.krit.verbunden && 'Bybit', krakenKonto(x) && 'Kraken'].filter(Boolean).join(' und ') + (x.krit.verbunden || krakenKonto(x) ? ' verbunden, nur lesen' : 'Kraken und Bybit')], [4, 'sync', 'Geräte abgleichen', 'Depot auf iPhone und Mac'], [10, 'system', 'System', 'Läuft alles?'], [18, 'archiv', 'Archiv', 'Auswertung des alten Systems']]]];
     return g.map(([t, l]) => abschnitt(t, `<div class="li">${l.map(([i, ic, n, u]) => `<button type="button" class="zl" data-dock="${i}"><span class="mi">${icon(ic)}</span><span class="zl-n"><b>${n}</b><small>${u}</small></span>${icon('rechts')}</button>`).join('')}</div>`)).join('')
       + `<button type="button" class="kn zweit" data-hell>${x.hell ? 'Dunkles Design' : 'Helles Design'}</button><p class="kl">Testbetrieb. Die App führt keine echten Käufe oder Verkäufe aus.</p>`;
   }
@@ -276,7 +277,30 @@ const App = (() => {
   /* Gefuehrte Verbindung zu Bybit. Der Bybit-Schluessel kommt erst nach bestandenem Test
      dran und wird nie in der App eingegeben, sondern nur bei Cloudflare. */
   const ANLEGEN = 'https://deploy.workers.cloudflare.com/?url=https://github.com/ozancanerd-ship-it/cl/tree/main/worker/einrichten/';
-  function verbinden(x) {
+  /* Kraken, echtes Konto, nur lesen. Zugangscode und Adresse bleiben auf dem Geraet. */
+  function krakenVerbinden(x) {
+    const k = x.kr || {}, fertig = !!(k.konto && k.konto.ok), dran = fertig ? 5 : !k.token ? 1 : !k.url ? (k.schritt || 2) : 4;
+    const s = (n, titel, innen) => `<li class="vs ${n < dran ? 'an' : n === dran ? 'dran' : ''}"><i>${n < dran ? icon('ok') : n}</i><div><b>${titel}</b>${n === dran ? innen : ''}</div></li>`;
+    const adresse = `<label class="vf">Adresse aus Cloudflare<input type="url" data-kr-url inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="trading-kraken.dein-name.workers.dev" value="${esc(k.url)}"></label><button type="button" class="kn" data-kr="laden"${k.laedt ? ' disabled' : ''}>${k.laedt ? 'Lädt …' : 'Speichern und Konto laden'}</button>`;
+    const fehler = k.fehler || (k.konto && !k.konto.ok ? (k.konto.fehler || []).join(' ') : '');
+    return `${fertig ? `<div class="gut">${icon('ok')}<span><b>Kraken ist verbunden</b><small>Nur lesen. Die App kann nichts kaufen, verkaufen oder auszahlen.</small></span></div>${krakenListe(krakenKonto(x))}`
+      : `<div class="uh"><small>Kraken verbinden, nur lesen</small><strong>Schritt ${dran} von 4</strong><span>Dein echtes Konto. Kostet nichts.</span></div>`}
+      ${fehler ? `<p class="hin">${esc(fehler)}</p>` : ''}
+      ${fertig ? '' : `<ol class="vl2">${s(1, 'Zugangscode erzeugen', '<p>Damit darf nur dieses Handy dein Konto abfragen. Der Code hat nichts mit Kraken zu tun.</p><button type="button" class="kn" data-kr="token">Code erzeugen</button>')}
+      ${s(2, 'Schlüssel bei Kraken erstellen', '<p>Öffne Kraken Pro im Browser: Männchen oben rechts, <b>Settings</b>, <b>API</b>, <b>Create API key</b>.</p><p>Nur diese zwei Haken: <b>Query Funds</b> und <b>Query Open Orders &amp; Trades</b>. Alles andere bleibt leer.</p><p>Lass die Seite mit den zwei Schlüsseln offen. Schick sie niemandem, auch nicht in den Chat.</p><a class="kn zweit" href="https://pro.kraken.com" target="_blank" rel="noopener">Kraken Pro öffnen</a><button type="button" class="kn" data-kr="weiter">Habe ich</button>')}
+      ${s(3, 'Bei Cloudflare anlegen', `<p>Trag dort drei Dinge ein:</p><dl><dt>APP&#95;TOKEN</dt><dd>der Code</dd><dt>KRAKEN&#95;API&#95;KEY</dt><dd>API key</dd><dt>KRAKEN&#95;API&#95;SECRET</dt><dd>Private key</dd></dl><button type="button" class="kn zweit" data-kr="kopie">Code kopieren</button><a class="kn" href="${ANLEGEN}kraken-lesen" target="_blank" rel="noopener">Cloudflare öffnen</a><p>Danach die Adresse mit <b>workers.dev</b> hier eintragen.</p>${adresse}`)}
+      ${s(4, 'Konto laden', adresse)}</ol>`}
+      ${k.url || k.token ? '<button type="button" class="kn text" data-kr="neu">Kraken neu einrichten</button>' : ''}`;
+  }
+  function krakenKonto(x) {
+    const k = x.kr && x.kr.konto && x.kr.konto.ok && x.kr.konto; if (!k || !k.konto) return null;
+    return { eur: k.konto.gesamtEur, coins: k.konto.coins || [], ohneKurs: k.konto.ohneKurs || [], orders: k.orders, zeit: Date.parse(k.zeit), restTage: (k.schluessel || {}).restTage };
+  }
+  const krakenListe = k => k ? abschnitt('Kraken-Konto', `${k.coins.length ? `<div class="li">${k.coins.filter(c => c.eur == null || c.eur >= 1).map(c => `<div class="zl">${marke(c.coin)}<span class="zl-n"><b>${esc((COINS[c.coin] || [c.coin])[0])}</b><small>${c.menge.toLocaleString('de-DE', { maximumFractionDigits: 6 })}</small></span><span class="zl-w"><b>${c.eur == null ? 'ohne Kurs' : eur(c.eur)}</b></span></div>`).join('')}</div>` : '<p class="kl">Auf dem Konto liegt gerade nichts.</p>'}
+      <p class="kl">Direkt von Kraken gelesen, Stand ${uhr(k.zeit)} Uhr. Zusammen ${eur(k.eur)}${k.ohneKurs.length ? `, ohne ${k.ohneKurs.map(esc).join(', ')}` : ''}.${k.orders ? ` Offene Orders: ${k.orders.length || 'keine'}.` : ''} Futures-Guthaben zählt hier nicht mit.</p>`) : '';
+
+  function verbinden(x) { return `<h2 class="bt">Kraken</h2>${krakenVerbinden(x)}<h2 class="bt">Bybit</h2>${bybitVerbinden(x)}`; }
+  function bybitVerbinden(x) {
     const b = x.by, fertig = !!(b.konto && b.konto.ok), dran = fertig ? 6 : !b.token ? 1 : !b.url ? 2 : !(b.test && b.test.ok) ? 3 : 4;
     const schritt = (n, titel, innen) => `<li class="vs ${n < dran ? 'an' : n === dran ? 'dran' : ''}"><i>${n < dran ? icon('ok') : n}</i><div><b>${titel}</b>${n === dran ? innen : ''}</div></li>`;
     const adresse = `<label class="vf">Adresse aus Cloudflare<input type="url" data-by-url inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="trading-bybit.dein-name.workers.dev" value="${esc(b.url)}"></label><button type="button" class="kn" data-by="test"${b.laedt ? ' disabled' : ''}>${b.laedt ? 'Testet …' : 'Speichern und testen'}</button>`;

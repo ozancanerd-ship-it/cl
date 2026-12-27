@@ -106,3 +106,13 @@ test('Bybit-Zettel: Betrag, Deckel und Short', () => {
   const kurz = paket({}, { BTC: st({ richtung: -1, tagestrend: -1, kurs: 91 }), ETH: st(), SOL: st() });
   assert.match(A.coin(x({ KP3: kurz, live: { BTC: { p: 91, pct: 0 } }, by: BY([USDC]), eurusd: 1 })), /Hier würdest du aussetzen/);
 });
+test('Kraken verbinden: vier Schritte, Code nie sichtbar, Konto erst bei nur lesendem Schluessel', () => {
+  const v = kr => A.verbinden(x({ kr: { url: '', token: '', konto: null, fehler: '', laedt: false, schritt: 2, ...kr } })), T = 'geheim123', U1 = 'https://k.b.workers.dev';
+  assert.match(v({}), /Kraken verbinden, nur lesen<\/small><strong>Schritt 1 von 4/); assert.match(v({ token: T }), /Query Funds/); assert.match(v({ token: T, schritt: 3 }), /einrichten\/kraken-lesen"/);
+  assert.match(v({ token: T, url: U1 }), /Schritt 4 von 4/); assert.match(v({ token: T, url: U1, konto: { ok: false, fehler: ['Der Schlüssel darf mehr als lesen (modify-trades).'] } }), /darf mehr als lesen/);
+  const K = { ok: true, zeit: new Date(JETZT).toISOString(), schluessel: {}, konto: { gesamtEur: 1050, ohneKurs: ['NIX'], coins: [{ coin: 'BTC', menge: 0.02, eur: 800 }, { coin: 'NIX', menge: 3, eur: null }] }, orders: [], fehler: [] };
+  assert.match(v({ token: T, url: U1, konto: K }), /Kraken ist verbunden/);
+  for (const h of [v({ token: T }), v({ token: T, schritt: 3 }), v({ token: T, url: U1 }), v({ token: T, url: U1, konto: K })]) { assert.doesNotMatch(h, new RegExp(T)); assert.doesNotMatch(h, /undefined|NaN|\[object/); }
+  const m = x({ kr: { konto: K }, depot: depot([pos()]) }); assert.match(A.start(m), /Kraken-Konto<\/small><b>1\.050,00 €/); assert.match(A.depot(m), /ohne Kurs/);
+  for (const h of alle(m)) assert.doesNotMatch(h, /undefined|NaN|\[object|null|Infinity/);
+});

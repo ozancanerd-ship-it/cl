@@ -17,7 +17,7 @@ def test_deploy_ordner_sind_vollstaendig_und_ohne_geheimnisse() -> None:
 
     app = (REPO / "site/app.js").read_text(encoding="utf-8")
     assert "/tree/main/worker/einrichten/" in app
-    for name in ("lesen", "testnetz", "kraken-demo"):
+    for name in ("lesen", "testnetz", "kraken-demo", "kraken-lesen"):
         o = REPO / "worker/einrichten" / name
         w = json.loads((o / "wrangler.json").read_text(encoding="utf-8"))
         assert (o / w["main"]).exists()

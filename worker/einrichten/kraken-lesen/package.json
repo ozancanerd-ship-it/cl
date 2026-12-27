@@ -1,0 +1,24 @@
+{
+  "name": "trading-kraken",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "APP_TOKEN": {
+        "description": "Der Zugangscode aus der App."
+      },
+      "KRAKEN_API_KEY": {
+        "description": "Kraken: API key (öffentlicher Teil). Der Schlüssel darf nur abfragen."
+      },
+      "KRAKEN_API_SECRET": {
+        "description": "Kraken: Private key."
+      }
+    }
+  }
+}

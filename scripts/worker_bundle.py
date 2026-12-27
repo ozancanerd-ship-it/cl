@@ -70,6 +70,23 @@ ORDNER: dict[str, dict] = {
         # Bewusst OHNE Bybit-Schluessel: der kommt erst nach dem Verbindungstest dazu.
         "geheim": {"APP_TOKEN": "Der Zugangscode aus der App (Mehr, Bybit verbinden, Schritt 1). Kein Bybit-Schlüssel."},
     },
+    "kraken-lesen": {
+        "quelle": "../src/kraken-lesen.js",
+        "titel": "Kraken, echtes Konto, nur lesen",
+        "wrangler": {
+            "name": "trading-kraken",
+            "main": "src/worker.js",
+            "compatibility_date": "2026-12-01",
+            "observability": {"enabled": False},
+            "workers_dev": True,
+            "vars": {"HERKUNFT": HERKUNFT},
+        },
+        "geheim": {
+            "APP_TOKEN": "Der Zugangscode aus der App.",
+            "KRAKEN_API_KEY": "Kraken: API key (öffentlicher Teil). Der Schlüssel darf nur abfragen.",
+            "KRAKEN_API_SECRET": "Kraken: Private key.",
+        },
+    },
     "testnetz": {
         "quelle": "worker-test.js",
         "titel": "Bybit-Testserver, nur Spielgeld",
