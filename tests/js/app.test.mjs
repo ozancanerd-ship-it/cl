@@ -113,6 +113,7 @@ test('Kraken verbinden: vier Schritte, Code nie sichtbar, Konto erst bei nur les
   const K = { ok: true, zeit: new Date(JETZT).toISOString(), schluessel: {}, konto: { gesamtEur: 1050, ohneKurs: ['NIX'], coins: [{ coin: 'BTC', menge: 0.02, eur: 800 }, { coin: 'NIX', menge: 3, eur: null }] }, orders: [], fehler: [] };
   assert.match(v({ token: T, url: U1, konto: K }), /Kraken ist verbunden/);
   for (const h of [v({ token: T }), v({ token: T, schritt: 3 }), v({ token: T, url: U1 }), v({ token: T, url: U1, konto: K })]) { assert.doesNotMatch(h, new RegExp(T)); assert.doesNotMatch(h, /undefined|NaN|\[object/); }
+  assert.match(v({}), /data-kr="uebernehmen"/); assert.match(v({ token: T, url: U1, konto: K }), /data-kr="geraet"/);
   const m = x({ kr: { konto: K }, depot: depot([pos()]) }); assert.match(A.start(m), /Kraken-Konto<\/small><b>1\.050,00 €/); assert.match(A.depot(m), /ohne Kurs/);
   for (const h of alle(m)) assert.doesNotMatch(h, /undefined|NaN|\[object|null|Infinity/);
 });

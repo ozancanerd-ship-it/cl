@@ -3508,6 +3508,18 @@ document.addEventListener('click', async e => {
   const was = b.dataset.kr; KR_STAND.fehler = '';
   const kopiere = async () => { try { await navigator.clipboard.writeText(byGet(KR_TOKEN)); return true; } catch(err){ prompt('Kopier diesen Code:', byGet(KR_TOKEN)); return false; } };
   if (was === 'token') bySet(KR_TOKEN, byToken());
+  else if (was === 'geraet'){
+    // Adresse und Code zusammen, fuer das eigene zweite Geraet. Nur in die Zwischenablage, nie in einen Link.
+    try { await navigator.clipboard.writeText(byGet(KR_URL) + ' ' + byGet(KR_TOKEN)); b.textContent = 'Kopiert. Am anderen Gerät einfügen'; } catch(err){ b.textContent = 'Kopieren ging nicht'; } return;
+  }
+  else if (was === 'uebernehmen'){
+    const t = String(prompt('Am anderen Gerät „Für ein weiteres Gerät kopieren“ antippen und hier einfügen:') || '').trim().split(/\s+/), url = byAdresse(t[0]);
+    if (t.length < 2 && !t[0]) return;
+    if (!url || !/^[0-9a-f]{64}$/.test(t[1] || '')){ KR_STAND.fehler = 'Das passt nicht. Kopier es am anderen Gerät noch einmal.'; return zeichneApp(true); }
+    bySet(KR_URL, url); bySet(KR_TOKEN, t[1]); KR_STAND.laedt = true; zeichneApp(true);
+    try { KR_STAND.konto = await krLade(); if (KR_STAND.konto.ok) krTakt(); } catch(err){ KR_STAND.fehler = String(err.message || err); }
+    KR_STAND.laedt = false;
+  }
   else if (was === 'weiter') KR_STAND.schritt = 3;
   else if (was === 'kopie'){ if (await kopiere()) b.textContent = 'Kopiert'; return; }
   else if (was === 'neu'){ if (!confirm('Kraken auf diesem Gerät neu einrichten?')) return; bySet(KR_URL, ''); bySet(KR_TOKEN, ''); KR_STAND = { konto: null, fehler: '', laedt: false, schritt: 2 }; }
