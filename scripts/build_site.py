@@ -114,6 +114,7 @@ def _kopiere_scan(repo: Path, out: Path) -> dict[str, int]:
         "daytrade": 0,
         "kurzfrist_paper": 0,
         "kurzfrist_paper_v3": 0,
+        "kurzfrist_paper_v8": 0,
     }
     # performance.json wurde hier vergessen — die App holte sie, bekam 404 und zeigte
     # deshalb "noch kein abgeschlossener Trade ausgewertet", obwohl 60 in der Datei
@@ -142,6 +143,7 @@ def _kopiere_scan(repo: Path, out: Path) -> dict[str, int]:
         # Paper-Phase der Kurzfrist-Engine (17.12.) — TEST, keine Kaufempfehlung
         ("kurzfrist_paper.json", "kurzfrist_paper"),
         ("kurzfrist_paper_v3.json", "kurzfrist_paper_v3"),
+        ("kurzfrist_paper_v8.json", "kurzfrist_paper_v8"),
     ):
         f = quelle / name
         if f.exists():

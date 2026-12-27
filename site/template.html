@@ -1137,6 +1137,7 @@ let PF = null;
 let NB = null;                // notenbanken.json — Fed/EZB/BoE-Beschluesse
 let WA = null;                // waechter.json — laeuft der Depot-Waechter auf GitHub?
 let KP = null;                // kurzfrist_paper.json — Paper-Phase der Kurzfrist-Engine (TEST)
+let KPS = null;               // kurzfrist_paper_v8.json — Sofort-Signal (jede volle Stunde, TEST)
 let KP3 = null;               // kurzfrist_paper_v3.json — zweiter Test-Kandidat (V3 B4-X2)
 let ZM = null;                 // chatgpt_meinung.json — Zweitmeinung von ChatGPT (falls eingerichtet)
 let GD = null;                 // day_trading.json — Gold-Swing S9 (experimentell, Alarme mit 🧪)
@@ -1298,6 +1299,10 @@ async function ladeScan(){
     const rk3 = await fetch('kurzfrist_paper_v3.json?v=' + Date.now(), {cache:'no-store'});
     KP3 = rk3.ok ? await rk3.json() : null;
   } catch(e){ KP3 = null; }
+  try {
+    const rks = await fetch('kurzfrist_paper_v8.json?v=' + Date.now(), {cache:'no-store'});
+    KPS = rks.ok ? await rks.json() : null;
+  } catch(e){ KPS = null; }
   try {
     const rwa = await fetch('waechter.json?v=' + Date.now(), {cache:'no-store'});
     WA = rwa.ok ? await rwa.json() : null;
@@ -9049,7 +9054,7 @@ let thFinger = 0;
 $('testhandel').addEventListener('pointerdown', () => { thFinger = Date.now(); });
 function zeichneTesthandel(){
   const el = $('testhandel'); if (!el || Date.now() - thFinger < 1200 || el.querySelector('details[open]')) return;
-  const neu = Testhandel.html({ ...TH, url: byGet(TH_URL), token: byGet(TH_TOKEN) }, KP3, Date.now());
+  const neu = Testhandel.html({ ...TH, url: byGet(TH_URL), token: byGet(TH_TOKEN) }, { offen: [...((KPS && KPS.offen) || []), ...((KP3 && KP3.offen) || [])] }, Date.now());
   if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
 }
 async function thAbruf(pfad, body){
@@ -9138,7 +9143,7 @@ function apZustand(){
   const jetzt = Date.now(), live = {}, st = ueLade(), lk = kfLive(), d = apDepot();
   for (const c of Object.keys(App.COINS)){ const e = L.get(c + 'USD'); if (e && e.p > 0) live[c] = e; }
   const ue = Uebung.stand(st, KP, KP3, lk, jetzt), tag = t => new Date(t).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit' });
-  return { jetzt, live, KP, KP3, depot: d, todo: apZuTun(d), geladen: !!S && !scanTot(),
+  return { jetzt, live, KP, KP3, KPS, depot: d, todo: apZuTun(d), geladen: !!S && !scanTot(),
     stopOffen: d ? d.pos.filter(p => p.b.pos.plan && p.b.pos.plan.broker_offen && p.b.pos.plan.broker_offen.ebene !== 'basis').length : 0,
     ohneStop: d ? d.pos.filter(p => !p.bar && p.stopWeg == null && p.kurs != null && p.b.pos.ko == null).length : 0,
     ueb: { ...ue, start: st.start }, anstehend: Uebung.anstehend(st, KP, KP3, lk, jetzt),

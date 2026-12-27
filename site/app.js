@@ -92,7 +92,7 @@ const App = (() => {
     if (!n) return `<div class="hk"><small>Nächstes Signal</small><b>Gerade keins in Sicht</b><span>Kein Coin hat eine klare Richtung.</span></div>`;
     const weg = Math.max(4, Math.min(100, 100 - n.abstand / (n.stopPct || 5) * 100));
     return `<button type="button" class="hk" data-coin-auf="${n.coin}"><small>Nächstes mögliches Signal</small><b>${n.name} ${n.s === 1 ? 'Long' : 'Short'}</b>
-      <span class="balken"><i style="width:${n.ueber ? 100 : weg.toFixed(0)}%"></i></span><span>${n.ueber ? 'Am Auslöser' : `Noch ${z(n.abstand, 1)} %`}<u>Entscheidung in ${dauer(naechste(x.jetzt) - x.jetzt)}</u></span>${icon('rechts')}</button>`;
+      <span class="balken"><i style="width:${n.ueber ? 100 : weg.toFixed(0)}%"></i></span><span>${n.ueber ? 'Am Auslöser' : `Noch ${z(n.abstand, 1)} %`}<u>Prüfung jede volle Stunde</u></span>${icon('rechts')}</button>`;
   }
 
   const kopfWert = (titel, wert, zusatz) => `<div class="gw"><small>${titel}</small><strong>${wert}</strong>${zusatz}</div>`;
@@ -166,7 +166,7 @@ const App = (() => {
       ${x.typ === 'kerzen' ? '<p class="kl leg"><i style="background:var(--g3)"></i>Durchschnitt 20 <i style="background:var(--g4)"></i>Durchschnitt 50</p>' : ''}</div>
       <div class="neben">${warnung(x)}${o ? `<div class="ka3"><h2>Test-Position</h2><dl><dt>Einstieg</dt><dd>${usd(o.einstieg)}</dd><dt>Stop</dt><dd>${usd(o.stop)}</dd><dt>Stand</dt><dd class="${farbe(o.seite * (l.kurs - o.einstieg))}">${mit(o.seite * (l.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start), 2, ' R')}</dd></dl></div>` : ''}
       <div class="ka3"><header><h2>Signal-Check</h2><b class="zahl">${n}/4</b></header><ol class="st">${st.map(s => `<li class="${s.ok ? 'an' : ''}"><i>${s.ok ? icon('ok') : ''}</i><span>${s.t}</span><b>${s.w}</b></li>`).join('')}</ol>
-        <p class="kl">${l.s ? `Erst wenn alle vier stimmen, entsteht ein Test-Signal. Entscheidung am Ende der 4-Stunden-Kerze um ${uhr(naechste(x.jetzt))} Uhr.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
+        <p class="kl">${l.s ? `Erst wenn alle vier stimmen, entsteht ein Test-Signal. Geprüft wird zu jeder vollen Stunde.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
       ${analyse(x, l)}
       ${g ? `<div class="ka3"><header><h2>So sähe der Trade aus</h2><span class="ri ${l.s === 1 ? 'plus' : 'minus'}">${wort}</span></header>
         <div class="dr"><div><small>Auslöser</small><b>${usd(l.marke)}</b></div><div><small>Stop</small><b class="minus">${usd(l.stop)}</b></div><div><small>Abstand</small><b>${z(l.stopPct, 1)} %</b></div></div>
@@ -208,10 +208,15 @@ const App = (() => {
     let h = '';
     if (teil === 'signale') {
       const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3) + (s.zu ? '' : bybitZettel(x, s.coin, s.seite, s.kurs || s.einstieg, s.stop, true))).join('');
-      if (!an.length) h += `<div class="uh"><small>Nächste Entscheidung</small><strong>${dauer(naechste(x.jetzt) - x.jetzt)}</strong><span>um ${uhr(naechste(x.jetzt))} Uhr, am Ende der 4-Stunden-Kerze</span></div>
-        <details class="mehr"><summary>Warum nur alle 4 Stunden?</summary><p class="kf-s">Die Kurse laufen ständig mit. Nur die Entscheidung wartet auf das Ende der Kerze. Öfter entscheiden hat im Test mit echten Kursen (2024 bis November 2026, nach Kosten) weniger gebracht:</p>
-        <table class="kalk"><tr><th>Entscheidung</th><td class="kopf">Trades</td><td class="kopf">je 1 € Risiko</td></tr><tr><th>alle 4 Stunden</th><td>360</td><td class="up">+14 Cent</td></tr><tr><th>jede Stunde</th><td>492</td><td class="up">+7 Cent</td></tr><tr><th>1-Stunden-Kerzen</th><td>672</td><td class="up">+6 Cent</td></tr><tr><th>15-Minuten-Kerzen</th><td>1.177</td><td class="dn">−10 Cent</td></tr></table>
-        <p class="kf-s">Auch die +14 Cent können noch Zufall sein. Deshalb läuft gerade die Testphase.</p></details>`;
+      const so = (x.KPS && x.KPS.offen) || [];
+      h += so.map(o => { const jung = x.jetzt - o.einstieg_t <= 30 * 60000;
+        return `<div class="kf-c ue-s"><small>${jung ? 'Neues Sofort-Signal' : 'Sofort-Signal läuft'}, Test</small><div class="kf-k"><b>${COINS[o.coin][0]} ${o.seite === 1 ? 'Long' : 'Short'}</b><span class="mono kf-kurs">${usd(o.einstieg)}</span></div>
+          <p class="kf-s">Stop ${usd(o.stop)}, seit ${uhr(o.einstieg_t)} Uhr.</p>${jung ? '<p class="kf-l"><button type="button" data-seg="handeln:testnetz">Im Probelauf entscheiden</button></p>' : ''}</div>`; }).join('');
+      const stunde = (Math.floor(x.jetzt / 3600e3) + 1) * 3600e3;
+      if (!an.length && !so.length) h += `<div class="uh"><small>Nächste Prüfung</small><strong>${dauer(stunde - x.jetzt)}</strong><span>jede volle Stunde, wieder um ${uhr(stunde)} Uhr</span></div>`;
+      h += `<details class="mehr"><summary>Wie oft prüft die App?</summary><p class="kf-s">Die Kurse laufen ständig mit. Zu jeder vollen Stunde prüft die App auf der laufenden 4-Stunden-Kerze, ob alles passt. Dann kommt das Signal sofort und nicht erst am Ende der Kerze. Beides läuft als Test nebeneinander.</p>
+        <table class="kalk"><tr><th>Test 2024 bis 11/2026, nach Kosten</th><td class="kopf">Trades</td><td class="kopf">je 1 € Risiko</td></tr><tr><th>jede Stunde prüfen</th><td>414</td><td class="up">+15 Cent</td></tr><tr><th>nur am Kerzenende</th><td>360</td><td class="up">+14 Cent</td></tr><tr><th>alle 15 Minuten prüfen</th><td>454</td><td class="up">+12 Cent</td></tr><tr><th>nur 15-Minuten-Kerzen</th><td>1.177</td><td class="dn">−10 Cent</td></tr></table>
+        <p class="kf-s">Die ersten drei liegen so nah beieinander, dass der Unterschied Zufall sein kann. Auch ein Gewinn ist damit noch nicht bewiesen.</p></details>`;
       h += `<div class="ti">${Object.keys(COINS).map(c => { const l = lage(x, c); if (!l) return ''; const st = schritte(l);
         return `<button type="button" class="tk" data-coin-auf="${c}"><header>${marke(c)}<b>${l.name}</b><span class="ri">${l.offen ? 'Position offen' : l.s ? `${st.filter(q => q.ok).length} von 4 für ${l.s === 1 ? 'Long' : 'Short'}` : 'kein Trend'}</span></header>
           <div class="tk-b">${st.map(s => `<span class="${s.ok ? 'an' : ''}"><i></i><small>${s.t.replace('4-Stunden-Schnitt 50', '4 Stunden').replace('Tagesschluss', 'Tag')}</small><b>${s.w}</b></span>`).join('')}</div></button>`; }).join('')}</div>`;

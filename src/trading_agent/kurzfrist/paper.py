@@ -24,6 +24,7 @@ from typing import Any
 
 import numpy as np
 
+from trading_agent.kurzfrist import sofort
 from trading_agent.kurzfrist.engine import (
     H4,
     M15,
@@ -48,6 +49,12 @@ KANDIDATEN = {
            "ausstieg": "X2",
            "backtest": ("Prüfung 2024–2026: +0,02 R je Trade mit Bybit-EU-Spotkosten; "
                         "+0,14 R mit Futures-Kosten (Kraken). Beides nicht bestanden")},
+    # Sofort-Signal (docs/PRAEREGISTRIERUNG-V8-SOFORT-2026-12.md): zweite Test-Spur neben V3
+    "v8": {"name": "V8 S1 · V3-Regel, jede volle Stunde auf der laufenden 4H-Kerze geprüft",
+           "einstieg": "E1", "p": {"fenster": 12, "bestaetigung": True, "tagestrend": True},
+           "ausstieg": "X2", "sofort": True,
+           "start_ms": int(datetime(2026, 12, 27, 16, tzinfo=UTC).timestamp() * 1000),
+           "backtest": "Prüfung 2024–2026: +0,15 R je Trade mit Futures-Kosten (Kraken), von null nicht unterscheidbar"},
 }
 KANDIDAT = KANDIDATEN["v2"]
 COINS = {"BTC": "XBTUSD", "ETH": "ETHUSD", "SOL": "SOLUSD"}
@@ -129,9 +136,9 @@ def schritt(
     stand: dict[str, Any], jetzt_ms: int, holer: Holer = kraken_holer,
     kandidat: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    KANDIDAT = kandidat or KANDIDATEN["v2"]  # noqa: N806
+    KANDIDAT = kandidat or KANDIDATEN["v2"]
     stand = dict(stand or {})
-    stand.setdefault("start_ms", START_MS)
+    stand.setdefault("start_ms", KANDIDAT.get("start_ms", START_MS))
     stand.setdefault("trades", [])
     bekannt = {(t["coin"], t["einstieg_t"]) for t in stand["trades"]}
     e = Einstieg(KANDIDAT["einstieg"], KANDIDAT["p"])
@@ -152,13 +159,20 @@ def schritt(
         letzte = [t for t in stand["trades"] if t["coin"] == coin]
         von = max(stand["start_ms"], int(r15.t[0]) + 8 * H4)  # Fenster der 15M-Daten
         if letzte:
-            von = max(von, max(t["ausstieg_t"] for t in letzte) + H4)
+            zuletzt = max(t["ausstieg_t"] for t in letzte)
+            von = max(von, sofort.naechstes_fenster(zuletzt) if KANDIDAT.get("sofort") else zuletzt + H4)
+        sig = sofort.signale(r15, r4, rd, laufend=True) if KANDIDAT.get("sofort") and rd is not None else None
+
+        def rechne(kosten: Kosten, offene: list[dict[str, Any]] | None = None, *, coin: str = coin, r4: Reihe = r4,
+                   r15: Reihe = r15, rd: Reihe | None = rd, von: int = von, sig: Any = sig) -> list[Any]:
+            if sig is not None:
+                return sofort.verwalte(coin, sig, r15, r4, kosten, von, jetzt_ms, offene)
+            return simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], kosten, von, jetzt_ms, H4, offene, rd=rd)
+
         offene: list[dict[str, Any]] = []
-        neu = simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN, von, jetzt_ms, H4, offene, rd=rd)
-        neu_n = {(t.einstieg_t, t.seite): t for t in
-                 simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN_NIEDRIG, von, jetzt_ms, H4, rd=rd)}
-        neu_f = {(t.einstieg_t, t.seite): t for t in
-                 simuliere(coin, r4, r4, r15, e, KANDIDAT["ausstieg"], KOSTEN_FUTURES, von, jetzt_ms, H4, rd=rd)}
+        neu = rechne(KOSTEN, offene)
+        neu_n = {(t.einstieg_t, t.seite): t for t in rechne(KOSTEN_NIEDRIG)}
+        neu_f = {(t.einstieg_t, t.seite): t for t in rechne(KOSTEN_FUTURES)}
         for t in neu:
             if (coin, t.einstieg_t) not in bekannt:
                 tn = neu_n.get((t.einstieg_t, t.seite))
@@ -221,11 +235,14 @@ def _usd(x: float) -> str:
     return s.replace(",", "_").replace(".", ",").replace("_", ".") + " $"
 
 
-def einstieg_melden(stand: dict[str, Any], jetzt_ms: int, notifier: Any) -> int:
+def einstieg_melden(stand: dict[str, Any], jetzt_ms: int, notifier: Any, schon: set[tuple[str, int]] | None = None, probelauf: bool = False) -> int:
     """Eine Nachricht je NEUEM Test-Einstieg, nie fuer Ausstiege (Ozan, 29.10.: nur Einstiege).
 
     Gemerkt wird im gespeicherten Stand, sonst kaeme dieselbe Meldung in jedem Lauf. Kam sie
-    ueber keinen Kanal durch, wird nichts gemerkt und der naechste Lauf versucht es erneut."""
+    ueber keinen Kanal durch, wird nichts gemerkt und der naechste Lauf versucht es erneut.
+
+    ``schon``: (Coin, Seite), die das Sofort-Signal bereits gemeldet hat. Derselbe Ausbruch
+    klingelt am Kerzenende nicht ein zweites Mal."""
     from trading_agent.ops.notify import Notification, Severity
 
     gemeldet = list(stand.get("gemeldet") or [])
@@ -233,6 +250,9 @@ def einstieg_melden(stand: dict[str, Any], jetzt_ms: int, notifier: Any) -> int:
     for o in stand.get("offen") or []:
         key = f"{o['coin']}:{o['einstieg_t']}"
         if key in gemeldet or not 0 <= jetzt_ms - int(o["einstieg_t"]) <= MELDEFRIST_MS:
+            continue
+        if (o["coin"], int(o["seite"])) in (schon or set()):
+            gemeldet.append(key)
             continue
         if not notifier.active_sinks:
             break
@@ -246,7 +266,7 @@ def einstieg_melden(stand: dict[str, Any], jetzt_ms: int, notifier: Any) -> int:
             title=f"TEST: {NAMEN[o['coin']]} {wort}, Übungssignal vom {uhr}",
             body=(f"Einstieg {_usd(ein)}, Stop {_usd(stop)} ({abstand} % Abstand)."
                   "\n\nNur eine Übung mit Spielgeld, kein Kaufrat: Die Strategie ist nach Kosten noch "
-                  f"nicht bestätigt. In der App unter Handeln zwei Stunden lang annehmen oder ablehnen: {APP_URL}"),
+                  f"nicht bestätigt. In der App unter Handeln{', Probelauf, innerhalb von 30 Minuten' if probelauf else ' zwei Stunden lang'} annehmen oder ablehnen: {APP_URL}"),
             dedup_key=f"kurzfrist:{key}",
         )
         try:
@@ -269,6 +289,7 @@ def main() -> int:
     ap.add_argument("--web", default="web/kurzfrist_paper.json")
     ap.add_argument("--kandidat", default="v2", choices=sorted(KANDIDATEN))
     ap.add_argument("--melden", action="store_true", help="neue Test-Einstiege aufs Handy und per Mail")
+    ap.add_argument("--ausser", help="Stand-Datei des Sofort-Signals: was dort schon gemeldet wurde, nicht noch einmal melden")
     a = ap.parse_args()
     p = Path(a.stand)
     alt = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
@@ -277,8 +298,12 @@ def main() -> int:
     if a.melden:
         from trading_agent.ops.notify import GitHubIssueSink, Notifier, TelegramSink, WebPushSink
 
+        schon: set[tuple[str, int]] = set()
+        if a.ausser and Path(a.ausser).exists():
+            x = json.loads(Path(a.ausser).read_text(encoding="utf-8"))
+            schon = {(o["coin"], int(o["seite"])) for o in x.get("offen") or [] if f"{o['coin']}:{o['einstieg_t']}" in (x.get("gemeldet") or [])}
         try:  # eine gestoerte Meldung darf die Messung nicht aufhalten
-            print(f"Gemeldet: {einstieg_melden(neu, jetzt, Notifier([WebPushSink(), GitHubIssueSink(), TelegramSink()]))}")
+            print(f"Gemeldet: {einstieg_melden(neu, jetzt, Notifier([WebPushSink(), GitHubIssueSink(), TelegramSink()]), schon, a.kandidat == "v8")}")
         except Exception as ex:
             print(f"Melden fehlgeschlagen: {type(ex).__name__}")
     # Der gespeicherte Stand kommt ohne die laufenden Kerzen: die aendern sich bei jedem
