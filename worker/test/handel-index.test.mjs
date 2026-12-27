@@ -168,3 +168,10 @@ test('Demo-Modus von Bybit EU ohne Guthaben-Abfrage: ganzer Probe-Trade ueber di
   // Andere Fehler der Guthaben-Abfrage werden nicht uebergangen
   wallet = 500; await assert.rejects(() => demoClient(e, f, OPT)('GET', '/v5/account/wallet-balance', {}), /HTTP 500/);
 });
+
+test('Sofort-Signal: Freigabe geht schon, wenn nur die Einzeldatei da ist', async () => {
+  const w = welt(), t = Date.now() - 60000, s = { coin: 'BTC', seite: 1, einstieg_t: t, einstieg: 50000, stop: 48000 }, urls = [];
+  const fetcher = async u => { urls.push(u); return u.includes(`/signale/${t}.json`) ? { ok: true, json: async () => ({ offen: [s] }) } : { ok: false, status: 404 }; };
+  const r = await freigeben(env, { key: `BTC:${t}:1` }, { ...w.abh, fetcher }); assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(urls.length, 1);
+  await assert.rejects(freigeben(env, { key: 'BTC:../../x:1' }, { ...w.abh, fetcher })); assert.ok(!urls.some(u => u.includes('..')));
+});

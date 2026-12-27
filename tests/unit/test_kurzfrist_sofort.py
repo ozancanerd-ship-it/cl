@@ -115,3 +115,11 @@ def test_laufende_kerze_passt_zum_signal() -> None:
         assert x["abstand_hoch" if s == 1 else "abstand_tief"] <= 0.3
         n += 1
     assert n > 3
+
+
+def test_frisches_signal_bekommt_eine_eigene_datei(tmp_path) -> None:
+    jetzt = 1_798_390_807_000
+    o = {"coin": "BTC", "einstieg_t": 1_798_390_800_000, "seite": 1, "einstieg": 1.0, "stop": 0.9}
+    assert paper.einzeln_sichern({"offen": [o, {**o, "einstieg_t": jetzt - 10 * H}]}, jetzt, tmp_path) == ["1798390800000"]
+    import json
+    assert json.loads((tmp_path / "1798390800000.json").read_text())["offen"] == [o]

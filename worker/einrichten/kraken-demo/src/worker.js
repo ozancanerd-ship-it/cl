@@ -1,5 +1,5 @@
 /* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme 0b1144fac6253228). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme 1f6604cf12cb08c4). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
@@ -566,6 +566,14 @@ async function paper(fetcher) {
   return { offen: [...m.values()], trades: l.flatMap(d => d.trades || []) };
 }
 
+/* Ein frisches Sofort-Signal steht zuerst in seiner eigenen Datei. Die Sammeldatei oben kann bei
+   GitHub bis zu fuenf Minuten alt sein. */
+async function einzeln(fetcher, key) {
+  const t = key.split(':')[1]; if (!/^\d{13}$/.test(t || '')) return null;
+  const r = await fetcher(PAPER[1].replace('kurzfrist_paper_v8.json', `signale/${t}.json`)); if (!r.ok) return null;
+  return ((await r.json()).offen || []).find(o => schluessel(o) === key) || null;
+}
+
 async function zustand(sp, jetzt) {
   const [notaus, sperre, offen, fertig] = await Promise.all([sp.lese('notaus'), sp.lese('abweichung'), sp.liste('pos:'), sp.liste('zu:')]);
   const summe = ab => fertig.filter(t => !t.probe && t.zuT >= jetzt - ab).reduce((a, t) => a + (t.pct || 0), 0);
@@ -573,7 +581,7 @@ async function zustand(sp, jetzt) {
 }
 
 async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(), opt }) {
-  const p = await paper(fetcher), s0 = (p.offen || []).find(o => schluessel(o) === String(body.key));
+  const key = String(body.key), s0 = await einzeln(fetcher, key).catch(() => null) || ((await paper(fetcher)).offen || []).find(o => schluessel(o) === key);
   if (!s0) return { ok: false, gruende: ['Dieses Signal gibt es nicht (mehr)'] };
   if (!COINS[s0.coin]) return { ok: false, gruende: ['Coin nicht erlaubt'] };
   const symbol = COINS[s0.coin], [kurs, regel, w] = await Promise.all([kursVon(api, symbol), regeln(api, symbol), wallet(api)]);

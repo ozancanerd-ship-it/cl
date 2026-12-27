@@ -53,11 +53,12 @@ jobs:
           git config user.email "trading-agent@users.noreply.github.com"
           git pull -q --rebase
           for v in 1 2 3; do
-            python -m trading_agent.kurzfrist.paper --kandidat v8 --stand $f --web /tmp/v8.json --melden | tee /tmp/aus
+            python -m trading_agent.kurzfrist.paper --kandidat v8 --stand $f --web /tmp/v8.json --einzeln data/repository_real/live/signale --melden | tee /tmp/aus
             grep -q "Fehler: \[\]" /tmp/aus && break
             sleep 8
           done
           git add -f $f
+          [ -d data/repository_real/live/signale ] && git add -f data/repository_real/live/signale
           git diff --cached --quiet && exit 0
           git commit -qm "signal: Stand $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3 4; do git push -q && exit 0; git pull -q --rebase -X theirs; done

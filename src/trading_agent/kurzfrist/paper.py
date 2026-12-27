@@ -282,6 +282,20 @@ def einstieg_melden(stand: dict[str, Any], jetzt_ms: int, notifier: Any, schon: 
     return n
 
 
+def einzeln_sichern(stand: dict[str, Any], jetzt_ms: int, ordner: Path) -> list[str]:
+    """Jedes frische Signal in eine eigene Datei <Einstiegszeit>.json. raw.githubusercontent.com liefert
+    bekannte Adressen bis zu 5 Minuten alt aus; eine neue Adresse ist immer aktuell. Der Probelauf
+    prueft die Freigabe daran."""
+    neu: dict[int, list[dict[str, Any]]] = {}
+    for o in stand.get("offen") or []:
+        if 0 <= jetzt_ms - int(o["einstieg_t"]) <= MELDEFRIST_MS:
+            neu.setdefault(int(o["einstieg_t"]), []).append(o)
+    for t, offen in neu.items():
+        ordner.mkdir(parents=True, exist_ok=True)
+        (ordner / f"{t}.json").write_text(json.dumps({"offen": offen, "trades": []}, ensure_ascii=False), encoding="utf-8")
+    return [str(t) for t in neu]
+
+
 def main() -> int:
     import argparse
 
@@ -291,11 +305,14 @@ def main() -> int:
     ap.add_argument("--kandidat", default="v2", choices=sorted(KANDIDATEN))
     ap.add_argument("--melden", action="store_true", help="neue Test-Einstiege aufs Handy und per Mail")
     ap.add_argument("--ausser", help="Stand-Datei des Sofort-Signals: was dort schon gemeldet wurde, nicht noch einmal melden")
+    ap.add_argument("--einzeln", help="Ordner: jedes frische Signal zusaetzlich als eigene Datei")
     a = ap.parse_args()
     p = Path(a.stand)
     alt = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     jetzt = int(datetime.now(UTC).timestamp() * 1000)
     neu = schritt(alt, jetzt, kandidat=KANDIDATEN[a.kandidat])
+    if a.einzeln:
+        einzeln_sichern(neu, jetzt, Path(a.einzeln))
     if a.melden:
         from trading_agent.ops.notify import GitHubIssueSink, Notifier, TelegramSink, WebPushSink
 

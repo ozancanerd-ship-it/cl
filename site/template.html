@@ -1275,13 +1275,14 @@ function sicher(name, fn){
    auf der Seite erst nach der naechsten Veroeffentlichung. */
 async function ladeSofort(){
   try {
-    const r = await fetch('https://raw.githubusercontent.com/ozancanerd-ship-it/cl/main/data/repository_real/live/kurzfrist_paper_v8.json?t=' + Date.now(), {cache:'no-store'});
+    // Die Schnittstelle ist immer aktuell; raw.githubusercontent.com haengt bis zu 5 Minuten nach.
+    const r = await fetch('https://api.github.com/repos/ozancanerd-ship-it/cl/contents/data/repository_real/live/kurzfrist_paper_v8.json?ref=main', {cache:'no-store', headers:{Accept:'application/vnd.github.raw'}});
     if (!r.ok) return false;
     const n = await r.json(); if (KPS && !(n.stand > KPS.stand)) return false;
     KPS = { ...n, status: { ...((KPS && KPS.status) || {}), ...n.status } }; return true;
   } catch(e){ return false; }
 }
-setInterval(async () => { const m = new Date().getMinutes(); if (document.hidden || m > 12) return; if (await ladeSofort()){ zeichneApp(); zeichneTesthandel(); } }, 30000);
+setInterval(async () => { const m = new Date().getMinutes(); if (document.hidden || m > 6 || (KPS && Date.parse(KPS.stand) >= Math.floor(Date.now() / 3600e3) * 3600e3)) return;   // 60 Abfragen je Stunde sind frei if (await ladeSofort()){ zeichneApp(); zeichneTesthandel(); } }, 30000);
 async function ladeScan(){
   try {
     const r = await fetch('scan.json?v=' + Date.now(), {cache:'no-store'});
@@ -1315,7 +1316,7 @@ async function ladeScan(){
     const neu = rks.ok ? await rks.json() : null;
     if (!KPS || (neu && neu.stand > KPS.stand)) KPS = neu;   // ladeSofort kann schon weiter sein
   } catch(e){}
-  await ladeSofort();
+  if (!KPS || Date.now() - Date.parse(KPS.stand) > 12 * 60000) await ladeSofort();
   try {
     const rwa = await fetch('waechter.json?v=' + Date.now(), {cache:'no-store'});
     WA = rwa.ok ? await rwa.json() : null;
