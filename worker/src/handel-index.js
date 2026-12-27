@@ -11,7 +11,8 @@ import { COINS, GRENZEN, abgleich, client, demoClient, einsteigen, planen, regel
 import { krakenClient } from './kraken.js';
 import { trockenClient } from './trocken.js';
 
-const PAPER = ['v3', 'v8'].map(v => `https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_${v}.json`);   // Kerzenende und Sofort-Signal
+/* Kerzenende von der Seite; Sofort-Signal direkt aus dem Repo, weil es dort Minuten frueher steht. */
+const PAPER = ['https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json', 'https://raw.githubusercontent.com/ozancanerd-ship-it/cl/main/data/repository_real/live/kurzfrist_paper_v8.json'];
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
 const ECHTE_KURSE = new Set(['demo', 'kraken-trocken']);

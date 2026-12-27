@@ -1271,6 +1271,17 @@ function sicher(name, fn){
 }
 
 /* ------------------------------------------------------- Scan laden */
+/* Sofort-Signal direkt aus dem Repo: steht dort rund eine Minute nach der vollen Stunde,
+   auf der Seite erst nach der naechsten Veroeffentlichung. */
+async function ladeSofort(){
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/ozancanerd-ship-it/cl/main/data/repository_real/live/kurzfrist_paper_v8.json?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) return false;
+    const n = await r.json(); if (KPS && !(n.stand > KPS.stand)) return false;
+    KPS = { ...n, status: { ...((KPS && KPS.status) || {}), ...n.status } }; return true;
+  } catch(e){ return false; }
+}
+setInterval(async () => { const m = new Date().getMinutes(); if (document.hidden || m > 12) return; if (await ladeSofort()){ zeichneApp(); zeichneTesthandel(); } }, 30000);
 async function ladeScan(){
   try {
     const r = await fetch('scan.json?v=' + Date.now(), {cache:'no-store'});
@@ -1301,8 +1312,10 @@ async function ladeScan(){
   } catch(e){ KP3 = null; }
   try {
     const rks = await fetch('kurzfrist_paper_v8.json?v=' + Date.now(), {cache:'no-store'});
-    KPS = rks.ok ? await rks.json() : null;
-  } catch(e){ KPS = null; }
+    const neu = rks.ok ? await rks.json() : null;
+    if (!KPS || (neu && neu.stand > KPS.stand)) KPS = neu;   // ladeSofort kann schon weiter sein
+  } catch(e){}
+  await ladeSofort();
   try {
     const rwa = await fetch('waechter.json?v=' + Date.now(), {cache:'no-store'});
     WA = rwa.ok ? await rwa.json() : null;

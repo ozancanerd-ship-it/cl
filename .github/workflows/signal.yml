@@ -1,0 +1,64 @@
+name: Sofort-Signal
+
+# Prueft zu jeder vollen Stunde Bitcoin, Ethereum, Solana (V8, TEST) und meldet neue Einstiege.
+#
+# Eigener Lauf, weil die Marktueberwachung 5 bis 15 Minuten braucht und das Signal dort erst am
+# Ende kam. Im Rueckblick (docs/V8-SOFORT-2026-12-ERGEBNIS.md) schadet schon eine halbe Stunde.
+# Der Taktgeber startet ihn zur Minute 57; hier wird vorbereitet und bis zur vollen Stunde gewartet.
+# App und Probelauf lesen den Stand direkt aus dem Repo, ohne auf die Veroeffentlichung zu warten.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "52 * * * *"   # Notnagel, falls der Taktgeber steht
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sofort-signal
+  cancel-in-progress: false
+
+jobs:
+  signal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -q -e . pywebpush
+      - name: Auf die volle Stunde warten
+        run: |
+          m=$((10#$(date -u +%M))); s=$((10#$(date -u +%S)))
+          if [ $m -ge 50 ]; then sleep $(( (59 - m) * 60 + 60 - s + 6 )); fi
+          date -u
+      - name: Pruefen, melden, sichern
+        env:
+          PYTHONPATH: src
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_ABOS: ${{ secrets.PUSH_ABOS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALARM_MENTION: ${{ github.repository_owner }}
+        run: |
+          f=data/repository_real/live/kurzfrist_paper_v8.json
+          git config user.name  "trading-agent[bot]"
+          git config user.email "trading-agent@users.noreply.github.com"
+          git pull -q --rebase
+          for v in 1 2 3; do
+            python -m trading_agent.kurzfrist.paper --kandidat v8 --stand $f --web /tmp/v8.json --melden | tee /tmp/aus
+            grep -q "Fehler: \[\]" /tmp/aus && break
+            sleep 8
+          done
+          git add -f $f
+          git diff --cached --quiet && exit 0
+          git commit -qm "signal: Stand $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do git push -q && exit 0; git pull -q --rebase -X theirs; done
+          echo "::error::Stand des Sofort-Signals nicht gesichert"; exit 1

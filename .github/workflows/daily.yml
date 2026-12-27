@@ -445,8 +445,12 @@ jobs:
           ALARM_MENTION: ${{ github.repository_owner }}
         run: |
           python -m trading_agent.kurzfrist.paper --kandidat v2 --stand data/repository_real/live/kurzfrist_paper.json --web web/kurzfrist_paper.json
-          python -m trading_agent.kurzfrist.paper --kandidat v8 --stand data/repository_real/live/kurzfrist_paper_v8.json --web web/kurzfrist_paper_v8.json --melden || echo "Sofort-Signal ausgefallen"
-          python -m trading_agent.kurzfrist.paper --kandidat v3 --stand data/repository_real/live/kurzfrist_paper_v3.json --web web/kurzfrist_paper_v3.json --melden --ausser data/repository_real/live/kurzfrist_paper_v8.json
+          # Das Sofort-Signal fuehrt signal.yml. Hier nur frisch gelesen und fuer die Seite gerechnet,
+          # nie gemeldet oder gesichert: sonst schrieben zwei Laeufe denselben Stand.
+          git fetch -q origin main && git show origin/main:data/repository_real/live/kurzfrist_paper_v8.json > /tmp/v8.json || cp data/repository_real/live/kurzfrist_paper_v8.json /tmp/v8.json || echo '{}' > /tmp/v8.json
+          cp /tmp/v8.json /tmp/v8_seite.json
+          python -m trading_agent.kurzfrist.paper --kandidat v8 --stand /tmp/v8_seite.json --web web/kurzfrist_paper_v8.json || echo "Sofort-Signal ausgefallen"
+          python -m trading_agent.kurzfrist.paper --kandidat v3 --stand data/repository_real/live/kurzfrist_paper_v3.json --web web/kurzfrist_paper_v3.json --melden --ausser /tmp/v8.json
 
       - name: Web-App bauen
         if: env.LAUF != 'waechter'
@@ -486,8 +490,7 @@ jobs:
                    data/repository_real/live/gold_s9_stand.json \
                    data/repository_real/live/daytrade_stand.json \
                    data/repository_real/live/kurzfrist_paper.json \
-                   data/repository_real/live/kurzfrist_paper_v3.json \
-                   data/repository_real/live/kurzfrist_paper_v8.json; do
+                   data/repository_real/live/kurzfrist_paper_v3.json; do
             if [ -f "$f" ]; then git add -f "$f"; else echo "  (noch nicht vorhanden: $f)"; fi
           done
           if git diff --cached --quiet; then

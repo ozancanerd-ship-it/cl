@@ -1,5 +1,5 @@
 /* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme cc34ab21dc8e3534). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme 0b1144fac6253228). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
@@ -527,7 +527,8 @@ function trockenClient(env, sp, fetcher = fetch, { uhr = Date.now, ...opt } = {}
    Secrets: TEST_API_KEY, TEST_API_SECRET, HANDEL_TOKEN. Variablen: HANDEL_MODUS
    (testnet|demo|kraken-demo|kraken-trocken), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
 
-const PAPER = ['v3', 'v8'].map(v => `https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_${v}.json`);   // Kerzenende und Sofort-Signal
+/* Kerzenende von der Seite; Sofort-Signal direkt aus dem Repo, weil es dort Minuten frueher steht. */
+const PAPER = ['https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json', 'https://raw.githubusercontent.com/ozancanerd-ship-it/cl/main/data/repository_real/live/kurzfrist_paper_v8.json'];
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
 const ECHTE_KURSE = new Set(['demo', 'kraken-trocken']);

@@ -51,6 +51,7 @@ jobs:
           start=$(date +%s)
           dauer=$((5*3600 + 30*60))
           letzte=""
+          signal=""  # Stunde, fuer die das Sofort-Signal schon gestartet ist
           offen=""   # verpasster Lauf, der nachgeholt werden soll: voll > krypto > waechter
           rang() { case "$1" in voll) echo 3;; krypto) echo 2;; waechter) echo 1;; *) echo 0;; esac; }
           beschaeftigt() {
@@ -62,6 +63,11 @@ jobs:
           while [ $(( $(date +%s) - start )) -lt $dauer ]; do
             m=$((10#$(date -u +%M)))
             slot=$(date -u +%H%M)
+            # Sofort-Signal: eigener Lauf, wartet nicht auf den Scan
+            if [ $m -ge 57 ] && [ "$signal" != "$(date -u +%H)" ]; then
+              gh workflow run signal.yml --ref main && signal=$(date -u +%H) \
+                || echo "::warning::Sofort-Signal nicht gestartet"
+            fi
             if [ "$slot" != "$letzte" ]; then
               modus=""
               if [ $((m % 30)) -eq 25 ]; then modus=voll
