@@ -208,7 +208,10 @@ const App = (() => {
     let h = '';
     if (teil === 'signale') {
       const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3) + (s.zu ? '' : bybitZettel(x, s.coin, s.seite, s.kurs || s.einstieg, s.stop, true))).join('');
-      if (!an.length) h += `<div class="uh"><small>Nächste Entscheidung</small><strong>${dauer(naechste(x.jetzt) - x.jetzt)}</strong><span>um ${uhr(naechste(x.jetzt))} Uhr, am Ende der 4-Stunden-Kerze</span></div>`;
+      if (!an.length) h += `<div class="uh"><small>Nächste Entscheidung</small><strong>${dauer(naechste(x.jetzt) - x.jetzt)}</strong><span>um ${uhr(naechste(x.jetzt))} Uhr, am Ende der 4-Stunden-Kerze</span></div>
+        <details class="mehr"><summary>Warum nur alle 4 Stunden?</summary><p class="kf-s">Die Kurse laufen ständig mit. Nur die Entscheidung wartet auf das Ende der Kerze. Öfter entscheiden hat im Test mit echten Kursen (2024 bis November 2026, nach Kosten) weniger gebracht:</p>
+        <table class="kalk"><tr><th>Entscheidung</th><td class="kopf">Trades</td><td class="kopf">je 1 € Risiko</td></tr><tr><th>alle 4 Stunden</th><td>360</td><td class="up">+14 Cent</td></tr><tr><th>jede Stunde</th><td>492</td><td class="up">+7 Cent</td></tr><tr><th>1-Stunden-Kerzen</th><td>672</td><td class="up">+6 Cent</td></tr><tr><th>15-Minuten-Kerzen</th><td>1.177</td><td class="dn">−10 Cent</td></tr></table>
+        <p class="kf-s">Auch die +14 Cent können noch Zufall sein. Deshalb läuft gerade die Testphase.</p></details>`;
       h += `<div class="ti">${Object.keys(COINS).map(c => { const l = lage(x, c); if (!l) return ''; const st = schritte(l);
         return `<button type="button" class="tk" data-coin-auf="${c}"><header>${marke(c)}<b>${l.name}</b><span class="ri">${l.offen ? 'Position offen' : l.s ? `${st.filter(q => q.ok).length} von 4 für ${l.s === 1 ? 'Long' : 'Short'}` : 'kein Trend'}</span></header>
           <div class="tk-b">${st.map(s => `<span class="${s.ok ? 'an' : ''}"><i></i><small>${s.t.replace('4-Stunden-Schnitt 50', '4 Stunden').replace('Tagesschluss', 'Tag')}</small><b>${s.w}</b></span>`).join('')}</div></button>`; }).join('')}</div>`;

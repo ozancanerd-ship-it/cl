@@ -1,0 +1,314 @@
+{
+ "trend": {
+  "coins": {
+   "BTC": {
+    "ab_2021": {
+     "tage": 2186,
+     "gesamt_pct": 37.63,
+     "pro_jahr_pct": 5.48,
+     "vola_pct": 13.9,
+     "sharpe": 0.45,
+     "max_dd_pct": -21.2
+    },
+    "nach_papier": {
+     "tage": 635,
+     "gesamt_pct": -7.61,
+     "pro_jahr_pct": -4.45,
+     "vola_pct": 10.2,
+     "sharpe": -0.39,
+     "max_dd_pct": -17.1
+    },
+    "jetzt_modelle_long": 2,
+    "jetzt_gewicht_pct": 9.3,
+    "stand": "2026-12-26"
+   },
+   "ETH": {
+    "ab_2021": {
+     "tage": 2186,
+     "gesamt_pct": 54.02,
+     "pro_jahr_pct": 7.48,
+     "vola_pct": 13.1,
+     "sharpe": 0.62,
+     "max_dd_pct": -16.6
+    },
+    "nach_papier": {
+     "tage": 635,
+     "gesamt_pct": 0.01,
+     "pro_jahr_pct": 0.01,
+     "vola_pct": 9.6,
+     "sharpe": 0.05,
+     "max_dd_pct": -16.5
+    },
+    "jetzt_modelle_long": 3,
+    "jetzt_gewicht_pct": 13.5,
+    "stand": "2026-12-26"
+   },
+   "SOL": {
+    "ab_2021": {
+     "tage": 2186,
+     "gesamt_pct": 173.76,
+     "pro_jahr_pct": 18.31,
+     "vola_pct": 13.2,
+     "sharpe": 1.34,
+     "max_dd_pct": -16.6
+    },
+    "nach_papier": {
+     "tage": 635,
+     "gesamt_pct": -0.54,
+     "pro_jahr_pct": -0.31,
+     "vola_pct": 8.1,
+     "sharpe": 0.0,
+     "max_dd_pct": -11.4
+    },
+    "jetzt_modelle_long": 2,
+    "jetzt_gewicht_pct": 8.3,
+    "stand": "2026-12-26"
+   }
+  },
+  "einsatz_mittel_pct": 14.8,
+  "ab_2021": {
+   "kraken_futures": {
+    "tage": 2186,
+    "gesamt_pct": 82.92,
+    "pro_jahr_pct": 10.61,
+    "vola_pct": 10.9,
+    "sharpe": 0.98,
+    "max_dd_pct": -14.0
+   },
+   "bybit_spot": {
+    "tage": 2186,
+    "gesamt_pct": 87.17,
+    "pro_jahr_pct": 11.03,
+    "vola_pct": 10.9,
+    "sharpe": 1.01,
+    "max_dd_pct": -14.2
+   },
+   "halten": {
+    "tage": 2186,
+    "gesamt_pct": 771.44,
+    "pro_jahr_pct": 43.55,
+    "vola_pct": 71.7,
+    "sharpe": 0.86,
+    "max_dd_pct": -85.5
+   },
+   "halten_plus_bargeld": {
+    "tage": 2186,
+    "gesamt_pct": 70.02,
+    "pro_jahr_pct": 9.27,
+    "vola_pct": 10.9,
+    "sharpe": 0.86,
+    "max_dd_pct": -21.5
+   }
+  },
+  "nach_papier_2025_04": {
+   "kraken_futures": {
+    "tage": 635,
+    "gesamt_pct": -2.6,
+    "pro_jahr_pct": -1.5,
+    "vola_pct": 8.2,
+    "sharpe": -0.14,
+    "max_dd_pct": -14.0
+   },
+   "bybit_spot": {
+    "tage": 635,
+    "gesamt_pct": -2.52,
+    "pro_jahr_pct": -1.46,
+    "vola_pct": 8.2,
+    "sharpe": -0.14,
+    "max_dd_pct": -14.2
+   },
+   "halten": {
+    "tage": 635,
+    "gesamt_pct": -34.43,
+    "pro_jahr_pct": -21.54,
+    "vola_pct": 57.8,
+    "sharpe": -0.13,
+    "max_dd_pct": -70.7
+   },
+   "halten_plus_bargeld": {
+    "tage": 635,
+    "gesamt_pct": -2.39,
+    "pro_jahr_pct": -1.38,
+    "vola_pct": 8.2,
+    "sharpe": -0.13,
+    "max_dd_pct": -13.9
+   }
+  },
+  "jahre_kraken_pct": {
+   "2021": 40.44,
+   "2022": -6.97,
+   "2023": 28.66,
+   "2024": 17.91,
+   "2025": -4.67,
+   "2026": -3.19
+  },
+  "jahre_halten_pct": {
+   "2021": 1148.08,
+   "2022": -79.57,
+   "2023": 293.82,
+   "2024": 90.16,
+   "2025": -14.32,
+   "2026": -46.74
+  },
+  "bootstrap_ab_2021_pct_jahr": [
+   1.2,
+   9.2,
+   17.9
+  ],
+  "bootstrap_nach_papier_pct_jahr": [
+   -10.7,
+   -1.4,
+   9.4
+  ],
+  "regeln": {
+   "1_positiv_nach_papier": false,
+   "2_besser_als_halten_plus_bargeld": false,
+   "3_sharpe_und_rueckgang": true
+  },
+  "bestanden": false
+ },
+ "takt": {
+  "entwicklung_2021_2023": {
+   "T4": {
+    "n": 343,
+    "summe_r": 73.4,
+    "mittel_r": 0.214,
+    "ci95": 0.185,
+    "unten": 0.029,
+    "treffer": 0.324,
+    "pf": 1.48,
+    "max_dd_r": -8.41,
+    "verluste_in_folge": 10,
+    "aussage": "signifikant > 0",
+    "coins": {
+     "BTC": 0.215,
+     "ETH": 0.17,
+     "SOL": 0.255
+    }
+   },
+   "R4": {
+    "n": 463,
+    "summe_r": 67.14,
+    "mittel_r": 0.145,
+    "ci95": 0.159,
+    "unten": -0.014,
+    "treffer": 0.313,
+    "pf": 1.3,
+    "max_dd_r": -15.21,
+    "verluste_in_folge": 12,
+    "aussage": "nicht von 0 unterscheidbar",
+    "coins": {
+     "BTC": 0.094,
+     "ETH": 0.136,
+     "SOL": 0.2
+    }
+   },
+   "T1": {
+    "n": 644,
+    "summe_r": 36.71,
+    "mittel_r": 0.057,
+    "ci95": 0.136,
+    "unten": -0.079,
+    "treffer": 0.29,
+    "pf": 1.11,
+    "max_dd_r": -25.68,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar",
+    "coins": {
+     "BTC": 0.027,
+     "ETH": -0.004,
+     "SOL": 0.142
+    }
+   },
+   "T15": {
+    "n": 1136,
+    "summe_r": -87.02,
+    "mittel_r": -0.077,
+    "ci95": 0.113,
+    "unten": -0.19,
+    "treffer": 0.232,
+    "pf": 0.87,
+    "max_dd_r": -98.82,
+    "verluste_in_folge": 22,
+    "aussage": "nicht von 0 unterscheidbar",
+    "coins": {
+     "BTC": -0.104,
+     "ETH": -0.03,
+     "SOL": -0.096
+    }
+   }
+  },
+  "pruefung_2024_2026": {
+   "T4": {
+    "n": 360,
+    "summe_r": 50.07,
+    "mittel_r": 0.139,
+    "ci95": 0.188,
+    "unten": -0.049,
+    "treffer": 0.308,
+    "pf": 1.28,
+    "max_dd_r": -16.6,
+    "verluste_in_folge": 13,
+    "aussage": "nicht von 0 unterscheidbar",
+    "coins": {
+     "BTC": 0.256,
+     "ETH": 0.174,
+     "SOL": -0.005
+    }
+   },
+   "R4": {
+    "n": 492,
+    "summe_r": 35.83,
+    "mittel_r": 0.073,
+    "ci95": 0.157,
+    "unten": -0.084,
+    "treffer": 0.293,
+    "pf": 1.14,
+    "max_dd_r": -16.45,
+    "verluste_in_folge": 11,
+    "aussage": "nicht von 0 unterscheidbar",
+    "coins": {
+     "BTC": 0.068,
+     "ETH": 0.163,
+     "SOL": -0.009
+    }
+   },
+   "T1": {
+    "n": 672,
+    "summe_r": 42.05,
+    "mittel_r": 0.063,
+    "ci95": 0.181,
+    "unten": -0.118,
+    "treffer": 0.278,
+    "pf": 1.1,
+    "max_dd_r": -47.84,
+    "verluste_in_folge": 17,
+    "aussage": "nicht von 0 unterscheidbar",
+    "coins": {
+     "BTC": -0.0,
+     "ETH": 0.273,
+     "SOL": -0.059
+    }
+   },
+   "T15": {
+    "n": 1177,
+    "summe_r": -118.81,
+    "mittel_r": -0.101,
+    "ci95": 0.136,
+    "unten": -0.237,
+    "treffer": 0.206,
+    "pf": 0.85,
+    "max_dd_r": -166.83,
+    "verluste_in_folge": 20,
+    "aussage": "nicht von 0 unterscheidbar",
+    "coins": {
+     "BTC": -0.149,
+     "ETH": 0.033,
+     "SOL": -0.169
+    }
+   }
+  },
+  "kandidat": "R4",
+  "bestanden": false
+ }
+}
