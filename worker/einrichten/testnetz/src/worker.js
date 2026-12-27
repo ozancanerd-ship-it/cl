@@ -1,5 +1,5 @@
 /* trading-bybit-test Worker — NUR TESTSERVER. Einzeldatei fuer den Cloudflare-Editor.
-   Erzeugt aus worker/src (Pruefsumme ade7a3610e51ef12). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme a70539fac91314fc). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
@@ -38,7 +38,7 @@ async function mitGeduld(tun, { versuche = 4, schlaf = ms => new Promise(r => se
 
 const TESTSERVER = Object.freeze({
   testnet: 'https://api-testnet.bybit.com',
-  demo: 'https://api-demo.bybit.com',
+  demo: 'https://api-demo.bybit.eu',   // Demo-Modus im Bybit-EU-Konto
 });
 const COINS = Object.freeze({ BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT' });
 
@@ -118,11 +118,30 @@ function client(env, fetcher = fetch, opt) {
       headers: { 'Content-Type': 'application/json', 'X-BAPI-API-KEY': env.TEST_API_KEY, 'X-BAPI-TIMESTAMP': ts, 'X-BAPI-RECV-WINDOW': '5000',
         'X-BAPI-SIGN': await signiere(env.TEST_API_SECRET, ts, env.TEST_API_KEY, '5000', nutz), 'X-BAPI-SIGN-TYPE': '2' },
     });
-    if (!r.ok) throw new Error(`HTTP ${r.status} bei ${pfad}`);
+    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status} bei ${pfad}`), { http: r.status });
     const j = await r.json();
     if (j.retCode !== 0) throw Object.assign(new Error(`Bybit ${j.retCode}: ${j.retMsg}`), { code: j.retCode });
     return j.result;
   }
+}
+
+/* Demo-Modus von Bybit EU (27.12.2026). Zwei Unterschiede zum Testnetz: Es gibt nur USDC-Paare,
+   und die Guthaben-Abfrage fehlt dort (404, laut anderen Entwicklern). Dann gilt das Kapital aus
+   den Einstellungen, und der Bestand wird aus den Ausfuehrungen gerechnet: Kaeufe minus Verkaeufe
+   minus Gebuehr im Coin. Jeder andere Fehler der Guthaben-Abfrage bleibt ein Fehler. */
+function demoClient(env, fetcher = fetch, opt) {
+  const api = client(env, fetcher, opt), usdc = d => (d.symbol ? { ...d, symbol: String(d.symbol).replace(/USDT$/, 'USDC') } : d);
+  return async (methode, pfad, daten = {}) => {
+    try { return await api(methode, pfad, usdc(daten)); }
+    catch (e) { if (pfad !== '/v5/account/wallet-balance' || e.http !== 404) throw e; }
+    const coin = [];
+    for (const c of Object.keys(COINS)) {
+      const l = (await api('GET', '/v5/execution/list', { category: 'spot', symbol: c + 'USDC', limit: '100' })).list || [];
+      const menge = l.reduce((a, f) => a + (f.side === 'Buy' ? 1 : -1) * Number(f.execQty) - (f.feeCurrency === c ? Number(f.execFee || 0) : 0), 0);
+      coin.push({ coin: c, walletBalance: String(Math.max(0, menge)), borrowAmount: '0' });
+    }
+    return { list: [{ totalEquity: String(Number(env.KAPITAL_USD) || 330), coin }] };
+  };
 }
 
 async function regeln(api, symbol) {
@@ -385,8 +404,8 @@ function krakenClient(env, fetcher = fetch, opt) {
 const PAPER = 'https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json';
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
-/* Welche Testboerse? HANDEL_MODUS: testnet | demo (beide Bybit) | kraken-demo. */
-const boerse = (env, fetcher) => env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : client(env, fetcher);
+/* Welche Testboerse? HANDEL_MODUS: testnet (Bybit) | demo (Bybit EU) | kraken-demo. */
+const boerse = (env, fetcher) => env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : env.HANDEL_MODUS === 'demo' ? demoClient(env, fetcher) : client(env, fetcher);
 
 /* Probe-Trade: prueft den ganzen Weg (Kauf, Stop, Stop nachziehen, Verkauf), ohne auf ein Signal
    zu warten. Nur auf Testservern, sehr klein, endet von selbst. Sagt nichts ueber die Strategie. */

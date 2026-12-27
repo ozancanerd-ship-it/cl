@@ -39,7 +39,7 @@ function boerse(stoer = {}) {
 test('kein Weg zu einem Live-Server', () => {
   const q = readFileSync(new URL('../src/handel.js', import.meta.url), 'utf8');
   const hosts = [...q.matchAll(/https:\/\/([\w.-]+)/g)].map(m => m[1]);
-  assert.deepEqual(hosts.sort(), ['api-demo.bybit.com', 'api-testnet.bybit.com']);
+  assert.deepEqual(hosts.sort(), ['api-demo.bybit.eu', 'api-testnet.bybit.com']);
   for (const m of [undefined, '', 'live', 'mainnet', 'constructor', '__proto__']) {
     let b = null; try { b = H.basis({ HANDEL_MODUS: m }); } catch { continue; }
     assert.fail(`Modus ${m} ergab ${b}`);

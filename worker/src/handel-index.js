@@ -7,14 +7,14 @@
 
    Secrets: TEST_API_KEY, TEST_API_SECRET, HANDEL_TOKEN. Variablen: HANDEL_MODUS
    (testnet|demo|kraken-demo), KAPITAL_USD. Bindung: DB (D1). Zeitplan: jede Minute. */
-import { COINS, GRENZEN, abgleich, client, einsteigen, planen, regeln, verwalten } from './handel.js';
+import { COINS, GRENZEN, abgleich, client, demoClient, einsteigen, planen, regeln, verwalten } from './handel.js';
 import { krakenClient } from './kraken.js';
 
 const PAPER = 'https://ozancanerd-ship-it.github.io/cl/kurzfrist_paper_v3.json';
 const APP = 'https://ozancanerd-ship-it.github.io';
 const TAG = 864e5;
-/* Welche Testboerse? HANDEL_MODUS: testnet | demo (beide Bybit) | kraken-demo. */
-const boerse = (env, fetcher) => env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : client(env, fetcher);
+/* Welche Testboerse? HANDEL_MODUS: testnet (Bybit) | demo (Bybit EU) | kraken-demo. */
+const boerse = (env, fetcher) => env.HANDEL_MODUS === 'kraken-demo' ? krakenClient(env, fetcher) : env.HANDEL_MODUS === 'demo' ? demoClient(env, fetcher) : client(env, fetcher);
 
 /* Probe-Trade: prueft den ganzen Weg (Kauf, Stop, Stop nachziehen, Verkauf), ohne auf ein Signal
    zu warten. Nur auf Testservern, sehr klein, endet von selbst. Sagt nichts ueber die Strategie. */

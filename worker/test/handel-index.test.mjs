@@ -104,7 +104,7 @@ test('ausgelieferte Einzeldatei laedt und kennt keine Live-Adresse', async () =>
   const { readFileSync } = await import('node:fs');
   const u = new URL('../dist/worker-test.js', import.meta.url), q = readFileSync(u, 'utf8');
   const hosts = new Set([...q.matchAll(/https:\/\/([\w.-]+)/g)].map(m => m[1]));
-  assert.deepEqual([...hosts].sort(), ['api-demo.bybit.com', 'api-testnet.bybit.com', 'demo-futures.kraken.com', 'ozancanerd-ship-it.github.io']);
+  assert.deepEqual([...hosts].sort(), ['api-demo.bybit.eu', 'api-testnet.bybit.com', 'demo-futures.kraken.com', 'ozancanerd-ship-it.github.io']);
   const m = await import(u); assert.equal(typeof m.default.fetch, 'function'); assert.equal(typeof m.default.scheduled, 'function');
   assert.equal((await m.default.fetch(new Request('https://x/stand'), env)).status, 401);
   const lese = readFileSync(new URL('../dist/worker.js', import.meta.url), 'utf8');
@@ -140,4 +140,31 @@ test('Probe-Trade: fremder Coin, Not-Aus und Live-Modus werden abgelehnt', async
   await w.sp.schreibe('notaus', { an: true }); assert.match((await probe(env, { coin: 'BTC' }, w.abh)).gruende.join(), /Not-Aus/);
   const live = await (await anfrage(post('/probe', { coin: 'BTC' }), { ...env, HANDEL_MODUS: 'live' }, { ...w.abh, api: undefined })).json();
   assert.equal(live.ok, false); assert.match(live.gruende.join(), /gesperrt/); assert.equal(w.n, 0);
+});
+
+test('Demo-Modus von Bybit EU ohne Guthaben-Abfrage: ganzer Probe-Trade ueber die echte Aufrufkette', async () => {
+  const { demoClient } = await import('../src/handel.js');
+  const orders = new Map(), fills = [], symbole = new Set(); let wallet = 404;
+  const f = async (url, o) => {
+    const u = new URL(url), d = o.method === 'POST' ? JSON.parse(o.body) : Object.fromEntries(u.searchParams), ok = result => ({ ok: true, json: async () => ({ retCode: 0, result }) });
+    assert.equal(u.host, 'api-demo.bybit.eu'); if (d.symbol) symbole.add(d.symbol);
+    if (u.pathname.endsWith('wallet-balance')) return { ok: false, status: wallet };
+    if (u.pathname.endsWith('tickers')) return ok({ list: [{ lastPrice: '50000' }] });
+    if (u.pathname.endsWith('instruments-info')) return ok({ list: [{ lotSizeFilter: { basePrecision: '0.000001', minOrderAmt: '5' }, priceFilter: { tickSize: '0.01' } }] });
+    if (u.pathname.endsWith('execution/list')) return ok({ list: fills.filter(x => x.symbol === d.symbol) });
+    const da = orders.get(d.orderLinkId);
+    if (o.method === 'GET') return ok({ list: da ? [da] : [] });
+    if (u.pathname.endsWith('create')) { const stop = d.orderFilter === 'StopOrder', fee = d.side === 'Buy' ? { feeCurrency: 'BTC', execFee: String(d.qty * 0.0025) } : { feeCurrency: 'USDC', execFee: '0.05' };
+      orders.set(d.orderLinkId, { ...d, orderStatus: stop ? 'Untriggered' : 'Filled', cumExecQty: d.qty, avgPrice: '50000', feeCurrency: fee.feeCurrency, cumExecFee: fee.execFee }); if (!stop) fills.push({ symbol: d.symbol, side: d.side, execQty: d.qty, ...fee }); }
+    if (u.pathname.endsWith('amend')) da.triggerPrice = d.triggerPrice;
+    if (u.pathname.endsWith('cancel')) da.orderStatus = 'Cancelled';
+    return ok({});
+  };
+  const e = { HANDEL_MODUS: 'demo', KAPITAL_USD: '330', TEST_API_KEY: 'k', TEST_API_SECRET: 's' }, w = welt(), abh = { sp: w.sp, api: demoClient(e, f, OPT), opt: OPT }, t0 = Date.now(), m = 60000;
+  assert.equal((await probe(e, { coin: 'BTC' }, { ...abh, jetzt: t0 })).ok, true);
+  for (const i of [1, 2]) assert.deepEqual((await runde(e, { ...abh, jetzt: t0 + i * m })).fehler, []);
+  assert.deepEqual((await runde(e, { ...abh, jetzt: t0 + 5 * m })).fehler, []);
+  const z = await zustand(w.sp, t0 + 5 * m); assert.equal(z.offen.length, 0); assert.equal(z.fertig[0].grund, 'engine'); assert.deepEqual([...symbole], ['BTCUSDC', 'ETHUSDC', 'SOLUSDC'].filter(x => symbole.has(x)));
+  // Andere Fehler der Guthaben-Abfrage werden nicht uebergangen
+  wallet = 500; await assert.rejects(() => demoClient(e, f, OPT)('GET', '/v5/account/wallet-balance', {}), /HTTP 500/);
 });

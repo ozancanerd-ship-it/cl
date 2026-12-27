@@ -1,6 +1,6 @@
 /* Testnetz-Bedienung (25.12.2026): Anzeige fuer den Test-Worker (worker/src/handel-index.js).
 
-   Reine Funktion: Zustand rein, HTML raus. Es geht nur um Testboersen (Kraken-Demo oder Bybit-Testnetz); der
+   Reine Funktion: Zustand rein, HTML raus. Es geht nur um Testboersen (Demo-Modus von Bybit EU); der
    Worker kennt keine Live-Adresse. Die App schickt nur, WELCHES Signal gemeint ist. */
 const Testhandel = (() => {
   const NAMEN = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' }, FRIST = 30 * 60000;
@@ -33,10 +33,10 @@ const Testhandel = (() => {
     const einrichten = `<p class="kf-l">${knopf('url', x.url ? 'Adresse ändern' : 'Worker-Adresse eintragen')}${knopf('token', x.token ? 'Neues Token' : 'Token erzeugen')}</p>`;
     if (!bereit) return `<section class="kf">${kopf}
       <p class="kf-s">Hier kaufst und verkaufst du mit Spielgeld. Einmal einrichten, etwa 10 Minuten:</p>
-      <ol class="kf-o"><li><a href="https://demo-futures.kraken.com" target="_blank" rel="noopener">Krakens Demo-Börse öffnen</a> und „Sign Up“ antippen. E-Mail und Passwort werden automatisch erzeugt. Beides aufschreiben.</li>
-      <li>Dort auf deinen Namen oben rechts, dann „Settings“ und „Create Key“. General API: „Full Access“. Withdrawal API: „No Access“. Beide Schlüssel stehen dann da, der private nur einmal. <b>Nie Schlüssel deines echten Kontos.</b></li>
+      <ol class="kf-o"><li><a href="https://www.bybit.eu" target="_blank" rel="noopener">Bybit EU öffnen</a>, anmelden und oben unter „Tools“ den <b>Demo-Modus</b> einschalten. Oben steht dann „Demo Trading“.</li>
+      <li>Im Demo-Modus einen API-Schlüssel erstellen: „Lesen und Schreiben“, nur <b>Spot</b>. <b>Nie einen Schlüssel deines echten Kontos.</b></li>
       <li>Hier „Token erzeugen“ antippen und den Code kopieren.</li>
-      <li><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/ozancanerd-ship-it/cl/tree/main/worker/einrichten/kraken-demo" target="_blank" rel="noopener">Bei Cloudflare anlegen</a>: Code und beide Schlüssel eintragen. Fragt GitHub nach einem Repository, schließe das Fenster und öffne diesen Link noch einmal.</li>
+      <li><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/ozancanerd-ship-it/cl/tree/main/worker/einrichten/bybit-demo" target="_blank" rel="noopener">Bei Cloudflare anlegen</a>: Code, Schlüssel und Secret eintragen.</li>
       <li>Die Adresse, die auf „workers.dev“ endet, hier eintragen.</li></ol>${einrichten}${token}${fehler}</section>`;
     const an = laeuft ? frei(paper, s, jetzt) : [];
     const gesperrt = laeuft && (s.notaus || s.abweichung), offen = laeuft ? s.offen : [], klaer = offen.filter(p => p.status === 'beginnt' || p.status === 'gefahr');

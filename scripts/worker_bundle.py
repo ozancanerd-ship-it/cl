@@ -105,6 +105,25 @@ ORDNER: dict[str, dict] = {
             "TEST_API_SECRET": "Das Secret zu diesem Test-Schlüssel.",
         },
     },
+    "bybit-demo": {
+        "quelle": "worker-test.js",
+        "titel": "Bybit EU, Demo-Modus, nur Spielgeld",
+        "wrangler": {
+            "name": "trading-bybit-demo",
+            "main": "src/worker.js",
+            "compatibility_date": "2026-12-01",
+            "observability": {"enabled": False},
+            "workers_dev": True,
+            "vars": {"HANDEL_MODUS": "demo", "KAPITAL_USD": "330"},
+            "triggers": {"crons": ["* * * * *"]},
+            "d1_databases": [{"binding": "DB", "database_name": "trading-bybit-demo"}],
+        },
+        "geheim": {
+            "HANDEL_TOKEN": "Der Zugangscode aus der App (Handeln, Testnetz).",
+            "TEST_API_KEY": "API-Schlüssel, im DEMO-Modus von bybit.eu erstellt. NIE der des echten Kontos.",
+            "TEST_API_SECRET": "Das API-Secret zu diesem Demo-Schlüssel.",
+        },
+    },
     "kraken-demo": {
         "quelle": "worker-test.js",
         "titel": "Kraken-Futures-Demo, nur Spielgeld",

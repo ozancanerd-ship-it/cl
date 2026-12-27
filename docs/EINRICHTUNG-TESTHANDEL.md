@@ -20,3 +20,10 @@ Schnittstelle wie Krakens echte Futures-Börse, deren Gebühr mit 0,05 % ein Fü
 Ordner `worker/einrichten/kraken-demo`, Übersetzung in `worker/src/kraken.js`, Ablauflogik unverändert aus `handel.js`.
 Getestet gegen eine nachgebaute Demo (`worker/test/kraken.test.mjs`), noch nicht gegen die echte: Sie antwortet der
 Arbeitsumgebung mit 403. Ob Cloudflare durchkommt, zeigt der erste Probe-Trade.
+
+## Stand 27.12.2026: Bybit-EU-Demo statt Kraken-Demo
+`demo-futures.kraken.com` leitet aus Deutschland auf eine Werbeseite um; eine Hilfeseite von Kraken nennt die Demo
+abgeschaltet und nur noch auf Anfrage verfügbar. Der Ordner `kraken-demo` bleibt im Repo, ist aber nicht nutzbar.
+Neuer Weg: Demo-Modus im bestehenden Bybit-EU-Konto (`https://api-demo.bybit.eu`, nur Spot, USDC-Paare), Ordner
+`worker/einrichten/bybit-demo`. `wallet-balance` antwortet dort laut Dritten mit 404; der Bestand wird dann aus den
+Ausführungen gerechnet. Ob Stop-Orders im Demo-Modus gehen, zeigt erst der erste Probe-Trade.

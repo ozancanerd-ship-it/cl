@@ -14,7 +14,7 @@ import { mitGeduld, signiere } from './bybit.js';
 
 export const TESTSERVER = Object.freeze({
   testnet: 'https://api-testnet.bybit.com',
-  demo: 'https://api-demo.bybit.com',
+  demo: 'https://api-demo.bybit.eu',   // Demo-Modus im Bybit-EU-Konto
 });
 export const COINS = Object.freeze({ BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT' });
 
@@ -94,11 +94,30 @@ export function client(env, fetcher = fetch, opt) {
       headers: { 'Content-Type': 'application/json', 'X-BAPI-API-KEY': env.TEST_API_KEY, 'X-BAPI-TIMESTAMP': ts, 'X-BAPI-RECV-WINDOW': '5000',
         'X-BAPI-SIGN': await signiere(env.TEST_API_SECRET, ts, env.TEST_API_KEY, '5000', nutz), 'X-BAPI-SIGN-TYPE': '2' },
     });
-    if (!r.ok) throw new Error(`HTTP ${r.status} bei ${pfad}`);
+    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status} bei ${pfad}`), { http: r.status });
     const j = await r.json();
     if (j.retCode !== 0) throw Object.assign(new Error(`Bybit ${j.retCode}: ${j.retMsg}`), { code: j.retCode });
     return j.result;
   }
+}
+
+/* Demo-Modus von Bybit EU (27.12.2026). Zwei Unterschiede zum Testnetz: Es gibt nur USDC-Paare,
+   und die Guthaben-Abfrage fehlt dort (404, laut anderen Entwicklern). Dann gilt das Kapital aus
+   den Einstellungen, und der Bestand wird aus den Ausfuehrungen gerechnet: Kaeufe minus Verkaeufe
+   minus Gebuehr im Coin. Jeder andere Fehler der Guthaben-Abfrage bleibt ein Fehler. */
+export function demoClient(env, fetcher = fetch, opt) {
+  const api = client(env, fetcher, opt), usdc = d => (d.symbol ? { ...d, symbol: String(d.symbol).replace(/USDT$/, 'USDC') } : d);
+  return async (methode, pfad, daten = {}) => {
+    try { return await api(methode, pfad, usdc(daten)); }
+    catch (e) { if (pfad !== '/v5/account/wallet-balance' || e.http !== 404) throw e; }
+    const coin = [];
+    for (const c of Object.keys(COINS)) {
+      const l = (await api('GET', '/v5/execution/list', { category: 'spot', symbol: c + 'USDC', limit: '100' })).list || [];
+      const menge = l.reduce((a, f) => a + (f.side === 'Buy' ? 1 : -1) * Number(f.execQty) - (f.feeCurrency === c ? Number(f.execFee || 0) : 0), 0);
+      coin.push({ coin: c, walletBalance: String(Math.max(0, menge)), borrowAmount: '0' });
+    }
+    return { list: [{ totalEquity: String(Number(env.KAPITAL_USD) || 330), coin }] };
+  };
 }
 
 export async function regeln(api, symbol) {
