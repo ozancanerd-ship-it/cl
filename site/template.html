@@ -9060,7 +9060,7 @@ async function thAbruf(pfad, body){
     .catch(() => { throw new Error('Der Worker antwortet nicht. Stimmt die Adresse?'); });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) throw new Error('Token stimmt nicht mit dem in Cloudflare überein.');
-  if (!r.ok || j.ok === false) throw new Error((j.gruende || []).join('; ') || (j.status ? 'Nicht offen: ' + j.status : 'Fehler ' + r.status));
+  if (!r.ok || j.ok === false) throw new Error(/\b(10009|10006|10018)\b/.test((j.gruende || []).join(' ')) ? 'Bybit nimmt gerade keine Anfragen von Cloudflare an. Bitte in einer halben Stunde noch einmal versuchen.' : (j.gruende || []).join('; ') || (j.status ? 'Nicht offen: ' + j.status : 'Fehler ' + r.status));
   return j;
 }
 async function thLauf(tat){
