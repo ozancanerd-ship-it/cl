@@ -1341,7 +1341,7 @@ async function ladeScan(){
   sicher('Depot', zeichnePortfolio);
   sicher('Bybit', zeichneBybit);
   // Eingerichtet: Konto bei jedem Laden mitholen, damit „verbunden“ den echten Stand meint.
-  if (byGet('bybit_test_ok') && byGet(BY_TOKEN_KEY)) byLade().then(() => { zeichneBybit(); zeichneApp(); });
+  if (byGet('bybit_test_ok') && byGet(BY_TOKEN_KEY)) byLade().then(() => { zeichneBybit(); zeichneApp(); byTakt(); });
   pruefeFassung();
   if (!S) return;   // ein zweiter Ladevorgang hat den Stand inzwischen verworfen
   const start = scanRow('BTCUSD') || (S.gesamt||[])[0];
@@ -3451,6 +3451,18 @@ async function byKopiere(){
 function byAdresse(roh){
   const m = String(roh || '').trim().replace(/^https?:\/\//i, '').match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)*\.workers\.dev)(?:\/.*)?$/i);
   return m ? 'https://' + m[1].toLowerCase() : null;
+}
+/* Alle 5 Minuten nachladen, solange die App sichtbar ist. Ein Fehler laesst den alten Stand stehen;
+   die Uhrzeit daneben zeigt, wie alt er ist. */
+let BY_TAKT = null;
+function byTakt(){
+  if (BY_TAKT) return;
+  const neu = async () => {
+    const k = BY_STAND.konto, alt = k && k.zeit ? Date.now() - Date.parse(k.zeit) : Infinity;
+    if (document.hidden || BY_STAND.laedt || alt < 4.5 * 60000 || !byGet(BY_TOKEN_KEY)) return;
+    try { const n = await byAbruf('/konto', true); if (n && n.ok && n.konto){ BY_STAND.konto = n; zeichneBybit(); zeichneApp(); } } catch(e){ /* naechster Takt */ }
+  };
+  BY_TAKT = setInterval(neu, 5 * 60000); document.addEventListener('visibilitychange', neu);
 }
 async function byLade(){
   try { BY_STAND.konto = await byAbruf('/konto', true); } catch(err){ BY_STAND.fehler = String(err.message || err); }
@@ -9078,6 +9090,7 @@ function apZustand(){
     ohneStop: d ? d.pos.filter(p => !p.bar && p.stopWeg == null && p.kurs != null && p.b.pos.ko == null).length : 0,
     ueb: { ...ue, start: st.start }, anstehend: Uebung.anstehend(st, KP, KP3, lk, jetzt),
     krit: { verbunden: !!(BY_STAND.konto && BY_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) },
+    eurusd: (S && S.eurusd) || null,
     termine: ((S && S.makro && S.makro.termine) || []).filter(t => t.wirkung === 'High' && Date.parse(t.zeitpunkt) > jetzt).sort((a, b) => Date.parse(a.zeitpunkt) - Date.parse(b.zeitpunkt)).map(t => ({ titel: t.titel, land: t.land, wann: tag(Date.parse(t.zeitpunkt)) })),
     wartet: !S && !APP.versucht,
     alt: S && scanVeraltet() ? `Analyse ist ${altersText()} alt. Live-Kurse laufen weiter.` : '',

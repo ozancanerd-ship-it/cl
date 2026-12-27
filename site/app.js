@@ -109,12 +109,13 @@ const App = (() => {
   const raumWahl = (g, wahl, l) => `<div class="rw">${l.map(r => `<button type="button" aria-pressed="${r === wahl}" data-raum="${g}:${r}">${r}</button>`).join('')}</div>`;
 
   function start(x) {
-    const s = F.statistik((x.KP3 || {}).trades), u = x.ueb;
+    const s = F.statistik((x.KP3 || {}).trades), u = x.ueb, by = bybit(x);
     return `<div class="sp"><div class="haupt">${vermoegen(x)}</div><div class="neben">
       ${x.wartet ? '' : warnung(x)}${signalKarte(x)}
       ${abschnitt('Coins', `<div class="li">${Object.keys(COINS).map(c => coinZeile(x, c)).join('')}</div>`)}
       <div class="zwei"><button type="button" class="ka2" data-seite="6" data-teil="uebung"><small>Übungskonto</small><b>${eur(u.konto)}</b><span class="${farbe(u.konto - u.start)}">${u.konto === u.start ? 'Startkapital' : mit(u.konto - u.start, 2, ' €')}</span></button>
         <button type="button" class="ka2" data-seite="8"><small>Teststrategie</small><b class="${farbe(s.summe)}">${s.n ? mit(s.summe, 2, ' R') : '—'}</b><span>${s.n} von 30 Trades</span></button></div>
+      ${by ? `<button type="button" class="ka2 breit" data-seite="3"><small>Bybit-Konto</small><b>${by.eur ? eur(by.eur) : usd(by.usd)}</b><span>${z(by.frei, 2)} USDC frei, Stand ${uhr(by.zeit)} Uhr</span></button>` : ''}
       ${x.todo.length ? abschnitt('Zu tun im Depot', `<div class="li">${x.todo.slice(0, 3).map(t => `<button type="button" class="zl" data-pos="${esc(t.key)}">${marke(t.sym, t.name)}<span class="zl-n"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></span>${icon('rechts')}</button>`).join('')}</div>`) : ''}
       ${x.termine.length ? abschnitt('Wichtige Termine', `<div class="li">${x.termine.slice(0, 3).map(t => `<div class="zl"><span class="tm">${esc(t.wann)}</span><span class="zl-n"><b>${esc(t.titel)}</b><small>${esc(t.land)}</small></span></div>`).join('')}</div>`) : ''}
       </div></div>`;
@@ -170,15 +171,42 @@ const App = (() => {
         <div class="dr"><div><small>Auslöser</small><b>${usd(l.marke)}</b></div><div><small>Stop</small><b class="minus">${usd(l.stop)}</b></div><div><small>Abstand</small><b>${z(l.stopPct, 1)} %</b></div></div>
         <label class="rg">Risiko <output data-r="risiko">${z(x.risiko, 1)} %</output><input type="range" min="0.5" max="2" step="0.5" value="${x.risiko}" data-risiko aria-label="Risiko je Trade in Prozent"></label>
         <dl data-r="rechnung">${rechnung(g)}</dl><p class="kl">Gerechnet mit ${eur(x.ueb.konto, 0)} Spielgeld und den Gebühren von Bybit EU. Kein Kaufrat.</p></div>` : ''}
+      ${l.marke && !o ? bybitZettel(x, c, l.s, l.marke, l.stop, false) : ''}
       <button type="button" class="kn zweit" data-profi="${c}">Profi-Chart mit Zonen</button></div></div>`;
   }
   const rechnung = g => `<dt>Einsatz</dt><dd>${eur(g.positionEur, 0)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${eur(g.verlustStopEur)}</dd><dt>davon Gebühren</dt><dd>${eur(g.verlustStopEur * g.kostenAnteilR)}</dd><dt>Hebel</dt><dd>${g.geliehenEur > 0 ? z(g.hebel, 1) + 'x, geliehen' : 'keiner'}</dd>`;
+
+  /* Bybit-Konto (nur lesend). Alle Betraege kommen aus dem Konto, nie aus dem Uebungskonto. */
+  function bybit(x) {
+    const k = x.by && x.by.konto && x.by.konto.ok && x.by.konto.konto; if (!k || !(k.gesamtUsd > 0)) return null;
+    const e = x.eurusd > 0 ? x.eurusd : null, coins = (k.coins || []).filter(c => c.usd >= 1).sort((a, b) => b.usd - a.usd);
+    const usdc = (k.coins || []).find(c => c.coin === 'USDC');
+    return { usd: k.gesamtUsd, eur: e ? k.gesamtUsd / e : null, coins, frei: usdc ? Math.max(0, usdc.menge - (usdc.gesperrt || 0)) : 0, zeit: Date.parse(x.by.konto.zeit), e };
+  }
+  const bybitListe = b => abschnitt('Bybit-Konto', `<div class="li">${b.coins.map(c => `<div class="zl">${marke(c.coin)}<span class="zl-n"><b>${esc((COINS[c.coin] || [c.coin])[0])}</b><small>${c.menge.toLocaleString('de-DE', { maximumFractionDigits: 6 })}</small></span><span class="zl-w"><b>${b.e ? eur(c.usd / b.e) : usd(c.usd)}</b><small>${z(c.usd / b.usd * 100, 0)} %</small></span></div>`).join('')}</div>
+      <p class="kl">Direkt von Bybit gelesen, Stand ${uhr(b.zeit)} Uhr. Zusammen ${b.eur ? eur(b.eur) : usd(b.usd)}. Im Depotwert oben zählt nur, was du dort selbst eingetragen hast.</p>`);
+  /* Was ein Trade mit dem echten Konto hiesse. Nur Kauf ohne Leihen: hoechstens das freie USDC. */
+  const BYBIT_RISIKO = 0.5;
+  function bybitPlan(b, einstieg, stop) {
+    const ab = (einstieg - stop) / einstieg; if (!(ab > 0) || !(b.usd > 0)) return null;
+    const kosten = 2 * 0.003, soll = b.usd * BYBIT_RISIKO / 100 / (ab + kosten), geld = Math.min(soll, b.frei);
+    return { geld, menge: geld / einstieg, verlust: geld * (ab + kosten), gebuehr: geld * 0.005, knapp: geld < soll - 0.01, zuKlein: geld < 5 };
+  }
+  function bybitZettel(x, c, seite, einstieg, stop, signal) {
+    const b = bybit(x); if (!b) return '';
+    const kopf = `<div class="ka3"><h2>Mit deinem Bybit-Konto</h2>`;
+    if (seite !== 1) return `${kopf}<p class="zb">Bei fallenden Kursen müsstest du dir bei Bybit EU Coins leihen. Das lohnte sich im Rückblick nicht. Hier würdest du aussetzen.</p></div>`;
+    const p = bybitPlan(b, einstieg, stop); if (!p) return '';
+    if (p.zuKlein) return `${kopf}<p class="zb">Dafür reicht dein freies Guthaben nicht: ${usd(b.frei)} in USDC, mindestens 5 $ sind nötig.</p></div>`;
+    return `${kopf}<dl><dt>Kaufen für</dt><dd>${z(p.geld, 2)} USDC</dd><dt>Menge</dt><dd>${p.menge.toLocaleString('de-DE', { maximumFractionDigits: 6 })} ${c}</dd><dt>Stop</dt><dd>${usd(stop)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${b.e ? eur(p.verlust / b.e) : usd(p.verlust)}</dd><dt>davon Gebühren</dt><dd>${b.e ? eur(p.gebuehr / b.e) : usd(p.gebuehr)}</dd></dl>
+      <p class="kl">Gerechnet mit ${z(BYBIT_RISIKO, 1)} % Risiko und deinem echten Guthaben${p.knapp ? ', begrenzt durch dein freies USDC' : ''}. ${signal ? '' : 'Es gibt gerade kein Signal, das ist nur ein Beispiel. '}Mit Bybit-Gebühren blieb im Rückblick praktisch kein Gewinn übrig (+0,02 R je Trade). Die App führt nichts aus.</p></div>`;
+  }
 
   function handeln(x) {
     const teil = x.teil, seg = segment('handeln', teil, [['signale', 'Signale'], ['uebung', 'Übung'], ['testnetz', 'Testnetz'], ['echt', 'Echtgeld']]);
     let h = '';
     if (teil === 'signale') {
-      const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3)).join('');
+      const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3) + (s.zu ? '' : bybitZettel(x, s.coin, s.seite, s.kurs || s.einstieg, s.stop, true))).join('');
       if (!an.length) h += `<div class="uh"><small>Nächste Entscheidung</small><strong>${dauer(naechste(x.jetzt) - x.jetzt)}</strong><span>um ${uhr(naechste(x.jetzt))} Uhr, am Ende der 4-Stunden-Kerze</span></div>`;
       h += `<div class="ti">${Object.keys(COINS).map(c => { const l = lage(x, c); if (!l) return ''; const st = schritte(l);
         return `<button type="button" class="tk" data-coin-auf="${c}"><header>${marke(c)}<b>${l.name}</b><span class="ri">${l.offen ? 'Position offen' : l.s ? `${st.filter(q => q.ok).length} von 4 für ${l.s === 1 ? 'Long' : 'Short'}` : 'kein Trend'}</span></header>
@@ -189,17 +217,18 @@ const App = (() => {
         ${u.zeilen.length ? `<div class="li">${u.zeilen.slice().reverse().map(w => `<div class="zl">${marke(w.coin)}<span class="zl-n"><b>${COINS[w.coin][0]} ${w.seite === 1 ? 'Long' : 'Short'}</b><small>${w.art === 'nein' ? 'abgelehnt' : w.art === 'offen' ? `offen, ${z(w.risikoPct, 1)} % Risiko` : 'beendet'}</small></span><span class="zl-w"><b class="${farbe(w.art === 'nein' ? w.r : w.eur)}">${w.art === 'nein' ? (w.r == null ? 'läuft' : `wäre ${mit(w.r, 2, ' R')}`) : w.eur == null ? '—' : mit(w.eur, 2, ' €')}</b></span></div>`).join('')}</div><button type="button" class="kn text" data-ue="reset">Übungskonto neu starten</button>`
           : `<div class="leerk"><b>Noch keine Trades</b><p>Sobald ein Signal kommt, kannst du es hier mit Spielgeld annehmen oder ablehnen. Das Konto rechnet Gebühren und Zinsen wie bei Bybit ab.</p><button type="button" class="kn" data-seg="handeln:signale">Zu den Signalen</button></div>`}`;
     } else if (teil === 'echt') {
-      const l = U.kriterien(x.KP3, x.krit), n = l.filter(k => k.ok).length;
+      const l = U.kriterien(x.KP3, x.krit), n = l.filter(k => k.ok).length, fehlt = 30 - F.statistik((x.KP3 || {}).trades).n;
       h = `<div class="uh"><small>Bis zum ersten echten Trade</small><strong>${n} von ${l.length}</strong><span class="balken"><i style="width:${n / l.length * 100}%"></i></span></div>
         <ol class="st gr">${l.map(k => `<li class="${k.ok ? 'an' : ''}"><i>${k.ok ? icon('ok') : ''}</i><span>${k.t}</span><b>${k.w}</b></li>`).join('')}</ol>
         ${x.krit.verbunden ? '' : '<button type="button" class="kn" data-seite="19">Bybit verbinden</button>'}
+        ${fehlt > 0 ? `<div class="ka3"><h2>Wann ist es so weit?</h2><p class="zb">Im Rückblick gab es rund 124 Trades im Jahr. Für die fehlenden ${fehlt} dauert es damit etwa bis <b>${new Date(x.jetzt + fehlt / 124 * 365.25 * 864e5).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', month: 'long', year: 'numeric' })}</b>.</p></div>` : ''}
         <p class="kl">Echtgeld bleibt gesperrt, bis alle Punkte stehen und du ausdrücklich zustimmst. Auch dann ist ein Gewinn nicht sicher.</p>`;
     }
     return seg + `<div class="teil" data-t="${teil}">${teil === 'signale' && !x.wartet ? warnung(x) : ''}${h}</div>`;
   }
 
   function depot(x) {
-    const d = x.depot; if (!d || !d.pos.length) return vermoegen(x);
+    const d = x.depot, by = bybit(x); if (!d || !d.pos.length) return vermoegen(x)  + (by ? `<div style="margin-top:28px">${bybitListe(by)}</div>` : '');
     const p = d.pos.slice().sort((a, b) => (b.eur || 0) - (a.eur || 0)), top = p.slice(0, 5), rest = p.slice(5).reduce((a, q) => a + (q.eur || 0), 0);
     const F5 = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)', 'var(--g5)'];
     return `<div class="sp"><div class="haupt">${kopfWert('Depotwert', eur(d.wert), `<span class="${farbe(d.gv)}">${mit(d.gv, 2, ' €')} seit Kauf${ok(d.gvPct) ? ` (${mit(d.gvPct, 1, ' %')})` : ''}</span>`)}
@@ -210,6 +239,7 @@ const App = (() => {
         : !x.ohneStop && x.stopOffen ? `<button type="button" class="gut offen" data-seite="17">${icon('schild')}<span><b>${x.stopOffen === 1 ? 'Ein Stop liegt' : x.stopOffen + ' Stops liegen'} noch nicht beim Broker</b><small>Die App warnt nur. Verkauft wird erst mit einer Order.</small></span>${icon('rechts')}</button>`
         : `<div class="gut${x.ohneStop ? ' offen' : ''}">${x.ohneStop ? icon('schild') : icon('ok')}<span><b>${x.ohneStop ? `${x.ohneStop === 1 ? 'Eine Position hat' : x.ohneStop + ' Positionen haben'} keinen Stop` : 'Nichts zu tun'}</b><small>${x.ohneStop ? 'Dort kann die App dich nicht warnen, wenn es eng wird.' : 'Kein Stop gerissen, kein Ziel erreicht.'}</small></span></div>`}
       ${abschnitt('Positionen', `<div class="li">${p.map(q => `<button type="button" class="zl" data-pos="${esc(q.key)}">${marke(q.basis, q.name)}<span class="zl-n"><b>${esc(q.name)}</b><small>${esc(q.konto || 'ohne Konto')}, ${(x.todo.find(t => t.key === q.key) || {}).text ? 'siehe Zu tun' : q.stopWeg != null ? `Stop ${z(q.stopWeg, 1)} % weg` : 'kein Stop'}</small></span><span class="zl-w"><b>${eur(q.eur, q.eur < 100 ? 2 : 0)}</b><small class="${farbe(q.gvPct)}">${mit(q.gvPct, 1, ' %')}</small></span></button>`).join('')}</div>`, `<button type="button" class="rund" data-seite="17" data-eingabe="1" aria-label="Position hinzufügen">${icon('plus')}</button>`)}
+      ${by ? bybitListe(by) : ''}
       <button type="button" class="kn zweit" data-seite="17">Stops und Auswertungen</button></div></div>`;
   }
 

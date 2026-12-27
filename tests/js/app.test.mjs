@@ -88,3 +88,21 @@ test('Tagesschluss nennt die richtige Seite, fuer Long und Short', () => {
   const w = (richtung, tagestrend) => A.schritte(req('../../site/kurzfrist.js').lageCoin('BTC', null, paket({}, { BTC: st({ richtung, tagestrend }) }), 100))[1];
   assert.deepEqual([w(1, 1), w(1, -1), w(-1, -1), w(-1, 1)].map(s => [s.ok, s.w]), [[true, 'über Schnitt 20'], [false, 'unter Schnitt 20'], [true, 'unter Schnitt 20'], [false, 'über Schnitt 20']]);
 });
+const BY = (coins, mehr) => ({ konto: { ok: true, zeit: new Date(JETZT - 6e4).toISOString(), konto: { gesamtUsd: 320, verfuegbarUsd: 250, coins }, ...mehr } });
+const USDC = { coin: 'USDC', menge: 236.66, usd: 236.6, geliehen: 0, gesperrt: 0 }, SOLC = { coin: 'SOL', menge: 0.79, usd: 47.6, geliehen: 0, gesperrt: 0 };
+test('Bybit-Konto: Wert, Coins und Zettel kommen aus dem echten Konto; ohne Verbindung steht nichts davon', () => {
+  const v = x({ by: BY([USDC, SOLC, { coin: 'JUP', menge: 1e-6, usd: 0 }]), eurusd: 1.0675, depot: depot([pos()]) });
+  assert.match(A.start(v), /Bybit-Konto<\/small><b>299,77 €/); assert.match(A.start(v), /236,66 USDC frei/);
+  const d = A.depot(v); assert.match(d, /Solana/); assert.doesNotMatch(d, /JUP/); assert.match(d, /Direkt von Bybit/);
+  for (const h of alle(v)) assert.doesNotMatch(h, /undefined|NaN|\[object|null|Infinity/);
+  for (const h of alle(x({ depot: depot([pos()]) }))) assert.doesNotMatch(h, /Bybit-Konto</);
+  for (const h of alle(x({ by: { konto: { ok: false, fehler: ['x'] } } }))) assert.doesNotMatch(h, /Mit deinem Bybit-Konto/);
+});
+test('Bybit-Zettel: Betrag, Deckel und Short', () => {
+  const zettel = h => h.slice(h.indexOf('Mit deinem Bybit-Konto')), kauf = h => +zettel(h).match(/Kaufen für<\/dt><dd>([\d,]+)/)[1].replace(',', '.');
+  assert.ok(Math.abs(kauf(A.coin(x({ by: BY([USDC]), eurusd: 1 }))) - 1.6 / (4 / 102 + 0.006)) < 0.01);
+  const wenig = A.coin(x({ by: BY([{ ...USDC, menge: 20 }]), eurusd: 1 })); assert.equal(kauf(wenig), 20); assert.match(wenig, /begrenzt durch dein freies USDC/);
+  assert.match(A.coin(x({ by: BY([{ ...USDC, menge: 2 }]), eurusd: 1 })), /reicht dein freies Guthaben nicht/);
+  const kurz = paket({}, { BTC: st({ richtung: -1, tagestrend: -1, kurs: 91 }), ETH: st(), SOL: st() });
+  assert.match(A.coin(x({ KP3: kurz, live: { BTC: { p: 91, pct: 0 } }, by: BY([USDC]), eurusd: 1 })), /Hier würdest du aussetzen/);
+});
