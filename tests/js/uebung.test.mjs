@@ -52,9 +52,9 @@ test('abgelehnt kostet nichts, verpasst wird gezaehlt', () => {
 
 test('Kriterien: gute Zahlen vor 30 Trades zaehlen nicht, und nichts schaltet sich selbst frei', () => {
   const tr = n => p([], Array.from({ length: n }, (_, i) => ({ r: i % 2 ? 2 : -1 })));
-  assert.equal(U.kriterien(tr(10), {}).filter(k => k.ok).length, 0);
+  assert.deepEqual(U.kriterien(tr(10), {}).filter(k => k.ok).map(k => k.t), ['Plattform entschieden']);
   const l = U.kriterien(tr(40), { verbunden: true });
-  assert.equal(l.slice(0, 5).every(k => k.ok), true); assert.equal(l.slice(5).some(k => k.ok), false);
+  assert.equal(l.slice(0, 5).every(k => k.ok), true); assert.equal(l[5].ok, false); assert.equal(l.at(-1).ok, false); assert.match(l.at(-1).t, /Freigabe/);
 });
 
 test('Signalkarte ohne NaN, Long und Short', () => {

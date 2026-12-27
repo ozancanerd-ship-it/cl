@@ -1328,14 +1328,6 @@ async function ladeScan(){
     const rzm = await fetch('chatgpt_meinung.json?v=' + Date.now(), {cache:'no-store'});
     ZM = rzm.ok ? await rzm.json() : null;
   } catch(e){ ZM = null; }
-  try {
-    const rgd = await fetch('day_trading.json?v=' + Date.now(), {cache:'no-store'});
-    GD = rgd.ok ? await rgd.json() : null;
-  } catch(e){ GD = null; }
-  try {
-    const rdt = await fetch('daytrade.json?v=' + Date.now(), {cache:'no-store'});
-    DTW = rdt.ok ? await rdt.json() : null;
-  } catch(e){ DTW = null; }
   sicher('Namen', ()=>merkeNamen(S && S.gesamt));
   /* Jeder Teil fuer sich. Vorher standen die Aufrufe in einer Zeile hintereinander —
      ein Fehler im ersten hat alle folgenden mitgenommen, und die App blieb bei
@@ -9083,6 +9075,7 @@ async function thAbruf(pfad, body){
 }
 async function thLauf(tat){
   if (TH.laedt) return;
+  TH.zeit = Date.now();
   TH.laedt = true; TH.fehler = ''; thFinger = 0; zeichneTesthandel();
   try { if (tat) await tat(); } catch(e){ TH.fehler = String(e.message || e); }
   // Danach immer den echten Stand holen, auch nach einem Fehler: Er sagt, was wirklich gilt.
@@ -9253,7 +9246,7 @@ async function apKerzen(c){
 function zeichneApp(sofort){
   const n = APP_SEITEN[SEITE]; if (!n || apWisch || Date.now() - APP.finger < 6000 || (n === 'position' && !APP.nur)) { if (n === 'position' && !APP.nur) $('p17').querySelector('.app').innerHTML = ''; return; }
   const el = $('p' + SEITE).querySelector('.app'), x = apZustand();
-  if (n === 'handeln'){ const th = $('testhandel'); th.hidden = x.teil !== 'testnetz'; if (!th.hidden) zeichneTesthandel(); }
+  if (n === 'handeln'){ const th = $('testhandel'); th.hidden = x.teil !== 'testnetz'; if (!th.hidden){ zeichneTesthandel(); if (byGet(TH_URL) && byGet(TH_TOKEN) && !TH.laedt && !document.hidden && Date.now() - (TH.zeit || 0) > 60000) thLauf(); } }
   if (n === 'markt'){ if (!sofort) return; Object.assign(x, { markt: apMarkt(), suche: APP.suche, klasse: APP.klasse }); }
   const neu = App[n](x);
   if (neu !== el._html){ el._html = neu; App.abgleich(el, neu, umlauteIn); }

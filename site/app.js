@@ -166,13 +166,13 @@ const App = (() => {
       ${x.typ === 'kerzen' ? '<p class="kl leg"><i style="background:var(--g3)"></i>Durchschnitt 20 <i style="background:var(--g4)"></i>Durchschnitt 50</p>' : ''}</div>
       <div class="neben">${warnung(x)}${o ? `<div class="ka3"><h2>Test-Position</h2><dl><dt>Einstieg</dt><dd>${usd(o.einstieg)}</dd><dt>Stop</dt><dd>${usd(o.stop)}</dd><dt>Stand</dt><dd class="${farbe(o.seite * (l.kurs - o.einstieg))}">${mit(o.seite * (l.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start), 2, ' R')}</dd></dl></div>` : ''}
       <div class="ka3"><header><h2>Signal-Check</h2><b class="zahl">${n}/4</b></header><ol class="st">${st.map(s => `<li class="${s.ok ? 'an' : ''}"><i>${s.ok ? icon('ok') : ''}</i><span>${s.t}</span><b>${s.w}</b></li>`).join('')}</ol>
-        <p class="kl">${l.s ? `Erst wenn alle vier stimmen, entsteht ein Test-Signal. Geprüft wird zu jeder vollen Stunde.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
+        <p class="kl">${l.s ? `Erst wenn alle vier stimmen und die Kerze kräftig ist, entsteht ein Test-Signal. Geprüft wird zu jeder vollen Stunde.` : 'Kurs und Trend sind sich nicht einig. Gerade ist kein Signal möglich.'}</p></div>
       ${analyse(x, l)}
       ${g ? `<div class="ka3"><header><h2>So sähe der Trade aus</h2><span class="ri ${l.s === 1 ? 'plus' : 'minus'}">${wort}</span></header>
         <div class="dr"><div><small>Auslöser</small><b>${usd(l.marke)}</b></div><div><small>Stop</small><b class="minus">${usd(l.stop)}</b></div><div><small>Abstand</small><b>${z(l.stopPct, 1)} %</b></div></div>
         <label class="rg">Risiko <output data-r="risiko">${z(x.risiko, 1)} %</output><input type="range" min="0.5" max="2" step="0.5" value="${x.risiko}" data-risiko aria-label="Risiko je Trade in Prozent"></label>
         <dl data-r="rechnung">${rechnung(g)}</dl><p class="kl">Gerechnet mit ${eur(x.ueb.konto, 0)} Spielgeld und den Gebühren von Bybit EU. Kein Kaufrat.</p></div>` : ''}
-      ${l.marke && !o ? bybitZettel(x, c, l.s, l.marke, l.stop, false) : ''}
+      ${l.marke && !o ? kontoZettel(x, c, l.s, l.marke, l.stop, false) : ''}
       <button type="button" class="kn zweit" data-profi="${c}">Profi-Chart mit Zonen</button></div></div>`;
   }
   const rechnung = g => `<dt>Einsatz</dt><dd>${eur(g.positionEur, 0)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${eur(g.verlustStopEur)}</dd><dt>davon Gebühren</dt><dd>${eur(g.verlustStopEur * g.kostenAnteilR)}</dd><dt>Hebel</dt><dd>${g.geliehenEur > 0 ? z(g.hebel, 1) + 'x, geliehen' : 'keiner'}</dd>`;
@@ -203,15 +203,34 @@ const App = (() => {
       <p class="kl">Gerechnet mit ${z(BYBIT_RISIKO, 1)} % Risiko und deinem echten Guthaben${p.knapp ? ', begrenzt durch dein freies USDC' : ''}. ${signal ? '' : 'Es gibt gerade kein Signal, das ist nur ein Beispiel. '}Mit Bybit-Gebühren blieb im Rückblick praktisch kein Gewinn übrig (+0,02 R je Trade). Die App führt nichts aus.</p></div>`;
   }
 
+  /* Kraken-Futures: Menge aus dem echten Kontowert, gerundet auf Krakens kleinste Schritte.
+     Kosten wie in der Studie: 0,10 % je Seite (Gebuehr und Abweichung). */
+  const KRAKEN_SCHRITT = { BTC: 0.0001, ETH: 0.001, SOL: 0.01 }, KRAKEN_KOSTEN = 0.002, KRAKEN_HEBEL = 3;
+  function krakenPlan(usdWert, c, einstieg, stop) {
+    const ab = Math.abs(einstieg - stop) / einstieg, st = KRAKEN_SCHRITT[c]; if (!(ab > 0) || !(usdWert > 0) || !st) return null;
+    const jeSchritt = st * einstieg, wert = Math.min(usdWert * BYBIT_RISIKO / 100 / (ab + KRAKEN_KOSTEN), usdWert * KRAKEN_HEBEL), n = Math.floor(wert / jeSchritt + 1e-9);
+    return { menge: n * st, wert: n * jeSchritt, verlust: n * jeSchritt * (ab + KRAKEN_KOSTEN), noetig: jeSchritt * (ab + KRAKEN_KOSTEN) / (BYBIT_RISIKO / 100) };
+  }
+  function krakenZettel(x, c, seite, einstieg, stop, signal) {
+    const k = krakenKonto(x), e = x.eurusd; if (!k || !(e > 0)) return '';
+    const p = krakenPlan(k.eur * e, c, einstieg, stop); if (!p) return '';
+    const kopf = '<div class="ka3"><h2>Mit deinem Kraken-Konto</h2>', hin = signal ? '' : 'Es gibt gerade kein Signal, das ist nur ein Beispiel. ';
+    if (!(p.menge > 0)) return `${kopf}<p class="zb">Mit ${eur(k.eur)} geht dieser Trade nicht. Für die kleinste Menge bei ${z(BYBIT_RISIKO, 1)} % Risiko bräuchtest du etwa ${eur(Math.ceil(p.noetig / e), 0)}.</p><p class="kl">${hin}Die App führt nichts aus.</p></div>`;
+    return `${kopf}<dl><dt>${seite === 1 ? 'Kaufen' : 'Verkaufen (Short)'}</dt><dd>${p.menge.toLocaleString('de-DE', { maximumFractionDigits: 4 })} ${c}</dd><dt>Wert</dt><dd>${eur(p.wert / e)}</dd><dt>Stop</dt><dd>${usd(stop)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${eur(p.verlust / e)}</dd></dl>
+      <p class="kl">${hin}Gerechnet mit ${z(BYBIT_RISIKO, 1)} % Risiko, deinem Kontowert von ${eur(k.eur)} und Kraken-Futures. Das Geld müsste dafür im Futures-Konto liegen. Die App führt nichts aus.</p></div>`;
+  }
+  /* Kraken geht vor: dort sind die Gebuehren rund ein Fuenftel. */
+  const kontoZettel = (...a) => krakenZettel(...a) || bybitZettel(...a);
+
   function handeln(x) {
     const teil = x.teil, seg = segment('handeln', teil, [['signale', 'Signale'], ['uebung', 'Übung'], ['testnetz', 'Probelauf'], ['echt', 'Echtgeld']]);
     let h = '';
     if (teil === 'signale') {
-      const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3) + (s.zu ? '' : bybitZettel(x, s.coin, s.seite, s.kurs || s.einstieg, s.stop, true))).join('');
+      const an = x.anstehend; h = an.map(s => U.signalKarte(s, x.ueb.konto, x.KP3) + (s.zu ? '' : kontoZettel(x, s.coin, s.seite, s.kurs || s.einstieg, s.stop, true))).join('');
       const so = (x.KPS && x.KPS.offen) || [];
       h += so.map(o => { const jung = x.jetzt - o.einstieg_t <= 30 * 60000;
         return `<div class="kf-c ue-s"><small>${jung ? 'Neues Sofort-Signal' : 'Sofort-Signal läuft'}, Test</small><div class="kf-k"><b>${COINS[o.coin][0]} ${o.seite === 1 ? 'Long' : 'Short'}</b><span class="mono kf-kurs">${usd(o.einstieg)}</span></div>
-          <p class="kf-s">Stop ${usd(o.stop)}, seit ${uhr(o.einstieg_t)} Uhr.</p>${jung ? '<p class="kf-l"><button type="button" data-seg="handeln:testnetz">Im Probelauf entscheiden</button></p>' : ''}</div>`; }).join('');
+          <p class="kf-s">Stop ${usd(o.stop)}, seit ${uhr(o.einstieg_t)} Uhr.</p>${jung ? '<p class="kf-l"><button type="button" data-seg="handeln:testnetz">Im Probelauf entscheiden</button></p>' : ''}</div>${jung ? kontoZettel(x, o.coin, o.seite, o.einstieg, o.stop, true) : ''}`; }).join('');
       const stunde = (Math.floor(x.jetzt / 3600e3) + 1) * 3600e3;
       if (!an.length && !so.length) h += `<div class="uh"><small>Nächste Prüfung</small><strong>${dauer(stunde - x.jetzt)}</strong><span>jede volle Stunde, wieder um ${uhr(stunde)} Uhr</span></div>`;
       h += `<details class="mehr"><summary>Wie oft prüft die App?</summary><p class="kf-s">Die Kurse laufen ständig mit. Zu jeder vollen Stunde prüft die App auf der laufenden 4-Stunden-Kerze, ob alles passt. Dann kommt das Signal sofort und nicht erst am Ende der Kerze. Beides läuft als Test nebeneinander. So schnitt es 2024 bis November 2026 nach Kosten ab:</p>
@@ -229,7 +248,7 @@ const App = (() => {
       const l = U.kriterien(x.KP3, x.krit), n = l.filter(k => k.ok).length, fehlt = 30 - F.statistik((x.KP3 || {}).trades).n;
       h = `<div class="uh"><small>Bis zum ersten echten Trade</small><strong>${n} von ${l.length}</strong><span class="balken"><i style="width:${n / l.length * 100}%"></i></span></div>
         <ol class="st gr">${l.map(k => `<li class="${k.ok ? 'an' : ''}"><i>${k.ok ? icon('ok') : ''}</i><span>${k.t}</span><b>${k.w}</b></li>`).join('')}</ol>
-        ${x.krit.verbunden ? '' : '<button type="button" class="kn" data-seite="19">Bybit verbinden</button>'}
+        ${x.krit.verbunden || x.krit.kraken ? '' : '<button type="button" class="kn" data-seite="19">Börse verbinden</button>'}
         ${fehlt > 0 ? `<div class="ka3"><h2>Wann ist es so weit?</h2><p class="zb">Im Rückblick gab es rund 124 Trades im Jahr. Für die fehlenden ${fehlt} dauert es damit etwa bis <b>${new Date(x.jetzt + fehlt / 124 * 365.25 * 864e5).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', month: 'long', year: 'numeric' })}</b>.</p></div>` : ''}
         <p class="kl">Echtgeld bleibt gesperrt, bis alle Punkte stehen und du ausdrücklich zustimmst. Auch dann ist ein Gewinn nicht sicher.</p>`;
     }

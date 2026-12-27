@@ -99,7 +99,7 @@ const Uebung = (() => {
       { ok: reif && s.rueckgang >= -15, t: 'Rückgang höchstens 15 R', w: s.n ? `${z(Math.abs(s.rueckgang), 1)} R` : '—' },
       { ok: !!(x && (x.verbunden || x.kraken)), t: 'Verbindung zur Börse geprüft', w: x && (x.verbunden || x.kraken) ? 'steht' : 'braucht dich' },
       { ok: ((x && x.testnetz) || 0) >= 10, t: '10 fehlerfreie Probeläufe nach echtem Signal', w: `${(x && x.testnetz) || 0} von 10` },
-      { ok: false, t: 'Plattform entschieden', w: 'braucht dich' },
+      { ok: true, t: 'Plattform entschieden', w: 'Kraken-Futures' },
       { ok: false, t: 'Deine ausdrückliche Freigabe', w: 'ganz am Ende' },
     ];
   }

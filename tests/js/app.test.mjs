@@ -106,6 +106,15 @@ test('Bybit-Zettel: Betrag, Deckel und Short', () => {
   const kurz = paket({}, { BTC: st({ richtung: -1, tagestrend: -1, kurs: 91 }), ETH: st(), SOL: st() });
   assert.match(A.coin(x({ KP3: kurz, live: { BTC: { p: 91, pct: 0 } }, by: BY([USDC]), eurusd: 1 })), /Hier würdest du aussetzen/);
 });
+const KR = eur => ({ kr: { url: 'https://k.b.workers.dev', token: 't', fehler: '', laedt: false, konto: { ok: true, zeit: new Date(JETZT - 6e4).toISOString(), konto: { gesamtEur: eur, coins: [] } } } });
+test('Kraken-Zettel: geht vor Bybit, rundet ab, sagt bei zu wenig Geld was noetig ist', () => {
+  const h = A.coin(x({ ...KR(1000), by: BY([USDC]), eurusd: 1 })); assert.match(h, /Mit deinem Kraken-Konto/); assert.doesNotMatch(h, /Mit deinem Bybit-Konto/);
+  const menge = +h.match(/<dt>Kaufen<\/dt><dd>([\d.,]+) BTC/)[1].replace('.', '').replace(',', '.'), verlust = +h.match(/Verlust am Stop<\/dt><dd class="minus">−([\d,]+)/g).at(-1).match(/−([\d,]+)/)[1].replace(',', '.');
+  assert.ok(menge * 102 * (4 / 102 + 0.002) <= 5.0001 && menge > 1); assert.ok(verlust <= 5.0);
+  const teuer = paket({}, { BTC: st({ kurs: 50000, ausbruch_oben: 51000, ausbruch_unten: 45000, stop_abstand: 2000 }), ETH: st(), SOL: st() });
+  const w = A.coin(x({ KP3: teuer, live: { BTC: { p: 50500, pct: 1 } }, ...KR(20), eurusd: 1 })); assert.match(w, /geht dieser Trade nicht/); assert.match(w, /etwa 43 €/);
+  for (const t of [h, w]) assert.doesNotMatch(t, /undefined|NaN|null|Infinity/);
+});
 test('Kraken verbinden: vier Schritte, Code nie sichtbar, Konto erst bei nur lesendem Schluessel', () => {
   const v = kr => A.verbinden(x({ kr: { url: '', token: '', konto: null, fehler: '', laedt: false, schritt: 2, ...kr } })), T = 'geheim123', U1 = 'https://k.b.workers.dev';
   assert.match(v({}), /Kraken verbinden, nur lesen<\/small><strong>Schritt 1 von 4/); assert.match(v({ token: T }), /Query Funds/); assert.match(v({ token: T, schritt: 3 }), /einrichten\/kraken-lesen"/);
