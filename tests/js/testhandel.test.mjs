@@ -28,3 +28,10 @@ test('Probe-Trade: Knopf ohne Signal da, bei Sperre oder offener Position nicht;
   assert.equal(H.sauber(st({ fertig: [p] })), 0); assert.equal(H.proben(st({ fertig: [p] })), 1);
   assert.match(h({ stand: st({ fertig: [p] }) }, { offen: [] }), /planmäßig/);
 });
+
+test('Position ohne Signal: Hinweis nur, wenn die Daten geladen sind, sie aelter als 90 Minuten ist und keine Probe', () => {
+  const pos = { ...o, key: H.key(o), status: 'offen' }, t = T + 2 * 3600e3, da = p => h({ stand: st({ offen: [pos] }) }, { geladen: true, offen: [], trades: [], ...p }, t);
+  assert.match(da({}), /kein laufendes Signal mehr/); assert.doesNotMatch(da({ offen: [o] }), /Signal weg/); assert.doesNotMatch(da({ trades: [o] }), /Signal weg/); assert.doesNotMatch(da({ geladen: false }), /Signal weg/);
+  assert.doesNotMatch(h({ stand: st({ offen: [pos] }) }, { geladen: true, offen: [], trades: [] }, T + 3600e3), /Signal weg/);
+  assert.doesNotMatch(h({ stand: st({ offen: [{ ...pos, probe: true }] }) }, { geladen: true, offen: [], trades: [] }, t), /Signal weg/);
+});

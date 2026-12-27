@@ -25,6 +25,12 @@ const Testhandel = (() => {
 
   const knopf = (was, text, mehr) => `<button type="button" data-th="${was}"${mehr || ''}>${text}</button>`;
 
+  /* Position ohne Gegenstueck in den Signaldaten: Der Stop wird dann nicht mehr nachgezogen. */
+  function ohneSignal(p, paper, jetzt) {
+    if (p.probe || p.status !== 'offen' || !paper || !paper.geladen || jetzt - p.einstieg_t < 90 * 60000) return false;
+    return ![...(paper.offen || []), ...(paper.trades || [])].some(o => key(o) === (p.key || key(p)));
+  }
+
   function html(x, paper, jetzt) {
     const s = x.stand, bereit = x.url && x.token, laeuft = s && s.ok, trocken = !laeuft || s.modus === 'kraken-trocken';
     const kopf = `<div class="kf-t"><span class="kf-test">Test</span> <h2>${trocken ? 'Probelauf mit Kraken-Kursen' : 'Üben an der Testbörse'}</h2></div>`;
@@ -46,9 +52,10 @@ const Testhandel = (() => {
       ${an.map(o => `<div class="kf-c ue-s"><div class="kf-k"><b>${wort(o)}</b><span class="mono kf-kurs">${usd(o.einstieg)}</span></div>
         <p class="kf-s">Stop ${usd(o.stop)}. Der Worker prüft Kurs, Verlustgrenzen und Größe noch einmal selbst.</p>
         ${gesperrt ? '' : `<p class="kf-l">${knopf('frei', 'Ja, im Probelauf ausführen, 0,5 % Risiko', ` data-key="${esc(key(o))}"${x.laedt ? ' disabled' : ''}`)}</p>`}</div>`).join('')}
-      ${offen.length ? `<table class="kalk"><tr><th>Offen</th><td class="kopf">Einstieg</td><td class="kopf">Stop</td></tr>${offen.map(p => `<tr><th>${wort(p)}${p.probe ? '<br><small>Probe</small>' : ''}${p.status !== 'offen' ? '<br><small class="dn">ungeklärt</small>' : ''}</th><td>${usd(p.einstieg)}</td><td>${usd(p.stop)}</td></tr>`).join('')}</table>`
+      ${offen.length ? `<table class="kalk"><tr><th>Offen</th><td class="kopf">Einstieg</td><td class="kopf">Stop</td></tr>${offen.map(p => `<tr><th>${wort(p)}${p.probe ? '<br><small>Probe</small>' : ''}${p.status !== 'offen' ? '<br><small class="dn">ungeklärt</small>' : ohneSignal(p, paper, jetzt) ? '<br><small class="dn">Signal weg</small>' : ''}</th><td>${usd(p.einstieg)}</td><td>${usd(p.stop)}</td></tr>`).join('')}</table>`
         : an.length ? '' : '<p class="kf-s">Keine offene Position und kein frisches Signal. Ausführen geht nur in den ersten 30 Minuten nach einem Signal.</p>'}
       ${s.fertig.length ? `<table class="kalk"><tr><th>Beendet</th><td class="kopf">Grund</td><td class="kopf">Ergebnis</td></tr>${s.fertig.slice().sort((a, b) => b.zuT - a.zuT).slice(0, 10).map(t => `<tr><th>${wort(t)}${t.probe ? '<br><small>Probe</small>' : ''}</th><td>${esc(t.probe && t.grund === 'engine' ? 'planmäßig' : GRUND[t.grund] || t.grund)}</td><td class="${t.usd > 0 ? 'up' : 'dn'}">${t.usd > 0 ? '+' : ''}${usd(t.usd)}</td></tr>`).join('')}</table>` : ''}
+      ${offen.some(p => ohneSignal(p, paper, jetzt)) ? '<p class="kf-s dn">Zu einer Position gibt es kein laufendes Signal mehr. Ihr Stop bleibt liegen, wird aber nicht nachgezogen. Verkauft wird am Stop oder spätestens 4 Tage nach dem Einstieg.</p>' : ''}
       <p class="kf-s">${sauber(s)} von 10 Test-Trades nach echtem Signal sauber beendet.${trocken ? ' Ob Kraken echte Orders deines Kontos annimmt, zeigt der Probelauf nicht.' : ''}</p>
       ${gesperrt || offen.length ? '' : `<div class="kf-c ue-s"><b>Ablauf jetzt ausprobieren</b>
         <p class="kf-s">${trocken ? 'Ein kleiner Trade auf dem Papier' : 'Ein kleiner Trade mit Spielgeld'}: Kauf, Stop setzen, Stop nachziehen, nach etwa 5 Minuten Verkauf. Er prüft nur die Technik, nicht die Strategie.${proben(s) ? ` Bisher ${proben(s)} sauber durchgelaufen.` : ''}</p>

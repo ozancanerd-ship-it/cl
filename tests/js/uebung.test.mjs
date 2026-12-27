@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 const U = createRequire(import.meta.url)('../../site/uebung.js');
 const T = Date.UTC(2026, 11, 25, 16), MIN = 60000;
 const o = (x) => Object.assign({ coin: 'BTC', seite: 1, einstieg_t: T, einstieg: 50000, stop_start: 48000, stop: 48000 }, x);
@@ -60,4 +61,16 @@ test('Kriterien: gute Zahlen vor 30 Trades zaehlen nicht, und nichts schaltet si
 test('Signalkarte ohne NaN, Long und Short', () => {
   const st = U.neu(311);
   for (const x of [o(), o({ seite: -1, stop: 52000, stop_start: 52000 })]) { const KP3 = p([x]); assert.doesNotMatch(U.signalKarte(U.anstehend(st, null, KP3, { BTC: 50000 }, T + MIN)[0], 311, KP3), /NaN|undefined|null/); }
+});
+
+test('Uebungskonto rechnet wie die Engine mit Kraken-Kosten (echte Paper-Trades)', () => {
+  const F = createRequire(import.meta.url)('../../site/kurzfrist.js');
+  const d = JSON.parse(readFileSync(new URL('../../data/repository_real/live/kurzfrist_paper_v3.json', import.meta.url), 'utf8')), roh = d.trades.filter(t => Number.isFinite(t.r_futures));
+  assert.ok(roh.length >= 2);
+  for (const t of roh) {
+    const w = { seite: t.seite, kurs: t.einstieg, t: t.einstieg_t, position: 1000 };
+    const r = U.ergebnis(w, t.ausstieg, t.ausstieg_t) / (1000 * t.risiko_pct / 100); assert.ok(Math.abs(r - t.r_futures) < 0.002, `${r} statt ${t.r_futures}`);
+  }
+  const k = F.mitKraken(d), n = F.mitKraken(k); assert.deepEqual(k, n);                       // zweimal anwenden aendert nichts
+  assert.equal(k.trades[0].r, d.trades[0].r_futures); assert.equal(k.trades[0].r_bybit, d.trades[0].r); assert.equal(F.mitKraken(null), null);
 });

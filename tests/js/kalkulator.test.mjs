@@ -67,3 +67,13 @@ test('Vorschlag: aggressiv nur mit gemessenem Vorteil', () => {
 test('Ohne bestandenen Langzeittest: immer vorsichtig', () => {
   assert.equal(K.vorschlag({ note: 'A+', n: 40, mittelR: 0.5, bewaehrt: true, validiert: false }).id, 'vorsichtig');
 });
+
+test('Kraken-Futures: nichts geliehen beim Short, Verlust am Stop bleibt im Risiko, Finanzierung auf die ganze Position', async () => {
+  const { createRequire } = await import('node:module');
+  const Q = createRequire(import.meta.url)('../../site/kalkulator.js');
+  for (const [richtung, stop] of [['long', 48000], ['short', 52000]]) {
+    const r = Q.rechne({ kapital: 311, risikoPct: 1, einstieg: 50000, stop, richtung, annahmen: Q.KRAKEN });
+    assert.equal(r.ok, true, r.fehler.join()); assert.equal(r.geliehenEur, 0); assert.match(r.art, /Futures/);
+    assert.ok(Math.abs(r.verlustStopEur - 3.11) < 0.06, String(r.verlustStopEur)); assert.ok(Math.abs(r.zinsEur - r.positionEur * 0.0006) < 0.01);
+  }
+});

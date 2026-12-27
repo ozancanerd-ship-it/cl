@@ -1278,7 +1278,7 @@ async function ladeSofort(){
     // Die Schnittstelle ist immer aktuell; raw.githubusercontent.com haengt bis zu 5 Minuten nach.
     const r = await fetch('https://api.github.com/repos/ozancanerd-ship-it/cl/contents/data/repository_real/live/kurzfrist_paper_v8.json?ref=main', {cache:'no-store', headers:{Accept:'application/vnd.github.raw'}});
     if (!r.ok) return false;
-    const n = await r.json(); if (KPS && !(n.stand > KPS.stand)) return false;
+    const n = Kurzfrist.mitKraken(await r.json()); if (KPS && !(n.stand > KPS.stand)) return false;
     KPS = { ...n, status: { ...((KPS && KPS.status) || {}), ...n.status } }; return true;
   } catch(e){ return false; }
 }
@@ -1305,15 +1305,15 @@ async function ladeScan(){
   } catch(e){ PF = null; }
   try {
     const rkp = await fetch('kurzfrist_paper.json?v=' + Date.now(), {cache:'no-store'});
-    KP = rkp.ok ? await rkp.json() : null;
+    KP = rkp.ok ? Kurzfrist.mitKraken(await rkp.json()) : null;
   } catch(e){ KP = null; }
   try {
     const rk3 = await fetch('kurzfrist_paper_v3.json?v=' + Date.now(), {cache:'no-store'});
-    KP3 = rk3.ok ? await rk3.json() : null;
+    KP3 = rk3.ok ? Kurzfrist.mitKraken(await rk3.json()) : null;
   } catch(e){ KP3 = null; }
   try {
     const rks = await fetch('kurzfrist_paper_v8.json?v=' + Date.now(), {cache:'no-store'});
-    const neu = rks.ok ? await rks.json() : null;
+    const neu = rks.ok ? Kurzfrist.mitKraken(await rks.json()) : null;
     if (!KPS || (neu && neu.stand > KPS.stand)) KPS = neu;   // ladeSofort kann schon weiter sein
   } catch(e){}
   if (!KPS || Date.now() - Date.parse(KPS.stand) > 12 * 60000) await ladeSofort();
@@ -9060,7 +9060,7 @@ let thFinger = 0;
 $('testhandel').addEventListener('pointerdown', () => { thFinger = Date.now(); });
 function zeichneTesthandel(){
   const el = $('testhandel'); if (!el || Date.now() - thFinger < 1200 || el.querySelector('details[open]')) return;
-  const neu = Testhandel.html({ ...TH, url: byGet(TH_URL), token: byGet(TH_TOKEN) }, { offen: [...((KPS && KPS.offen) || []), ...((KP3 && KP3.offen) || [])] }, Date.now());
+  const neu = Testhandel.html({ ...TH, url: byGet(TH_URL), token: byGet(TH_TOKEN) }, { geladen: !!(KPS && KP3), offen: [...((KPS && KPS.offen) || []), ...((KP3 && KP3.offen) || [])], trades: [...((KPS && KPS.trades) || []), ...((KP3 && KP3.trades) || [])] }, Date.now());
   if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
 }
 async function thAbruf(pfad, body){
@@ -9114,7 +9114,7 @@ document.addEventListener('click', e => {
   zeichneApp(true);
 });
 let KF_MONAT = null;
-const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: Kalkulator.rechne, jetzt: Date.now(), monat: KF_MONAT });
+const kfOpt = () => ({ live: kfLive(), kapital: bybitKapital(), rechne: e => Kalkulator.rechne({ ...e, annahmen: { ...Kalkulator.KRAKEN, ...(e.annahmen || {}) } }), jetzt: Date.now(), monat: KF_MONAT });
 /* ============================================ APP-RAHMEN (26.12.)
    Baut den Zustand fuer App.* zusammen und zeichnet immer nur den sichtbaren Bereich.
    Neu gezeichnet wird nur bei Aenderung und nie, solange ein Finger auf der Seite liegt. */

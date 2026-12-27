@@ -31,6 +31,11 @@ const Kalkulator = (() => {
     liqAbstandFaktor: 3,   // Liquidation soll mindestens 3x so weit weg sein wie der Stop
   };
 
+  /* Kraken-Futures, Privatkunde im EWR (gewaehlte Plattform seit 27.12.). Gebuehr laut Kraken
+     0,05 % je Seite, dazu 0,05 % angenommene Abweichung und 0,03 % Finanzierung je Tag auf die ganze
+     Position, long wie short, wie in der Studie V5. Nichts wird geliehen. Hebel hier hoechstens 3. */
+  const KRAKEN = { futures: true, gebuehrPct: 0.05, slippagePct: 0.05, zinsPctTag: 0.03, wartungsmarge: 0.05, maxHebel: 3 };
+
   const STUFEN = [
     { id: 'vorsichtig', name: 'Vorsichtig', risikoPct: 1 },
     { id: 'normal', name: 'Normal', risikoPct: 2 },
@@ -75,12 +80,12 @@ const Kalkulator = (() => {
     let gedeckelt = false;
     if (notional > kapital * o.maxHebel) { notional = kapital * o.maxHebel; gedeckelt = true; }
 
-    const geliehenEur = lang ? Math.max(0, notional - kapital) : notional;
+    const geliehenEur = lang || o.futures ? Math.max(0, notional - kapital) : notional;
     const hebel = notional / kapital;
-    const art = lang ? (geliehenEur > 0 ? 'Spot-Margin (Long, geliehen)' : 'Spot ohne Leihen')
+    const art = o.futures ? `Futures (${lang ? 'Long' : 'Short'})` : lang ? (geliehenEur > 0 ? 'Spot-Margin (Long, geliehen)' : 'Spot ohne Leihen')
       : 'Spot-Margin (Short, Coin geliehen)';
     const tage = +e.haltedauerTage || o.haltedauerTage;
-    const zinsEur = geliehenEur * o.zinsPctTag / 100 * tage;
+    const zinsEur = (o.futures ? notional : geliehenEur) * o.zinsPctTag / 100 * tage;
     const einstiegKosten = notional * kostSeite;
 
     const liqFaktor = liquidation(lang, kapital, notional, o.wartungsmarge);
@@ -170,6 +175,6 @@ const Kalkulator = (() => {
     return { id: 'vorsichtig', grund: `${fehlt}. Für mehr Risiko fehlt ein gemessener Vorteil.` };
   }
 
-  return { rechne, vorschlag, STUFEN, STANDARD };
+  return { rechne, KRAKEN, vorschlag, STUFEN, STANDARD };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Kalkulator;

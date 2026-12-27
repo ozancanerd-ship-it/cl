@@ -18,3 +18,10 @@ Geprüft wird Kandidat **V3 (B4-X2)**, mit den Kosten der Plattform, für die Oz
 **Was das bedeutet und was nicht.** 30 Trades beweisen keinen Vorteil. Bei der Streuung dieser Strategie (rund 1,8 R je Trade, gerechnet aus dem V5-Prüfzeitraum: ±0,188 R bei 360 Trades) liegt die Unsicherheit des Schnitts dann noch bei etwa ±0,65 R. Die Kriterien verhindern einen Start mit einer Strategie, die sichtbar nicht trägt; sie garantieren keinen Gewinn. Deshalb beginnt Echtgeld mit 0,5 % Risiko je Trade.
 
 **Nichts schaltet sich selbst frei.** Sind 1–6 erfüllt, zeigt die App das an. Handeln ist erst nach 7 und 8 möglich und braucht zusätzlich eine Codeänderung: Der Ausführungsteil (`worker/src/handel.js`) kennt nur Testserver.
+
+## Änderungen
+
+**27.12.2026, bei 2 abgeschlossenen Paper-Trades (beide im Minus):**
+- **Kosten:** Plattform ist Kraken-Futures (Ozan folgte der Empfehlung vom 27.12.). Die Kriterien 2 bis 4 rechnen deshalb mit 0,10 % je Seite und 0,03 % Finanzierung je Tag, wie oben vorgesehen. Die beiden Trades stehen damit bei −2,09 R statt −2,23 R.
+- **Kriterium 6:** Für Kraken-Futures gibt es aus Deutschland keine nutzbare Testbörse. Gezählt werden stattdessen 10 fehlerfreie Probeläufe nach echtem Signal (echtes Orderbuch, keine Order). Das ist schwächer: Ob Kraken die Orders dieses Kontos annimmt, zeigt erst ein kleinster echter Trade nach Kriterium 8.
+- Das Sofort-Signal (V8 S1) wird getrennt gezählt und erfüllt die Kriterien von V3 nicht mit.

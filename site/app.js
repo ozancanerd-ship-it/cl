@@ -161,7 +161,7 @@ const App = (() => {
   function coin(x) {
     const c = x.coin, l = lage(x, c); if (!l) return `${warnung(x)}<div class="leerk"><b>Keine Daten</b><p>Die Kurse für diesen Coin sind gerade nicht erreichbar.</p></div>`;
     const pct = (x.live[c] || {}).pct, lf = laufend(x, c), st = schritte(l, lf), n = st.filter(s => s.ok).length, o = l.offen, wort = l.s === 1 ? 'Long' : 'Short';
-    const g = l.marke && !o ? K.rechne({ kapital: x.ueb.konto, risikoPct: x.risiko, einstieg: l.marke, stop: l.stop, richtung: l.s === 1 ? 'long' : 'short', annahmen: { maxHebel: 3 } }) : null;
+    const g = l.marke && !o ? K.rechne({ kapital: x.ueb.konto, risikoPct: x.risiko, einstieg: l.marke, stop: l.stop, richtung: l.s === 1 ? 'long' : 'short', annahmen: K.KRAKEN }) : null;
     return `<div class="sp"><div class="haupt"><div class="ck">${marke(c)}<div class="gw"><small>Live-Kurs</small><strong>${usd(l.kurs)}</strong><span class="${farbe(pct)}">${proz(pct)} in 24 Std.</span></div>
         <button type="button" class="rund" data-typ aria-label="${x.typ === 'kerzen' ? 'Als Linie zeigen' : 'Als Kerzen zeigen'}">${icon(x.typ === 'kerzen' ? 'chart' : 'kerzen')}</button></div>
       ${x.kerzenDa ? '<canvas class="gch gross" data-chart="coin" data-h="300" style="height:300px"></canvas>' : `<div class="gch gross laedt">${x.ebenenFehler ? 'Kerzen gerade nicht erreichbar' : 'Chart lädt'}</div>`}
@@ -174,11 +174,11 @@ const App = (() => {
       ${g ? `<div class="ka3"><header><h2>So sähe der Trade aus</h2><span class="ri ${l.s === 1 ? 'plus' : 'minus'}">${wort}</span></header>
         <div class="dr"><div><small>Auslöser</small><b>${usd(l.marke)}</b></div><div><small>Stop</small><b class="minus">${usd(l.stop)}</b></div><div><small>Abstand</small><b>${z(l.stopPct, 1)} %</b></div></div>
         <label class="rg">Risiko <output data-r="risiko">${z(x.risiko, 1)} %</output><input type="range" min="0.5" max="2" step="0.5" value="${x.risiko}" data-risiko aria-label="Risiko je Trade in Prozent"></label>
-        <dl data-r="rechnung">${rechnung(g)}</dl><p class="kl">Gerechnet mit ${eur(x.ueb.konto, 0)} Spielgeld und den Gebühren von Bybit EU. Kein Kaufrat.</p></div>` : ''}
+        <dl data-r="rechnung">${rechnung(g)}</dl><p class="kl">Gerechnet mit ${eur(x.ueb.konto, 0)} Spielgeld und den Gebühren von Kraken-Futures. Kein Kaufrat.</p></div>` : ''}
       ${l.marke && !o ? kontoZettel(x, c, l.s, l.marke, l.stop, false) : ''}
       <button type="button" class="kn zweit" data-profi="${c}">Profi-Chart mit Zonen</button></div></div>`;
   }
-  const rechnung = g => `<dt>Einsatz</dt><dd>${eur(g.positionEur, 0)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${eur(g.verlustStopEur)}</dd><dt>davon Gebühren</dt><dd>${eur(g.verlustStopEur * g.kostenAnteilR)}</dd><dt>Hebel</dt><dd>${g.geliehenEur > 0 ? z(g.hebel, 1) + 'x, geliehen' : 'keiner'}</dd>`;
+  const rechnung = g => `<dt>Einsatz</dt><dd>${eur(g.positionEur, 0)}</dd><dt>Verlust am Stop</dt><dd class="minus">−${eur(g.verlustStopEur)}</dd><dt>davon Gebühren</dt><dd>${eur(g.verlustStopEur * g.kostenAnteilR)}</dd><dt>Hebel</dt><dd>${g.geliehenEur > 0 ? z(g.hebel, 1) + 'x' : 'keiner'}</dd>`;
 
   /* Bybit-Konto (nur lesend). Alle Betraege kommen aus dem Konto, nie aus dem Uebungskonto. */
   function bybit(x) {
@@ -246,7 +246,7 @@ const App = (() => {
       const u = x.ueb, d = u.konto - u.start;
       h = `${kopfWert('Übungskonto', eur(u.konto), `<span class="${farbe(d)}">${d ? `${mit(d, 2, ' €')} (${mit(d / u.start * 100, 1, ' %')})` : 'Startkapital, reines Spielgeld'}</span>`)}
         ${u.zeilen.length ? `<div class="li">${u.zeilen.slice().reverse().map(w => `<div class="zl">${marke(w.coin)}<span class="zl-n"><b>${COINS[w.coin][0]} ${w.seite === 1 ? 'Long' : 'Short'}</b><small>${w.art === 'nein' ? 'abgelehnt' : w.art === 'offen' ? `offen, ${z(w.risikoPct, 1)} % Risiko` : 'beendet'}</small></span><span class="zl-w"><b class="${farbe(w.art === 'nein' ? w.r : w.eur)}">${w.art === 'nein' ? (w.r == null ? 'läuft' : `wäre ${mit(w.r, 2, ' R')}`) : w.eur == null ? '—' : mit(w.eur, 2, ' €')}</b></span></div>`).join('')}</div><button type="button" class="kn text" data-ue="reset">Übungskonto neu starten</button>`
-          : `<div class="leerk"><b>Noch keine Trades</b><p>Sobald ein Signal kommt, kannst du es hier mit Spielgeld annehmen oder ablehnen. Das Konto rechnet Gebühren und Zinsen wie bei Bybit ab.</p><button type="button" class="kn" data-seg="handeln:signale">Zu den Signalen</button></div>`}`;
+          : `<div class="leerk"><b>Noch keine Trades</b><p>Sobald ein Signal kommt, kannst du es hier mit Spielgeld annehmen oder ablehnen. Das Konto rechnet Gebühren und Finanzierung wie bei Kraken-Futures ab.</p><button type="button" class="kn" data-seg="handeln:signale">Zu den Signalen</button></div>`}`;
     } else if (teil === 'echt') {
       const l = U.kriterien(x.KP3, x.krit), n = l.filter(k => k.ok).length, fehlt = 30 - F.statistik((x.KP3 || {}).trades).n;
       h = `<div class="uh"><small>Bis zum ersten echten Trade</small><strong>${n} von ${l.length}</strong><span class="balken"><i style="width:${n / l.length * 100}%"></i></span></div>
@@ -283,14 +283,14 @@ const App = (() => {
   }
 
   function verlauf(x) {
-    const v3 = F.statistik((x.KP3 || {}).trades), f3 = F.statistik((x.KP3 || {}).trades, 'r_futures'), alle = F.zusammen(x.KP, x.KP3), t = x.vteil, start = ((x.KP3 || x.KP || {}).start_ms) || x.jetzt;
+    const v3 = F.statistik((x.KP3 || {}).trades), b3 = F.statistik((x.KP3 || {}).trades, 'r_bybit'), alle = F.zusammen(x.KP, x.KP3), t = x.vteil, start = ((x.KP3 || x.KP || {}).start_ms) || x.jetzt;
     let h = '';
-    if (t === 'uebersicht') h = `${kopfWert('Teststrategie seit 17. Dezember', v3.n ? mit(v3.summe, 2, ' R') : '—', `<span>1 R ist der Verlust an einem Stop</span>`)}
+    if (t === 'uebersicht') h = `${kopfWert('Teststrategie seit 17. Dezember', v3.n ? mit(v3.summe, 2, ' R') : '—', `<span>Nach Kraken-Gebühren. 1 R ist der Verlust an einem Stop</span>`)}
       ${v3.n ? '<canvas class="gch" data-chart="paper" data-h="150" style="height:150px"></canvas>' : ''}
       <div class="ti4"><div><small>Trades</small><b>${v3.n}</b></div><div><small>Gewonnen</small><b>${v3.n ? z(v3.treffer * 100, 0) + ' %' : '—'}</b></div><div><small>Schnitt</small><b class="${farbe(v3.mittel)}">${v3.n ? mit(v3.mittel, 2, ' R') : '—'}</b></div><div><small>Rückgang</small><b>${v3.n ? z(Math.abs(v3.rueckgang), 1) + ' R' : '—'}</b></div></div>
       <div class="ka3"><header><h2>Aussagekraft</h2><b class="zahl">${v3.n}/30</b></header><span class="balken"><i style="width:${Math.min(100, v3.n / 30 * 100)}%"></i></span><p class="kl">${F.einordnung(v3)}</p></div>
-      ${(() => { const q = F.statistik((x.KPS || {}).trades, 'r_futures'), of = ((x.KPS || {}).offen || []).length; return x.KPS ? `<div class="ka3"><header><h2>Sofort-Signal</h2><b class="zahl">${q.n}/30</b></header><dl><dt>Ergebnis, Kraken-Gebühren</dt><dd class="${farbe(q.summe)}">${q.n ? mit(q.summe, 2, ' R') : '—'}</dd><dt>Gerade offen</dt><dd>${of}</dd></dl><p class="kl">Zweiter Test, seit 27. Dezember: dieselbe Regel, jede volle Stunde geprüft. Er zählt getrennt vom ersten.</p></div>` : ''; })()}
-      <div class="ka3"><h2>Was die Gebühren ausmachen</h2><dl><dt>Bybit EU</dt><dd class="${farbe(v3.summe)}">${v3.n ? mit(v3.summe, 2, ' R') : '—'}</dd><dt>Kraken-Futures</dt><dd class="${farbe(f3.summe)}">${f3.n ? mit(f3.summe, 2, ' R') : '—'}</dd></dl><p class="kl">Dieselben Trades. Im Backtest lag der Schnitt je Trade bei +0,02 R mit Bybit und +0,14 R mit Futures.</p></div>
+      ${(() => { const q = F.statistik((x.KPS || {}).trades), of = ((x.KPS || {}).offen || []).length; return x.KPS ? `<div class="ka3"><header><h2>Sofort-Signal</h2><b class="zahl">${q.n}/30</b></header><dl><dt>Ergebnis, Kraken-Gebühren</dt><dd class="${farbe(q.summe)}">${q.n ? mit(q.summe, 2, ' R') : '—'}</dd><dt>Gerade offen</dt><dd>${of}</dd></dl><p class="kl">Zweiter Test, seit 27. Dezember: dieselbe Regel, jede volle Stunde geprüft. Er zählt getrennt vom ersten.</p></div>` : ''; })()}
+      <div class="ka3"><h2>Was die Gebühren ausmachen</h2><dl><dt>Kraken-Futures</dt><dd class="${farbe(v3.summe)}">${v3.n ? mit(v3.summe, 2, ' R') : '—'}</dd><dt>Bybit EU</dt><dd class="${farbe(b3.summe)}">${b3.n ? mit(b3.summe, 2, ' R') : '—'}</dd></dl><p class="kl">Dieselben Trades. Im Backtest lag der Schnitt je Trade bei +0,02 R mit Bybit und +0,14 R mit Futures.</p></div>
       <div class="ka3"><h2>Was realistisch ist</h2><dl><dt>Im Schnitt pro Jahr</dt><dd>+24 €</dd><dt>Möglicher Bereich</dt><dd>−11 bis +59 €</dd></dl><p class="kl">Bei 300 € Einsatz, 0,5 % Risiko je Trade und Kraken-Gebühren, gerechnet mit Kraken-Kursen von 2024 bis November 2026. Keine Zusage: Es kann auch ein Minus werden, und einzelne Jahre schwanken stärker.</p></div>`;
     else if (t === 'kalender') h = `<div class="kf" data-kfkal>${F.kalenderHtml(alle, x.monat || F.tagKey(x.jetzt).slice(0, 7), start)}</div>`;
     else h = alle.length ? `<div class="kf">${alle.slice().reverse().map(q => F.tradeHtml(q, { kapital: x.ueb.start })).join('')}</div>` : '<div class="leerk"><b>Noch keine Trades</b><p>Beendete Test-Trades erscheinen hier mit Chart und Begründung.</p></div>';

@@ -7,7 +7,7 @@ const Uebung = (() => {
   const F = typeof Kurzfrist !== 'undefined' ? Kurzfrist : require('./kurzfrist.js');
   const K = typeof Kalkulator !== 'undefined' ? Kalkulator : require('./kalkulator.js');
   const NAMEN = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' };
-  const FENSTER = 2 * 3600e3, WEG_R = 0.25, KOSTEN = 0.30, LEIH = 0.05, STUFEN = [0.5, 1, 2], H4 = 4 * 3600e3;
+  const FENSTER = 2 * 3600e3, WEG_R = 0.25, KOSTEN = K.KRAKEN.gebuehrPct + K.KRAKEN.slippagePct, FUNDING = K.KRAKEN.zinsPctTag, STUFEN = [0.5, 1, 2], H4 = 4 * 3600e3;
   const key = t => `${t.coin}:${t.einstieg_t}:${t.seite}`;
   const z = (v, d) => Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
   const eur = v => (v < 0 ? '−' : '') + z(Math.abs(v), 2) + ' €';
@@ -36,7 +36,7 @@ const Uebung = (() => {
   }
 
   const groesse = (s, kapital, risikoPct) => K.rechne({ kapital, risikoPct, einstieg: s.kurs, stop: s.stop, richtung: s.seite === 1 ? 'long' : 'short',
-    ziele: [], annahmen: { maxHebel: 3 } });
+    ziele: [], annahmen: K.KRAKEN });
 
   function entscheide(st, s, ja, risikoPct, kapital, jetzt) {
     if (st.wahl.some(w => w.key === s.key)) return st;
@@ -49,7 +49,7 @@ const Uebung = (() => {
 
   function ergebnis(w, aus, ausT) {
     const brutto = w.seite * (aus - w.kurs) / w.kurs, tage = Math.max(0, ausT - w.t) / 864e5;
-    return w.position * (brutto - KOSTEN / 100 * (1 + aus / w.kurs) - (w.seite === -1 ? LEIH / 100 * tage : 0));
+    return w.position * (brutto - KOSTEN / 100 * (1 + aus / w.kurs) - FUNDING / 100 * tage);
   }
 
   function stand(st, KP, KP3, live, jetzt) {

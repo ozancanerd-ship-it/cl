@@ -33,6 +33,13 @@ const Kurzfrist = (() => {
     return [...m.values()].sort((a, b) => a.ausstieg_t - b.ausstieg_t);
   }
 
+  /* Die Paper-Daten rechnen ``r`` mit Bybit-Kosten. Gewaehlt ist Kraken-Futures, also gilt in der App
+     ueberall dieses Ergebnis; das alte bleibt zum Vergleich als ``r_bybit``. */
+  function mitKraken(d) {
+    if (!d || !d.trades) return d;
+    return Object.assign({}, d, { trades: d.trades.map(t => t.r_bybit != null || !Number.isFinite(t.r_futures) ? t : Object.assign({}, t, { r_bybit: t.r, r: t.r_futures })) });
+  }
+
   function statistik(trades, feld) {
     const f = feld || 'r';
     const w = (trades || []).map(t => t[f]).filter(v => typeof v === 'number' && isFinite(v));
@@ -136,7 +143,7 @@ const Kurzfrist = (() => {
       </ul>
       ${k && k.positionEur ? `<h4>So sähe der Test-Trade aus</h4>
         <p class="kf-s">Einstieg etwa ${usd(L.marke)}, Stop etwa ${usd(L.stop)} (${z(L.stopPct, 1)} % entfernt). Ab +1 R rückt der Stop auf den Einstieg und zieht dann nach. Nach spätestens 4 Tagen ist Schluss.</p>
-        <p class="kf-s">Bei ${z(opt.kapital, 0)} € Kapital und 1 % Risiko wären das rund ${z(k.positionEur, 0)} € Position ${k.geliehenEur > 0 ? `(${wort === 'Short' ? 'Coin geliehen' : 'Hebel ' + z(k.hebel, 1) + 'x'})` : 'ohne Hebel'}, Verlust am Stop etwa ${z(k.verlustStopEur, 2)} €. Davon gehen ${z(k.kostenAnteilR * 100, 0)} % allein für Gebühren und Slippage drauf (Bybit EU, 0,25 % je Seite).</p>` : ''}
+        <p class="kf-s">Bei ${z(opt.kapital, 0)} € Kapital und 1 % Risiko wären das rund ${z(k.positionEur, 0)} € Position ${k.geliehenEur > 0 ? `(${wort === 'Short' ? 'Coin geliehen' : 'Hebel ' + z(k.hebel, 1) + 'x'})` : 'ohne Hebel'}, Verlust am Stop etwa ${z(k.verlustStopEur, 2)} €. Davon gehen ${z(k.kostenAnteilR * 100, 0)} % allein für Gebühren und Slippage drauf (Kraken-Futures, 0,05 % je Seite).</p>` : ''}
       <p class="kf-l"><button type="button" data-kfchart="${L.coin}">Großen Chart öffnen</button></p></details>
     </div>`;
   }
@@ -203,6 +210,6 @@ const Kurzfrist = (() => {
       <p class="kf-s">${anzahl ? `${anzahl} Trade${anzahl > 1 ? 's' : ''} beendet, zusammen ${rText(summe)}. Tag antippen öffnet den Trade.` : 'In diesem Monat wurde kein Test-Trade beendet.'}</p>`;
   }
 
-  return { coinHtml, kalenderHtml, statistik, einordnung, tradeHtml, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, tagKey };
+  return { mitKraken, coinHtml, kalenderHtml, statistik, einordnung, tradeHtml, hoechstens, lageCoin, zusammen, kerzenSvg, wasPassiert, tagKey };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Kurzfrist;
