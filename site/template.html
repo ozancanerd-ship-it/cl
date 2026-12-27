@@ -2376,7 +2376,7 @@ function zeichneStatus(){
   const fehler = Object.keys(S.fehler||{}).length;
   let feedHtml = ''; try { feedHtml = aktivitaetsKasten(); aktivitaetsLeiste(); } catch(e){ console.error('[Feed]', e); }
   // Warnungen und das eigene Depot stehen ausserhalb des eingeklappten Teils.
-  $('marktwarnung').innerHTML = altersBanner() + stoerungsBanner();
+  $('marktwarnung').innerHTML = altersBanner();
   $('marktstatus').innerHTML = `
     ${feedHtml}
     <div class="status">
@@ -9361,7 +9361,7 @@ function zeichneAlarme(){
   const warten = tot ? [] : signale.filter(x=>x.stufe==='bald'||x.stufe==='beobachten');
   jetzt.forEach(benachrichtige);
 
-  let h = altersBanner() + stoerungsBanner() + sicherText(kaufAlarmLeiste) + sicherText(()=>einstiegsRangHtml(amEinstieg.concat(signale.filter(x=>x.stufe==='bald'&&!tot))));
+  let h = altersBanner() + sicherText(kaufAlarmLeiste) + sicherText(()=>einstiegsRangHtml(amEinstieg.concat(signale.filter(x=>x.stufe==='bald'&&!tot))));
   h += `<details class="mehr" style="margin-bottom:6px"><summary>Wie diese Seite funktioniert — Alarme = handeln, Markt = lesen</summary><div class="note-box" style="border-color:rgba(0,229,255,.28)">
     <span class="nt" style="color:var(--accent)">Hier wird gekauft</span>
     <p style="font-size:13.5px"><strong>Diese Seite ist die Handlungsliste.</strong> Was unter
@@ -9512,28 +9512,11 @@ function altersBanner(){
   </div>`;
 }
 
-/* Warum das ganz oben steht, in Rot, mit Schritten:
-   Am 11. September hat Ozan gemeldet, dass kein einziges Signal ankam. Das System
-   hatte an dem Tag durchgehend gearbeitet und Ereignisse erzeugt — sie hatten nur
-   keinen Weg auf sein Telefon, weil weder Web Push noch Telegram eingerichtet waren.
-   Diese Warnung stand bis dahin nur im CI-Protokoll, wo sie niemand liest.
-
-   Ein Ausfall, den man nicht sieht, ist schlimmer als einer, der kracht. */
-function stoerungsBanner(){
-  if (pushAn()) return '';
-  return `<div class="stoerung klapp"><h3>Auf diesem Gerät sind Meldungen noch aus</h3>
-    <p>Einschalten unter <strong>Mehr, Meldungen</strong>.</p></div>`;
-}
-
 /* ===================================================== ALARME BEI ZUER APP
    Web Push. Der Unterschied zur Browser-Benachrichtigung ist der entscheidende:
    eine Benachrichtigung kann die Seite nur ausloesen, solange sie offen ist. Web
    Push kommt vom Push-Dienst des Browserherstellers an den Service Worker — der
    laeuft auch dann, wenn die App laengst geschlossen ist.
-
-   Der Preis dafuer ist ein einmaliger Handgriff: das Abo dieses Geraets muss der
-   CI bekannt sein. Es gibt dafuer keinen Server, also wandert es einmal per
-   Kopieren-Einfuegen in ein GitHub-Secret. Danach nie wieder.
 
    Auf dem iPhone gilt zusaetzlich: Push funktioniert nur, wenn die Seite ueber
    „Zum Home-Bildschirm" installiert wurde. Steht so unten auch drin — daran
