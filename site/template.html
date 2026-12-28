@@ -9112,7 +9112,7 @@ let ehFinger = 0;
 $('echthandel').addEventListener('pointerdown', () => { ehFinger = Date.now(); });
 function zeichneEcht(sofort){
   const el = $('echthandel'); if (!sofort && (Date.now() - ehFinger < 1200 || el.querySelector('details[open]'))) return;
-  const alle = [KPS, KP3], neu = Echthandel.html({ ...EH, url: byGet(EH_URL), token: byGet(EH_TOKEN), reif: Uebung.kriterien(KP3, { kraken: !!(KR_STAND.konto && KR_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) }).slice(0, 7).every(k => k.ok) },
+  const alle = [KPS, KP3], neu = Echthandel.html({ ...EH, url: byGet(EH_URL), token: byGet(EH_TOKEN), schritt: byGet('echthandel_schritt'), reif: Uebung.kriterien(KP3, { kraken: !!(KR_STAND.konto && KR_STAND.konto.ok), testnetz: Testhandel.sauber(TH.stand) }).slice(0, 7).every(k => k.ok) },
     { offen: alle.flatMap(d => (d && d.offen) || []) }, Date.now());
   if (neu !== el._html){ el._html = neu; el.innerHTML = neu; }
 }
@@ -9128,6 +9128,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-eh]'); if (!b || EH.laedt) return;
   const was = b.dataset.eh, neu = () => zeichneEcht(true);
   if (was === 'token'){ if (byGet(EH_TOKEN) && !confirm('Neuen Code erzeugen? Der alte gilt dann nicht mehr, sobald du den neuen bei Cloudflare einträgst.')) return; EH.neuesToken = byToken(); bySet(EH_TOKEN, EH.neuesToken); return neu(); }
+  if (was === 'hin') return $('echthandel').scrollIntoView({ behavior: 'smooth' });
+  if (was === 'weiter' || was === 'zurueck'){ bySet('echthandel_schritt', String(Math.min(6, Math.max(1, (Number(byGet('echthandel_schritt')) || 1) + (was === 'weiter' ? 1 : -1))))); EH.fehler = ''; return neu(); }
   if (was === 'kopie'){ navigator.clipboard.writeText(EH.neuesToken).then(() => { b.textContent = 'Kopiert'; }, () => { b.textContent = 'Kopieren ging nicht'; }); return; }
   if (was === 'url'){ const v = prompt('Adresse von Cloudflare, sie endet auf workers.dev:', byGet(EH_URL)); if (v == null) return; const u = byAdresse(v);
     if (!u || u === byGet(TH_URL)){ EH.fehler = u ? 'Das ist die Adresse des Probelaufs. Echtgeld braucht einen eigenen Worker.' : 'Die Adresse muss auf workers.dev enden.'; return neu(); } bySet(EH_URL, u); EH.pruefung = EH.stand = null; return ehLauf(); }

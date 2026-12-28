@@ -251,7 +251,7 @@ const App = (() => {
       const l = U.kriterien(x.KP3, x.krit), n = l.filter(k => k.ok).length, fehlt = 30 - F.statistik((x.KP3 || {}).trades).n;
       h = `<div class="uh"><small>Bis zum ersten echten Trade</small><strong>${n} von ${l.length}</strong><span class="balken"><i style="width:${n / l.length * 100}%"></i></span></div>
         <ol class="st gr">${l.map(k => `<li class="${k.ok ? 'an' : ''}"><i>${k.ok ? icon('ok') : ''}</i><span>${k.t}</span><b>${k.w}</b></li>`).join('')}</ol>
-        ${x.krit.verbunden || x.krit.kraken ? '' : '<button type="button" class="kn" data-seite="19">Börse verbinden</button>'}
+        <button type="button" class="kn" data-eh="hin">Zum Kaufen mit echtem Geld</button>
         ${fehlt > 0 ? `<div class="ka3"><h2>Wann ist es so weit?</h2><p class="zb">Im Rückblick gab es rund 124 Trades im Jahr. Für die fehlenden ${fehlt} dauert es damit etwa bis <b>${new Date(x.jetzt + fehlt / 124 * 365.25 * 864e5).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', month: 'long', year: 'numeric' })}</b>.</p></div>` : ''}
         <p class="kl">Diese Punkte hast du vorher festgelegt, damit nicht das Bauchgefühl entscheidet. Auch wenn alle stehen, ist ein Gewinn nicht sicher.</p>`;
     }
