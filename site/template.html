@@ -10670,7 +10670,20 @@ function equityReihe(trades){
   return {pts, summe: s, maxdd, n: pts.length};
 }
 
+/* Hoechstens rund 240 Punkte: je Abschnitt Tief und Hoch, dazu Anfang und Ende. Mehr sieht auf dem Handy
+   niemand, und die Seite wird leichter. */
+function ausduennen(pts, key, hoechstens = 240){
+  if (pts.length <= hoechstens) return pts;
+  const n = Math.floor(hoechstens / 2) - 1, aus = [pts[0]], rest = pts.length - 2;
+  for (let b = 0; b < n; b++){
+    const von = 1 + Math.floor(b * rest / n), bis = 1 + Math.floor((b + 1) * rest / n); let lo = von, hi = von;
+    for (let i = von; i < bis; i++){ if (pts[i][key] < pts[lo][key]) lo = i; if (pts[i][key] > pts[hi][key]) hi = i; }
+    aus.push(...(lo === hi ? [pts[lo]] : [pts[Math.min(lo, hi)], pts[Math.max(lo, hi)]]));
+  }
+  return aus.concat(pts[pts.length - 1]);
+}
 function kurveSvg(pts, key, {farbe, flaeche = true, nullLinie = true, h = 150} = {}){
+  pts = ausduennen(pts, key);
   if (pts.length < 2) return '';
   const W = 600, pad = 4;
   const ys = pts.map(p => p[key]);
