@@ -178,6 +178,8 @@ def schritt(
                 tn = neu_n.get((t.einstieg_t, t.seite))
                 tf_ = neu_f.get((t.einstieg_t, t.seite))
                 stand["trades"].append(_trade_dict(t, tn.r if tn else float("nan"), tf_.r if tf_ else float("nan")))
+                nk = sofort.nachkauf_r(tf_, r15, KOSTEN_FUTURES) if tf_ else None
+                stand["trades"][-1]["r_nachkauf"] = None if nk is None else round(nk, 3)
         offen_alle.extend(offene)
         for td in stand["trades"]:
             if td["coin"] == coin:

@@ -115,6 +115,27 @@ def naechstes_fenster(t: int) -> int:
     return -(-t // H4) * H4
 
 
+def nachkauf_r(t: Trade, r15: Reihe, kosten: Kosten) -> float | None:
+    """Ergebnis desselben Trades, wenn bei +1 R noch einmal dieselbe Menge gekauft worden waere (V11).
+
+    Nur Mitrechnung: Einstieg, Stop und Ausstieg bleiben, wie sie waren. ``None``, wenn die 15M-Kerzen
+    nicht bis zum Einstieg zurueckreichen; geschaetzt wird nichts."""
+    if not len(r15.t) or int(r15.t[0]) > t.einstieg_t:
+        return None
+    einheit = abs(t.einstieg - t.stop)
+    ziel = t.einstieg + t.seite * einheit
+    m = np.flatnonzero((r15.t >= t.einstieg_t) & (r15.t < t.ausstieg_t))
+    da = [int(j) for j in m if (r15.h[j] >= ziel if t.seite == 1 else r15.l[j] <= ziel)]
+    if not da:
+        return t.r
+    o = float(r15.o[da[0]])
+    p = o if t.seite * (o - ziel) > 0 else ziel  # Kurssprung: der schlechtere Kurs
+    zins = (kosten.leih_pct_tag if t.seite == -1 else 0.0) + kosten.funding_pct_tag
+    tage = (t.ausstieg_t - int(r15.t[da[0]])) / H / 24
+    geld = t.seite * (t.ausstieg - p) - kosten.seite_pct / 100 * (p + t.ausstieg) - zins / 100 * p * tage
+    return float(t.r + geld / einheit)
+
+
 def verwalte(
     coin: str, sig: list[Signal], r15: Reihe, r4: Reihe, kosten: Kosten, von: int, bis: int,
     offene: list[dict[str, Any]] | None = None, wie_v3: bool = False,

@@ -6,7 +6,7 @@ import numpy as np
 
 from tests.unit.test_kurzfrist_paper import _aggregiert, _holer_fuer, _markt
 from trading_agent.kurzfrist import paper, sofort
-from trading_agent.kurzfrist.engine import H4, M15, Einstieg, H, Reihe, simuliere
+from trading_agent.kurzfrist.engine import H4, M15, Einstieg, H, Kosten, Reihe, Trade, simuliere
 
 B4 = Einstieg("E1", {"fenster": 12, "bestaetigung": True, "tagestrend": True})
 
@@ -123,3 +123,16 @@ def test_frisches_signal_bekommt_eine_eigene_datei(tmp_path) -> None:
     assert paper.einzeln_sichern({"offen": [o, {**o, "einstieg_t": jetzt - 10 * H}]}, jetzt, tmp_path) == ["1798390800000"]
     import json
     assert json.loads((tmp_path / "1798390800000.json").read_text())["offen"] == [o]
+
+
+def test_nachkauf_rechnet_wie_die_studie():
+    k15 = Kosten(0.10, 0.0, funding_pct_tag=0.03)
+    t = np.arange(8, dtype=np.int64) * M15
+    r = Reihe(t, np.array([100, 101, 104, 106, 107, 108, 107, 106.0]), np.array([101, 104, 105.5, 108, 109, 109, 108, 107.0]),
+              np.array([99, 100.5, 103, 105, 106, 106, 106, 105.0]), np.array([101, 104, 106, 107, 108, 107, 106, 106.0]), np.ones(8))
+    tr = Trade("ETH", 0, 1, 100.0, 95.0, 7 * M15, 106.0, "zeit", r=1.0)
+    erwartet = 1.0 + ((106 - 105) - 0.001 * (105 + 106) - 0.0003 * 105 * 5 * 0.25 / 24) / 5
+    assert abs(sofort.nachkauf_r(tr, r, k15) - erwartet) < 1e-9       # +1 R bei 105, erreicht in der dritten Kerze
+    nie = Trade("ETH", 0, 1, 100.0, 80.0, 7 * M15, 106.0, "zeit", r=0.3)
+    assert sofort.nachkauf_r(nie, r, k15) == 0.3
+    assert sofort.nachkauf_r(tr, Reihe(*(getattr(r, k)[2:] for k in "tohlcv")), k15) is None
