@@ -9203,7 +9203,7 @@ function apZustand(){
     coin: APP.coin, raum: APP.raum, tf: APP.tf, typ: APP.typ, teil: APP.teil, vteil: APP.vteil, monat: KF_MONAT, risiko: apRisiko(), ...kzStand(APP.coin, jetzt),
     by: { ...BY_STAND, url: byGet(BY_URL_KEY), token: byGet(BY_TOKEN_KEY), test: BY_STAND.pruefung || (byGet('bybit_test_ok') ? { ok: true, ort: byGet('bybit_test_ok') } : null) },
     kr: { ...KR_STAND, url: byGet(KR_URL), token: byGet(KR_TOKEN) },
-    push: pushAn(), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
+    push: pushAn(), pushFehlt: !pushAn() && (pushMoeglich() || /iPad|iPhone|iPod/.test(navigator.userAgent)), hell: document.documentElement.dataset.theme === 'light', nur: APP.nur && d ? d.pos.find(p => p.key === APP.nur) : null };
 }
 function apMarkt(){
   const kurse = (S && S.gleichlauf && S.gleichlauf.k) || {}, eigen = new Set();

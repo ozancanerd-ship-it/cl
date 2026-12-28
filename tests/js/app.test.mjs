@@ -133,3 +133,7 @@ test('Kraken verbinden: vier Schritte, Code nie sichtbar, Konto erst bei nur les
   const m = x({ kr: { konto: K }, depot: depot([pos()]) }); assert.match(A.start(m), /Kraken-Konto<\/small><b>1\.050,00 €/); assert.match(A.depot(m), /ohne Kurs/);
   for (const h of alle(m)) assert.doesNotMatch(h, /undefined|NaN|\[object|null|Infinity/);
 });
+
+test('Startseite: Hinweis auf Meldungen nur, solange sie auf diesem Geraet fehlen', () => {
+  assert.match(A.start(x({ pushFehlt: true })), /data-seite="15"[\s\S]*Meldungen einschalten/); assert.doesNotMatch(A.start(x({ pushFehlt: false })), /Meldungen einschalten/);
+});

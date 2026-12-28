@@ -115,6 +115,7 @@ const App = (() => {
     const s = F.statistik((x.KP3 || {}).trades), u = x.ueb, by = bybit(x), kr = krakenKonto(x);
     return `<div class="sp"><div class="haupt">${vermoegen(x)}</div><div class="neben">
       ${x.wartet ? '' : warnung(x)}${signalKarte(x)}
+      ${x.pushFehlt ? '<button type="button" class="ka2 breit" data-seite="15"><small>Auf diesem Gerät noch aus</small><b>Meldungen einschalten</b><span>Ein Signal gilt nur 30 Minuten. So verpasst du keins.</span></button>' : ''}
       ${abschnitt('Coins', `<div class="li">${Object.keys(COINS).map(c => coinZeile(x, c)).join('')}</div>`)}
       <div class="zwei"><button type="button" class="ka2" data-seite="6" data-teil="uebung"><small>Übungskonto</small><b>${eur(u.konto)}</b><span class="${farbe(u.konto - u.start)}">${u.konto === u.start ? 'Startkapital' : mit(u.konto - u.start, 2, ' €')}</span></button>
         <button type="button" class="ka2" data-seite="8"><small>Teststrategie</small><b class="${farbe(s.summe)}">${s.n ? mit(s.summe, 2, ' R') : '—'}</b><span>${s.n} von 30 Trades</span></button></div>
