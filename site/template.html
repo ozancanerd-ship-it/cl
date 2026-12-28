@@ -8525,7 +8525,7 @@ function erwartungsKasten(o){
 
 /* ============================================ TRADE-KALKULATION (16.12.)
 
-   Für jeden Coin-Trade über Bybit EU drei Stufen nebeneinander — Vorsichtig, Normal,
+   Für jeden Coin-Trade über Kraken-Futures drei Stufen nebeneinander — Vorsichtig, Normal,
    Aggressiv — mit dem echten Eurobetrag: Einsatz, Hebel, Liquidation, Verlust am Stop und
    Gewinn netto je Ziel. Die Rechnung steht in site/kalkulator.js (getestet) und ist
    dieselbe, die später die Ausführung benutzt.
@@ -8535,8 +8535,8 @@ function erwartungsKasten(o){
 const BYBIT_KAPITAL_KEY = 'bybit_kapital';
 const STUFEN_KEY = 'risiko_stufen';
 function bybitKapital(){
-  try { const v = parseFloat(localStorage.getItem(BYBIT_KAPITAL_KEY)); return v > 0 ? v : 311; }
-  catch(e){ return 311; }
+  try { const v = parseFloat(localStorage.getItem(BYBIT_KAPITAL_KEY)); return v > 0 ? v : 1000; }   // 28.12.: Ozan rechnet mit 1.000 €
+  catch(e){ return 1000; }
 }
 function stufenProzent(){
   try {
@@ -8556,7 +8556,7 @@ function kalkPaket(x){
   const stufen = Kalkulator.STUFEN.map((s, i) => Object.assign({}, s, {
     risikoPct: prozente[i],
     k: Kalkulator.rechne({ kapital, risikoPct: prozente[i], einstieg: w.einstieg, stop: w.stop,
-      richtung: x.lang ? 'long' : 'short', ziele: [w.tp1, w.tp2, w.tp3], haltedauerTage: tage }),
+      richtung: x.lang ? 'long' : 'short', ziele: [w.tp1, w.tp2, w.tp3], haltedauerTage: tage, annahmen: Kalkulator.KRAKEN }),
   }));
   const t = alarmTor(x);
   const art = (t && t.art) || {};
@@ -8575,18 +8575,18 @@ function kalkKasten(KB){
   const sp = KB.stufen;
   const zeile = (lab, f) => `<tr><th>${lab}</th>${sp.map(s => `<td class="${s.id===KB.vs.id?'vs':''}">${f(s.k, s)}</td>`).join('')}</tr>`;
   const zielZeilen = [0,1,2].filter(i => sp[0].k.ziele && sp[0].k.ziele[i]).map(i =>
-    zeile(`Gewinn netto ${sp[0].k.ziele[i].name}`, k => k.ziele && k.ziele[i]
+    zeile(`Gewinn Ziel ${i + 1}`, k => k.ziele && k.ziele[i]
       ? `<b class="${k.ziele[i].nettoEur>=0?'up':'dn'}">${k.ziele[i].nettoEur>=0?'+':''}${eur(k.ziele[i].nettoEur)}</b>` : '—')).join('');
   const liq = k => k.liquidationKurs == null ? 'keine'
     : `<span class="${k.liquidationUrteil==='weit'?'':'dn'}">${num(k.liquidationKurs, digits(k.liquidationKurs))} (${num(k.liquidationAbstandPct,1)} %)</span>`;
-  const tab = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="kalk">
-    <tr><th></th>${sp.map(s => `<td class="kopf ${s.id===KB.vs.id?'vs':''}">${esc(s.name)}<br><small>${num(s.risikoPct,1)} % Risiko</small>${s.id===KB.vs.id?'<br><small class="up">Vorschlag</small>':''}</td>`).join('')}</tr>
-    ${zeile('Einsatz (Position)', k => eur(k.positionEur))}
-    ${zeile('Hebel', k => k.geliehenEur > 0 ? `${num(k.hebel,1)}x` : 'ohne')}
+  const tab = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="kalk eng3">
+    <tr><th></th>${sp.map(s => `<td class="kopf ${s.id===KB.vs.id?'vs':''}">${esc(s.name)}<br><small>${num(s.risikoPct,1)} %</small></td>`).join('')}</tr>
+    ${zeile('Einsatz', k => eur(k.positionEur))}
+    ${zeile('Hebel', k => k.hebel > 1 ? `${num(k.hebel,1)}x` : 'ohne')}
     ${zeile('Liquidation', liq)}
-    ${zeile('Verlust am Stop', k => `<b class="dn">−${eur(k.verlustStopEur)}</b><br><small>${num(k.verlustStopPctKapital,1)} % vom Konto</small>`)}
+    ${zeile('Verlust am Stop', k => `<b class="dn">−${eur(k.verlustStopEur)}</b>`)}
     ${zielZeilen}
-    ${zeile('Kosten (Gebühren, Zins)', k => `${eur((k.ziele[0]||{}).kostenEur)}<br><small>${Math.round(k.kostenAnteilR*100)} % vom Risiko</small>`)}
+    ${zeile('Kosten', k => eur((k.ziele[0]||{}).kostenEur))}
     ${zeile('Handelbar', k => k.ok ? '<span class="up">ja</span>' : `<span class="dn">nein</span><br><small>${esc(k.fehler[0]||'')}</small>`)}
   </table></div>`;
   const punkte = (KB.t && KB.t.punkte) || [];
@@ -8603,24 +8603,24 @@ function kalkKasten(KB){
   const liste = (titel, a, kl) => a.length ? `<div class="fg"><b class="${kl}">${titel}</b><ul>${a.map(v => `<li>${esc(v)}</li>`).join('')}</ul></div>` : '';
   const A = w.annahmen;
   return `<div class="erw kalkbox">
-    <span class="nt">Trade-Kalkulation · Bybit EU · Konto ${num(KB.kapital,0)} € <button class="lnk" data-kapital>ändern</button></span>
+    <span class="nt">Was der Trade kostet und bringt, Kraken-Futures, Konto ${num(KB.kapital,0)} € <button class="lnk" data-kapital>ändern</button></span>
     ${tab}
     <p style="font-size:12px;color:var(--ink-2)">${KB.wahl.richtung==='short'
-      ? 'Short heißt bei Bybit EU: den Coin leihen und verkaufen, später günstiger zurückkaufen. Dafür fallen Leihzinsen an.'
-      : (KB.stufen.some(s=>s.k.geliehenEur>0) ? 'Wo ein Hebel steht, leiht Bybit dir den Rest (Spot-Margin) — dafür fallen Leihzinsen an.' : 'Alle Stufen passen ohne Leihen ins Konto — kein Hebel, keine Liquidation.')}</p>
+      ? 'Short heißt: Du verdienst, wenn der Kurs fällt. Bei Futures leihst du dafür nichts.'
+      : (KB.stufen.some(s=>s.k.hebel>1) ? 'Wo ein Hebel steht, ist die Position größer als dein Konto.' : 'Alle Positionen sind kleiner als dein Konto, also ohne Hebel.')}</p>
     <p><b>Vorschlag ${esc((sp.find(s=>s.id===KB.vs.id)||{}).name||'')}:</b> ${esc(KB.vs.grund)}
-      Du entscheidest — jede Stufe ist wählbar, solange sie handelbar ist.</p>
+      Du entscheidest.</p>
     ${w.teilverkauf?`<p><b>Ausstieg:</b> ${esc(w.teilverkauf.text)}</p>`:''}
     ${liste('Dafür', dafuer, 'up')}${liste('Dagegen', dagegen, 'dn')}
-    <p style="color:var(--ink-3);font-size:11px">Annahmen bis zur Bybit-Anbindung: Gebühr ${num(A.gebuehrPct,2)} % je Seite,
-      Slippage ${num(A.slippagePct,2)} %, Leihzins ${num(A.zinsPctTag,2)} % pro Tag, Haltedauer ${num(A.haltedauerTage,1)} Tage.
+    <p style="color:var(--ink-3);font-size:11px">Gerechnet mit Kraken-Futures: Gebühr ${num(A.gebuehrPct,2)} % je Seite,
+      Kursabweichung ${num(A.slippagePct,2)} %, Finanzierung ${num(A.zinsPctTag,2)} % pro Tag, Haltedauer ${num(A.haltedauerTage,1)} Tage.
       Liquidation ist geschätzt. Nichts davon ist sicher — der Verlust am Stop kann bei Kurssprüngen größer ausfallen.</p>
   </div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-kapital]');
   if (!b) return;
-  const v = prompt('Wie viel Geld liegt auf deinem Bybit-Konto (in €)?', String(bybitKapital()));
+  const v = prompt('Mit wie viel Geld soll die App rechnen (in €)?', String(bybitKapital()));
   if (v == null) return;
   const z = parseFloat(String(v).replace(',', '.'));
   if (!(z > 0)) return;

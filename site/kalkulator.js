@@ -34,12 +34,14 @@ const Kalkulator = (() => {
   /* Kraken-Futures, Privatkunde im EWR (gewaehlte Plattform seit 27.12.). Gebuehr laut Kraken
      0,05 % je Seite, dazu 0,05 % angenommene Abweichung und 0,03 % Finanzierung je Tag auf die ganze
      Position, long wie short, wie in der Studie V5. Nichts wird geliehen. Hebel hier hoechstens 3. */
-  const KRAKEN = { futures: true, gebuehrPct: 0.05, slippagePct: 0.05, zinsPctTag: 0.03, wartungsmarge: 0.05, maxHebel: 3 };
+  const KRAKEN = { futures: true, gebuehrPct: 0.05, slippagePct: 0.05, zinsPctTag: 0.03, wartungsmarge: 0.05, maxHebel: 3, minOrderEur: 1 };
 
+  /* Seit 28.12. hoechstens 2 %: Darueber halbiert sich das Konto im Rueckblick zu oft
+     (docs/RISIKO-VERGLEICH-2026-12-28.md). Dieselben Stufen wie im Uebungskonto. */
   const STUFEN = [
-    { id: 'vorsichtig', name: 'Vorsichtig', risikoPct: 1 },
-    { id: 'normal', name: 'Normal', risikoPct: 2 },
-    { id: 'aggressiv', name: 'Aggressiv', risikoPct: 4 },
+    { id: 'vorsichtig', name: 'Vorsichtig', risikoPct: 0.5 },
+    { id: 'normal', name: 'Normal', risikoPct: 1 },
+    { id: 'aggressiv', name: 'Aggressiv', risikoPct: 2 },
   ];
 
   const r2 = v => Math.round(v * 100) / 100;
@@ -117,8 +119,8 @@ const Kalkulator = (() => {
     if (ziele.length >= 2) {
       const halb = ziele[0].nettoEur / 2;
       teilverkauf = halb >= o.minTeilgewinnEur && notional / 2 >= o.minOrderEur
-        ? { ja: true, text: `Bei ${ziele[0].name} die Hälfte verkaufen (≈ ${r2(halb)} € netto), Rest mit Stop auf Einstand bis ${ziele[1].name}.` }
-        : { ja: false, text: `Kein Teilverkauf bei ${ziele[0].name} — die Hälfte brächte nur ≈ ${r2(halb)} € netto. Ganze Position bis ${ziele[1].name}, Stop bei ${ziele[0].name} auf Einstand.` };
+        ? { ja: true, text: `Bei Ziel 1 die Hälfte verkaufen (etwa ${r2(halb).toLocaleString('de-DE')} €), den Stop auf den Einstieg ziehen und den Rest bis Ziel 2 laufen lassen.` }
+        : { ja: false, text: `Bei Ziel 1 nichts verkaufen, die Hälfte brächte nur etwa ${r2(halb).toLocaleString('de-DE')} €. Dort den Stop auf den Einstieg ziehen und bis Ziel 2 laufen lassen.` };
     }
 
     const kostenAnteilR = (2 * einstiegKosten + zinsEur) / verlustStop;
@@ -164,7 +166,7 @@ const Kalkulator = (() => {
     // hoehere Stufe vorgeschlagen — Paper-Zahlen allein reichen nicht (Regime-Studie:
     // der Paper-Kandidat fiel auf sechs Jahren BTC/ETH/SOL durch).
     if (i.validiert === false) {
-      return { id: 'vorsichtig', grund: 'Noch kein Setup hat einen Langzeittest (2021–2026, nach Kosten) bestanden — deshalb nur die vorsichtige Stufe als Vorschlag.' };
+      return { id: 'vorsichtig', grund: 'Noch kein Setup hat einen Langzeittest (2021–2026, nach Kosten) bestanden. Deshalb nur die vorsichtige Stufe.' };
     }
     const top = ['A+', 'A'].includes(String(i.note || ''));
     if (top && (i.n || 0) >= 30 && (i.mittelR || 0) > 0.2) {

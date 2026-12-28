@@ -77,3 +77,9 @@ test('Kraken-Futures: nichts geliehen beim Short, Verlust am Stop bleibt im Risi
     assert.ok(Math.abs(r.verlustStopEur - 3.11) < 0.06, String(r.verlustStopEur)); assert.ok(Math.abs(r.zinsEur - r.positionEur * 0.0006) < 0.01);
   }
 });
+
+test('Stufen: hoechstens 2 %, wie im Uebungskonto', () => assert.deepEqual(K.STUFEN.map(s => s.risikoPct), [0.5, 1, 2]));
+test('1.000 € mit Kraken-Kosten: 1 % Risiko sind 10 € am Stop', () => {
+  const k = K.rechne({ kapital: 1000, risikoPct: 1, einstieg: 1600, stop: 1536, ziele: [1700], annahmen: K.KRAKEN });
+  assert.ok(k.ok); assert.ok(Math.abs(k.verlustStopEur - 10) < 0.3, String(k.verlustStopEur)); assert.equal(k.geliehenEur, 0); assert.ok(k.hebel < 1);
+});
