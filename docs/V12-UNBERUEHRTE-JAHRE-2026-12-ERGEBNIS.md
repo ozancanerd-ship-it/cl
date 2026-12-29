@@ -28,3 +28,6 @@ Die hohen Werte von 2018 bis 2020 sind keine Erwartung für heute. Für Euro-Rec
 
 ## Folge
 Echtgeld-Sperre und die 30 Test-Trades auf neuen Kursen bleiben. Der Nachkauf darf als Nächstes in den Probelauf (ohne Geld) eingebaut werden.
+
+## Nachtrag 29.12.2026: Nachkauf im Probelauf
+Eingebaut im Worker (nur Modus `kraken-trocken`), als eigene zweite Position mit eigenem Stop. Nur wenn Ozan ihn bei der jeweiligen Freigabe erlaubt, höchstens ein Versuch, nur zwischen +1 R und +1,25 R, nicht bei Not-Aus, Sperre oder erreichtem Verlustlimit. Im Echtgeld-Teil gesperrt. Unterschied zur Studie: Geprüft wird einmal je Minute am Mark-Kurs statt in der 15M-Kerze.

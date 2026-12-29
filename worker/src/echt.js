@@ -17,7 +17,7 @@
    Secrets: HANDEL_TOKEN, KRAKEN_FUTURES_KEY, KRAKEN_FUTURES_SECRET.
    Variablen: ECHTGELD (NEIN|TEST|JA), MAX_ORDER_USD, KAPITAL_USD. */
 import { COINS } from './handel.js';
-import { PF, authent, krakenClient } from './kraken.js';
+import { PF, authent, istEinstieg, krakenClient } from './kraken.js';
 import { anfrage, gleich, runde, speicher } from './handel-index.js';
 
 export const KRAKEN_ECHT = 'https://futures.kraken.com';
@@ -42,7 +42,8 @@ export async function schluesselRechte(env, fetcher) {
 export function echtClient(env, fetcher = fetch, opt) {
   const api = krakenClient(env, fetcher, opt, { url: KRAKEN_ECHT, key: env.KRAKEN_FUTURES_KEY, secret: env.KRAKEN_FUTURES_SECRET });
   return async (methode, pfad, d = {}) => {
-    if (pfad === '/v5/order/create' && /-E$/.test(d.orderLinkId)) {
+    if (pfad === '/v5/order/create' && istEinstieg(d.orderLinkId)) {
+      if (/-ZE$/.test(d.orderLinkId)) throw new Error('Nachkauf ist mit echtem Geld gesperrt');
       if (!scharf(env)) throw new Error('Echtgeld ist ausgeschaltet');
       const kurs = Number((await api('GET', '/v5/market/tickers', { symbol: d.symbol })).list[0].lastPrice), wert = Number(d.qty) * kurs;
       if (!(wert > 0 && wert <= maxUsd(env))) throw new Error(`Order über ${maxUsd(env)} $ ist gesperrt`);

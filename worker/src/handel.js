@@ -41,7 +41,7 @@ export function basis(env) {
 }
 
 /* Dieselbe Kennung fuer denselben Trade — ein zweiter Versuch kann keine zweite Order werden. */
-export const kennung = (s, art) => `kf-${s.coin}-${Number(s.einstieg_t).toString(36)}-${s.seite === 1 ? 'L' : 'S'}-${art}`;
+export const kennung = (s, art) => `kf-${s.coin}-${Number(s.einstieg_t).toString(36)}-${s.seite === 1 ? 'L' : 'S'}-${s.nk ? 'Z' : ''}${art}`;   // Z: Nachkauf, eigene Orders
 
 export const abrunden = (menge, schritt) => {
   const st = Number(schritt), d = (String(schritt).split('.')[1] || '').length;
@@ -64,7 +64,8 @@ export function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risiko
   if (Math.abs(kurs - s.einstieg) / abstand > G.maxAbweichungR) nein.push('Kurs ist zu weit vom Signal weggelaufen');
   const offen = z.offen || [];
   if (offen.some(o => o.coin === s.coin)) nein.push(`${s.coin} ist schon offen`);
-  if (offen.length >= G.maxOffen) nein.push(`Schon ${offen.length} Positionen offen`);
+  const haupt = offen.filter(o => !o.nk).length;                // ein Nachkauf gehoert zu seinem Trade
+  if (haupt >= G.maxOffen) nein.push(`Schon ${haupt} Positionen offen`);
   if ((z.tagPct || 0) <= -G.tagesverlustPct) nein.push('Tageslimit erreicht');
   if ((z.wochePct || 0) <= -G.wochenverlustPct) nein.push('Wochenlimit erreicht');
   const r = risikoPct == null ? G.risikoPct : Number(risikoPct);
@@ -205,7 +206,7 @@ export async function einsteigen(api, signal, plan, regel, opt = {}) {
   const menge = verfuegbar(o, signal.coin, plan.seite, regel.mengenSchritt);
   if (!(menge > 0)) { sag('nicht ausgefuehrt', { orderStatus: o.orderStatus }); return { status: ENDE.has(o.orderStatus) ? 'nicht_ausgefuehrt' : 'unklar', protokoll: log }; }
   const pos = { coin: signal.coin, symbol: plan.symbol, seite: plan.seite, einstieg_t: signal.einstieg_t, einstieg: Number(o.avgPrice),
-    menge, stop: signal.stop, stopNr: 0, leihen: plan.leihen, risikoPct: plan.risikoPct };
+    menge, stop: signal.stop, stopNr: 0, leihen: plan.leihen, risikoPct: plan.risikoPct, ...(signal.nk ? { nk: true } : {}) };
   sag('ausgefuehrt', { menge, kurs: pos.einstieg });
   for (let i = 0; i < 2; i++) {
     const sid = kennung(signal, 'S' + i);
@@ -250,10 +251,12 @@ export async function verwalten(api, pos, soll, regel, jetzt, opt = {}) {
 /* Haelt die Boerse, was wir glauben? Fehlt Bestand, gibt es keine neuen Orders. */
 export function abgleich(positionen, coins) {
   const fehler = [];
-  for (const p of positionen) {
+  const soll = new Map();                                       // Trade und Nachkauf zusammen
+  for (const p of positionen) { const k = `${p.coin}:${p.seite}`, q = soll.get(k) || { coin: p.coin, seite: p.seite, menge: 0 }; q.menge += p.menge; soll.set(k, q); }
+  for (const p of soll.values()) {
     const c = (coins || []).find(x => x.coin === p.coin) || {};
     const ist = p.seite === 1 ? Number(c.walletBalance || 0) : Number(c.borrowAmount || 0);
-    if (ist < p.menge * 0.99) fehler.push(`${p.coin}: erwartet ${p.menge}, an der Boerse ${ist}`);
+    if (ist < p.menge * 0.99) fehler.push(`${p.coin}: erwartet ${Number(p.menge.toFixed(8))}, an der Boerse ${ist}`);
   }
   return { ok: fehler.length === 0, fehler };
 }

@@ -1,5 +1,5 @@
 /* trading-kraken-echt Worker — ECHTES GELD, gesperrt bis ECHTGELD=JA.
-   Erzeugt aus worker/src (Pruefsumme d433a1ccce263ab9). Nicht hier aendern. */
+   Erzeugt aus worker/src (Pruefsumme 2d54891d95a4cd30). Nicht hier aendern. */
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function signiere(secret, ts, key, recv, payload) {
@@ -65,7 +65,7 @@ function basis(env) {
 }
 
 /* Dieselbe Kennung fuer denselben Trade — ein zweiter Versuch kann keine zweite Order werden. */
-const kennung = (s, art) => `kf-${s.coin}-${Number(s.einstieg_t).toString(36)}-${s.seite === 1 ? 'L' : 'S'}-${art}`;
+const kennung = (s, art) => `kf-${s.coin}-${Number(s.einstieg_t).toString(36)}-${s.seite === 1 ? 'L' : 'S'}-${s.nk ? 'Z' : ''}${art}`;   // Z: Nachkauf, eigene Orders
 
 const abrunden = (menge, schritt) => {
   const st = Number(schritt), d = (String(schritt).split('.')[1] || '').length;
@@ -88,7 +88,8 @@ function planen({ signal: s, kurs, kapital, regel, jetzt, zustand, risikoPct, gr
   if (Math.abs(kurs - s.einstieg) / abstand > G.maxAbweichungR) nein.push('Kurs ist zu weit vom Signal weggelaufen');
   const offen = z.offen || [];
   if (offen.some(o => o.coin === s.coin)) nein.push(`${s.coin} ist schon offen`);
-  if (offen.length >= G.maxOffen) nein.push(`Schon ${offen.length} Positionen offen`);
+  const haupt = offen.filter(o => !o.nk).length;                // ein Nachkauf gehoert zu seinem Trade
+  if (haupt >= G.maxOffen) nein.push(`Schon ${haupt} Positionen offen`);
   if ((z.tagPct || 0) <= -G.tagesverlustPct) nein.push('Tageslimit erreicht');
   if ((z.wochePct || 0) <= -G.wochenverlustPct) nein.push('Wochenlimit erreicht');
   const r = risikoPct == null ? G.risikoPct : Number(risikoPct);
@@ -229,7 +230,7 @@ async function einsteigen(api, signal, plan, regel, opt = {}) {
   const menge = verfuegbar(o, signal.coin, plan.seite, regel.mengenSchritt);
   if (!(menge > 0)) { sag('nicht ausgefuehrt', { orderStatus: o.orderStatus }); return { status: ENDE.has(o.orderStatus) ? 'nicht_ausgefuehrt' : 'unklar', protokoll: log }; }
   const pos = { coin: signal.coin, symbol: plan.symbol, seite: plan.seite, einstieg_t: signal.einstieg_t, einstieg: Number(o.avgPrice),
-    menge, stop: signal.stop, stopNr: 0, leihen: plan.leihen, risikoPct: plan.risikoPct };
+    menge, stop: signal.stop, stopNr: 0, leihen: plan.leihen, risikoPct: plan.risikoPct, ...(signal.nk ? { nk: true } : {}) };
   sag('ausgefuehrt', { menge, kurs: pos.einstieg });
   for (let i = 0; i < 2; i++) {
     const sid = kennung(signal, 'S' + i);
@@ -274,10 +275,12 @@ async function verwalten(api, pos, soll, regel, jetzt, opt = {}) {
 /* Haelt die Boerse, was wir glauben? Fehlt Bestand, gibt es keine neuen Orders. */
 function abgleich(positionen, coins) {
   const fehler = [];
-  for (const p of positionen) {
+  const soll = new Map();                                       // Trade und Nachkauf zusammen
+  for (const p of positionen) { const k = `${p.coin}:${p.seite}`, q = soll.get(k) || { coin: p.coin, seite: p.seite, menge: 0 }; q.menge += p.menge; soll.set(k, q); }
+  for (const p of soll.values()) {
     const c = (coins || []).find(x => x.coin === p.coin) || {};
     const ist = p.seite === 1 ? Number(c.walletBalance || 0) : Number(c.borrowAmount || 0);
-    if (ist < p.menge * 0.99) fehler.push(`${p.coin}: erwartet ${p.menge}, an der Boerse ${ist}`);
+    if (ist < p.menge * 0.99) fehler.push(`${p.coin}: erwartet ${Number(p.menge.toFixed(8))}, an der Boerse ${ist}`);
   }
   return { ok: fehler.length === 0, fehler };
 }
@@ -310,8 +313,10 @@ async function authent(secret, parameter, pfad) {
 
 /* Die Order, wie Kraken sie bekommt. Demo und Trockenlauf bauen sie hier gemeinsam.
    Alles ausser dem Einstieg darf nur verkleinern: So kann ein Ausstieg nie eine Gegenposition eroeffnen. */
+/* Einstieg oder Nachkauf (Z). Alles andere darf eine Position nur verkleinern. */
+const istEinstieg = id => /-Z?E$/.test(String(id));
 const auftrag = (d, sym) => ({ orderType: d.orderFilter === 'StopOrder' ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: d.orderLinkId,
-  ...(d.orderFilter === 'StopOrder' ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: /-E$/.test(d.orderLinkId) ? 'false' : 'true' });
+  ...(d.orderFilter === 'StopOrder' ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: istEinstieg(d.orderLinkId) ? 'false' : 'true' });
 
 /* ``ziel`` nennt Boerse und Schluessel. Ohne Angabe immer die Demo; das echte Ziel kennt nur echt.js. */
 function krakenClient(env, fetcher = fetch, opt, ziel = { url: KRAKEN_DEMO, key: env.TEST_API_KEY, secret: env.TEST_API_SECRET }) {
@@ -348,7 +353,7 @@ function krakenClient(env, fetcher = fetch, opt, ziel = { url: KRAKEN_DEMO, key:
   }
 
   async function order(d) {
-    const sym = symbol(d.symbol), id = d.orderLinkId, stop = d.orderFilter === 'StopOrder', einstieg = /-E$/.test(id);
+    const sym = symbol(d.symbol), id = d.orderLinkId, stop = d.orderFilter === 'StopOrder', einstieg = istEinstieg(id);
     const j = await rufe('POST', 'sendorder', auftrag(d, sym));
     const s = j.sendStatus || {};
     if (['placed', 'partiallyFilled', 'filled'].includes(s.status)) {
@@ -668,6 +673,12 @@ function speicher(db) {
   };
 }
 
+/* Nachkauf im Gewinn (V11/V12): bei +1 R dieselbe Menge noch einmal, Stop fuer beide am ersten Einstieg.
+   Nur im Trockenlauf und nur, wenn Ozan ihn bei DIESER Freigabe erlaubt hat. Zu weit weggelaufen
+   (mehr als 1,25 R) heisst: kein Nachkauf, der Verlust am Stop waere groesser als zugesagt. */
+const NACHKAUF = Object.freeze({ modus: 'kraken-trocken', abR: 1, bisR: 1.25 });
+const nachkaufFrei = env => env.HANDEL_MODUS === NACHKAUF.modus;
+
 const schluessel = s => `${s.coin}:${s.einstieg_t}:${s.seite}`;
 const kursVon = async (api, symbol) => { const r = await api('GET', '/v5/market/tickers', { category: 'spot', symbol }); return Number(r.list && r.list[0] && r.list[0].lastPrice); };
 const wallet = async api => { const r = await api('GET', '/v5/account/wallet-balance', { accountType: 'UNIFIED' }); return (r.list && r.list[0]) || {}; };
@@ -695,6 +706,7 @@ async function zustand(sp, jetzt) {
 }
 
 async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(), opt }) {
+  if (body.nachkauf && !nachkaufFrei(env)) return { ok: false, gruende: ['Nachkauf geht nur im Probelauf'] };
   const key = String(body.key), s0 = await einzeln(fetcher, key).catch(() => null) || ((await paper(fetcher)).offen || []).find(o => schluessel(o) === key);
   if (!s0) return { ok: false, gruende: ['Dieses Signal gibt es nicht (mehr)'] };
   if (!COINS[s0.coin]) return { ok: false, gruende: ['Coin nicht erlaubt'] };
@@ -703,7 +715,7 @@ async function freigeben(env, body, { sp, api, fetcher, jetzt = Date.now(), opt 
   // Demo und Trockenlauf haben echte Kurse, da bleibt alles wie gemeldet.
   const faktor = !ECHTE_KURSE.has(env.HANDEL_MODUS) ? kurs / s0.einstieg : 1;
   const s = { coin: s0.coin, seite: s0.seite, einstieg_t: s0.einstieg_t, einstieg: s0.einstieg * faktor, stop: s0.stop * faktor };
-  return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct }, { sp, api, jetzt, opt });
+  return ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct: body.risikoPct, mehr: body.nachkauf === true ? { nachkauf: 'erlaubt', marke: { einstieg: s.einstieg, stop: s.stop } } : undefined }, { sp, api, jetzt, opt });
 }
 
 async function probe(env, body, { sp, api, jetzt = Date.now(), opt, probeUsd }) {
@@ -717,19 +729,49 @@ async function probe(env, body, { sp, api, jetzt = Date.now(), opt, probeUsd }) 
 async function ausfuehren(env, s, { kurs, regel, w, faktor, risikoPct, mehr }, { sp, api, jetzt, opt }) {
   const key = schluessel(s), symbol = COINS[s.coin];
   const kapital = Math.min(Number(w.totalEquity) || 0, Number(env.KAPITAL_USD) || 330);
-  const plan = planen({ signal: s, kurs, kapital, regel, jetzt, zustand: await zustand(sp, jetzt), risikoPct });
+  const plan = planen({ signal: s, kurs, kapital, regel, jetzt, zustand: await zustand(sp, jetzt), risikoPct,
+    grenzen: mehr && mehr.nachkauf ? { maxHebel: GRENZEN.maxHebel / 2 } : undefined });   // Platz fuer die zweite Haelfte
   if (!plan.ok) return { ok: false, gruende: plan.gruende };
   // Vormerken, bevor etwas gesendet wird: Bricht der Worker mitten im Einstieg ab, findet der
   // Zeitplan den Trade und raeumt auf. Ein zweiter Klick scheitert hier.
   const k = 'pos:' + key;
   if (!await sp.neu(k, { ...s, ...mehr, symbol, key, faktor, regel, kapital, status: 'beginnt', seit: jetzt })) return { ok: false, gruende: ['Schon freigegeben'] };
-  const e = await einsteigen(api, s, plan, regel, opt);
-  await sp.schreibe('log:' + jetzt + ':' + s.coin, { key, status: e.status, protokoll: e.protokoll });
-  if (e.position) await sp.schreibe(k, { ...e.position, ...mehr, key, faktor, regel, kapital, status: e.status });
+  return eintragen(k, s, await einsteigen(api, s, plan, regel, opt), { ...mehr, key, faktor, regel, kapital }, { sp, jetzt });
+}
+
+async function eintragen(k, s, e, mehr, { sp, jetzt }) {
+  await sp.schreibe('log:' + jetzt + ':' + s.coin + (s.nk ? ':Z' : ''), { key: mehr.key, status: e.status, protokoll: e.protokoll });
+  if (e.position) await sp.schreibe(k, { ...e.position, ...mehr, status: e.status });
   else if (e.status === 'unklar') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Einstieg ungeklaert`] });
   else await sp.loesche(k);
   if (e.status === 'gefahr') await sp.schreibe('abweichung', { an: true, fehler: [`${s.coin}: Position ohne bestaetigten Stop`] });
   return { ok: e.status === 'offen', status: e.status, protokoll: e.protokoll };
+}
+
+async function nachkaufen(env, pos, z, { sp, api, jetzt, opt }) {
+  if (pos.nachkauf !== 'erlaubt' || !nachkaufFrei(env) || z.notaus || z.abweichung || z.tagPct <= -GRENZEN.tagesverlustPct || z.wochePct <= -GRENZEN.wochenverlustPct) return null;
+  const m = pos.marke, einheit = Math.abs(m.einstieg - m.stop), kurs = await kursVon(api, pos.symbol), r = pos.seite * (kurs - m.einstieg) / einheit;
+  if (!(r >= NACHKAUF.abR)) return null;
+  const k = 'pos:' + pos.key, merke = async (nachkauf, mehr) => { const p = await sp.lese(k); if (p) await sp.schreibe(k, { ...p, ...mehr, nachkauf }); };
+  if (r > NACHKAUF.bisR) { await merke('verpasst'); return null; }
+  // Zuerst den ersten Teil absichern, dann nachkaufen. Umgekehrt laege kurz das doppelte Risiko offen.
+  const v = await verwalten(api, pos, { stop: m.einstieg }, pos.regel, jetzt, opt);
+  if (v.status !== 'offen') return null;                          // Stop gerade ausgeloest, die naechste Runde bucht ihn
+  // Vor dem Senden vermerken: Es gibt hoechstens einen Versuch, auch nach einem Abbruch.
+  await merke('versucht', { stop: v.position.stop });
+  const s = { coin: pos.coin, seite: pos.seite, einstieg_t: pos.einstieg_t, einstieg: kurs, stop: m.einstieg, nk: true };
+  const plan = { ok: true, symbol: pos.symbol, seite: pos.seite, menge: pos.menge, leihen: pos.leihen, risikoPct: 0 };
+  const mehr = { key: pos.key + ':Z', basisKey: pos.key, faktor: pos.faktor, regel: pos.regel, kapital: pos.kapital, nk: true };
+  if (!await sp.neu('pos:' + mehr.key, { ...s, ...mehr, symbol: pos.symbol, plan, status: 'beginnt', seit: jetzt })) return null;
+  return eintragen('pos:' + mehr.key, s, await einsteigen(api, s, plan, pos.regel, opt), mehr, { sp, jetzt });
+}
+
+/* Abbruch mitten im Nachkauf. Kam die Order an, wird der Stop nachgeholt; kam sie nicht an, wird sie
+   nicht mehr gesendet. */
+async function nachkaufRetten(pos, { sp, api, jetzt, opt }) {
+  const k = 'pos:' + pos.key, s = { coin: pos.coin, seite: pos.seite, einstieg_t: pos.einstieg_t, einstieg: pos.einstieg, stop: pos.stop, nk: true };
+  if (!await sucheOrder(api, pos.symbol, kennung(s, 'E'))) { await sp.loesche(k); return { status: 'nicht_ausgefuehrt' }; }
+  return eintragen(k, s, await einsteigen(api, s, pos.plan, pos.regel, opt), { key: pos.key, basisKey: pos.basisKey, faktor: pos.faktor, regel: pos.regel, kapital: pos.kapital, nk: true }, { sp, jetzt });
 }
 
 /* Jede Minute: Positionen an die Engine angleichen und den Bestand pruefen. */
@@ -743,9 +785,10 @@ async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) {
     try {
       if (pos.status === 'beginnt') {
         if (jetzt - pos.seit < 3 * 60000) continue;               // die Freigabe laeuft vielleicht noch
+        if (pos.nk) { const n = await nachkaufRetten(pos, { sp, api, jetzt, opt }); if (n.status === 'gefahr' || n.status === 'unklar') fehler.push(`${pos.coin}: Nachkauf ungeklaert`); continue; }
         fehler.push(`${pos.coin}: Einstieg wurde unterbrochen, bitte an der Boerse nachsehen`); continue;
       }
-      const o = p && (p.offen || []).find(x => schluessel(x) === pos.key), t = p && (p.trades || []).find(x => schluessel(x) === pos.key);
+      const sk = pos.basisKey || pos.key, o = p && (p.offen || []).find(x => schluessel(x) === sk), t = p && (p.trades || []).find(x => schluessel(x) === sk);
       const alter = jetzt - pos.einstieg_t;
       const soll = pos.probe ? { beendet: alter >= PROBE.dauerMs, stop: alter >= PROBE.engerNachMs ? pos.einstieg * (1 - pos.seite * PROBE.engerPct / 100) : null }
         : { beendet: !!t, stop: o ? o.stop * pos.faktor : null };
@@ -757,7 +800,9 @@ async function runde(env, { sp, api, fetcher, jetzt = Date.now(), opt }) {
         await sp.loesche(k);
       } else {
         if (v.status === 'gefahr') fehler.push(`${pos.coin}: liess sich nicht schliessen (${v.grund})`);
-        await sp.schreibe(k, { ...(v.position || pos), status: v.status, hinweis: v.hinweis });
+        const neu = { ...(v.position || pos), status: v.status, hinweis: v.hinweis };
+        await sp.schreibe(k, neu);
+        if (neu.nachkauf === 'erlaubt' && v.status === 'offen' && !soll.beendet) { const n = await nachkaufen(env, neu, z, { sp, api, jetzt, opt }); if (n && (n.status === 'gefahr' || n.status === 'unklar')) fehler.push(`${pos.coin}: Nachkauf ungeklaert`); }
       }
     } catch (e) { fehler.push(`${pos.coin}: ${e.message}`); }
   }
@@ -846,7 +891,8 @@ async function schluesselRechte(env, fetcher) {
 function echtClient(env, fetcher = fetch, opt) {
   const api = krakenClient(env, fetcher, opt, { url: KRAKEN_ECHT, key: env.KRAKEN_FUTURES_KEY, secret: env.KRAKEN_FUTURES_SECRET });
   return async (methode, pfad, d = {}) => {
-    if (pfad === '/v5/order/create' && /-E$/.test(d.orderLinkId)) {
+    if (pfad === '/v5/order/create' && istEinstieg(d.orderLinkId)) {
+      if (/-ZE$/.test(d.orderLinkId)) throw new Error('Nachkauf ist mit echtem Geld gesperrt');
       if (!scharf(env)) throw new Error('Echtgeld ist ausgeschaltet');
       const kurs = Number((await api('GET', '/v5/market/tickers', { symbol: d.symbol })).list[0].lastPrice), wert = Number(d.qty) * kurs;
       if (!(wert > 0 && wert <= maxUsd(env))) throw new Error(`Order über ${maxUsd(env)} $ ist gesperrt`);

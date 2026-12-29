@@ -92,3 +92,8 @@ test('Auslieferung: laedt, Schalter steht auf NEIN, Test-Worker kennen den echte
   assert.equal(JSON.parse(q('einrichten/kraken-echt/wrangler.json')).vars.ECHTGELD, 'NEIN');
   assert.doesNotMatch(q('dist/worker-test.js'), /KRAKEN_ECHT|KRAKEN_FUTURES_KEY/); assert.doesNotMatch(q('dist/worker-echt.js'), /withdrawal|\/transfer/i);
 });
+
+test('Nachkauf ist mit echtem Geld gesperrt: am Client und an der Freigabe', async () => {
+  const w = kraken(), api = echtClient(ENV, w.f, OPT); await assert.rejects(() => api('POST', '/v5/order/create', { symbol: 'ETHUSDT', side: 'Buy', qty: '0.005', orderLinkId: 'kf-ETH-1-L-ZE' }), /Nachkauf/);
+  const s = sig(), w2 = kraken({ signal: s }); assert.equal((await frag(w2, '/freigabe', { key: KEY(s), risikoPct: 0.5, echt: true, nachkauf: true })).ok, false); assert.equal(w.orders.length + w2.orders.length, 0);
+});

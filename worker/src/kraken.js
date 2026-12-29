@@ -27,8 +27,10 @@ export async function authent(secret, parameter, pfad) {
 
 /* Die Order, wie Kraken sie bekommt. Demo und Trockenlauf bauen sie hier gemeinsam.
    Alles ausser dem Einstieg darf nur verkleinern: So kann ein Ausstieg nie eine Gegenposition eroeffnen. */
+/* Einstieg oder Nachkauf (Z). Alles andere darf eine Position nur verkleinern. */
+export const istEinstieg = id => /-Z?E$/.test(String(id));
 export const auftrag = (d, sym) => ({ orderType: d.orderFilter === 'StopOrder' ? 'stp' : 'mkt', symbol: sym, side: d.side.toLowerCase(), size: d.qty, cliOrdId: d.orderLinkId,
-  ...(d.orderFilter === 'StopOrder' ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: /-E$/.test(d.orderLinkId) ? 'false' : 'true' });
+  ...(d.orderFilter === 'StopOrder' ? { stopPrice: d.triggerPrice, triggerSignal: 'mark' } : {}), reduceOnly: istEinstieg(d.orderLinkId) ? 'false' : 'true' });
 
 /* ``ziel`` nennt Boerse und Schluessel. Ohne Angabe immer die Demo; das echte Ziel kennt nur echt.js. */
 export function krakenClient(env, fetcher = fetch, opt, ziel = { url: KRAKEN_DEMO, key: env.TEST_API_KEY, secret: env.TEST_API_SECRET }) {
@@ -65,7 +67,7 @@ export function krakenClient(env, fetcher = fetch, opt, ziel = { url: KRAKEN_DEM
   }
 
   async function order(d) {
-    const sym = symbol(d.symbol), id = d.orderLinkId, stop = d.orderFilter === 'StopOrder', einstieg = /-E$/.test(id);
+    const sym = symbol(d.symbol), id = d.orderLinkId, stop = d.orderFilter === 'StopOrder', einstieg = istEinstieg(id);
     const j = await rufe('POST', 'sendorder', auftrag(d, sym));
     const s = j.sendStatus || {};
     if (['placed', 'partiallyFilled', 'filled'].includes(s.status)) {

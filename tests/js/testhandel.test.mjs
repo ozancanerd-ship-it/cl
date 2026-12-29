@@ -35,3 +35,13 @@ test('Position ohne Signal: Hinweis nur, wenn die Daten geladen sind, sie aelter
   assert.doesNotMatch(h({ stand: st({ offen: [pos] }) }, { geladen: true, offen: [], trades: [] }, T + 3600e3), /Signal weg/);
   assert.doesNotMatch(h({ stand: st({ offen: [{ ...pos, probe: true }] }) }, { geladen: true, offen: [], trades: [] }, t), /Signal weg/);
 });
+
+test('Nachkauf: Schalter nur im Probelauf, aus ist Vorgabe, zaehlt nicht als eigener Trade', async () => {
+  const { createRequire } = await import('node:module'), V = createRequire(import.meta.url)('../../site/testhandel.js');
+  const t = 1.8e12, o = { coin: 'ETH', einstieg_t: t - 6e4, seite: 1, einstieg: 1600, stop: 1550 }, p = { geladen: true, offen: [o], trades: [] };
+  const h = (modus, nachkauf, offen = [], fertig = []) => V.html({ url: 'u', token: 't', nachkauf, stand: { ok: true, modus, offen, fertig } }, p, t);
+  assert.match(h('kraken-trocken'), /aria-pressed="false">Nachkauf erlauben/); assert.match(h('kraken-trocken', true), /1,4-mal/); assert.doesNotMatch(h('testnet', true), /data-th="nachkauf"/);
+  const f = { ...o, grund: 'stop', zuKurs: 1610, zuT: t, usd: 1 }; assert.equal(V.sauber({ fertig: [f, { ...f, nk: true }] }), 1);
+  const alt = { ...o, einstieg_t: t - 9e6 }, nk = { ...alt, nk: true, status: 'offen', key: V.key(alt) + ':Z', basisKey: V.key(alt) };
+  assert.doesNotMatch(V.html({ url: 'u', token: 't', stand: { ok: true, modus: 'kraken-trocken', offen: [nk], fertig: [] } }, { geladen: true, offen: [alt], trades: [] }, t), /Signal weg/);
+});
