@@ -50,7 +50,6 @@
     "setup:APTUSD:B:short": "2026-12-29T20:51:07.149930+00:00",
     "setup:APTUSD:B_PLUS:short": "2026-12-29T20:09:51.394635+00:00",
     "setup:APTUSDT:B:short": "2026-12-28T06:53:34.441431+00:00",
-    "setup:ASTERUSD:B:short": "2026-12-28T05:40:15.023180+00:00",
     "setup:ASTERUSDT:B:short": "2026-12-28T06:53:34.441431+00:00",
     "setup:AUTUSD:A_MINUS:short": "2026-12-29T19:45:52.567816+00:00",
     "setup:AUTUSD:B:short": "2026-12-29T12:57:47.313861+00:00",
@@ -82,6 +81,7 @@
     "setup:DOGEUSD:B_PLUS:short": "2026-12-30T04:13:45.811554+00:00",
     "setup:DOGEUSDT:B_PLUS:short": "2026-12-30T04:53:47.836416+00:00",
     "setup:DRVUSD:B_PLUS:long": "2026-12-28T22:35:57.407669+00:00",
+    "setup:ENSOUSD:B:long": "2026-12-30T05:45:15.257219+00:00",
     "setup:ETCUSD:B_PLUS:short": "2026-12-28T07:04:00.653210+00:00",
     "setup:ETHUSD:B_PLUS:long": "2026-12-28T23:28:53.882913+00:00",
     "setup:FILUSD:B:long": "2026-12-29T07:49:34.246681+00:00",
@@ -125,7 +125,7 @@
     "setup:OPENUSD:B_PLUS:long": "2026-12-29T04:27:41.175303+00:00",
     "setup:PAXGUSD:A_MINUS:short": "2026-12-29T18:06:59.617930+00:00",
     "setup:PAXGUSD:B:short": "2026-12-29T14:43:09.912295+00:00",
-    "setup:PAXGUSD:B_PLUS:short": "2026-12-29T15:38:15.294083+00:00",
+    "setup:PAXGUSD:B_PLUS:short": "2026-12-30T05:45:15.257219+00:00",
     "setup:PENDLEUSD:B_PLUS:short": "2026-12-29T19:52:24.399906+00:00",
     "setup:PEP:B_PLUS:long": "2026-12-29T19:08:24.439953+00:00",
     "setup:PG:B:long": "2026-12-28T17:06:40.434092+00:00",
@@ -328,7 +328,7 @@
     },
     "AKTUSD": {
       "richtung": "short",
-      "score": 49.8,
+      "score": 47.6,
       "urteil": "WATCH"
     },
     "ALGOUSD": {
@@ -343,7 +343,7 @@
     },
     "AMAUSD": {
       "richtung": "short",
-      "score": 60.5,
+      "score": 63.3,
       "urteil": "WATCH"
     },
     "AMD": {
@@ -373,7 +373,7 @@
     },
     "ARBUSD": {
       "richtung": "short",
-      "score": 43.2,
+      "score": 46.9,
       "urteil": "WATCH"
     },
     "ARM": {
@@ -394,7 +394,7 @@
     "AUTUSD": {
       "richtung": "short",
       "score": 69.9,
-      "urteil": "WATCH"
+      "urteil": "B_PLUS"
     },
     "AVAXUSD": {
       "richtung": "short",
@@ -599,7 +599,7 @@
     "ENSOUSD": {
       "richtung": "long",
       "score": 36.3,
-      "urteil": "WATCH"
+      "urteil": "B"
     },
     "EOG": {
       "richtung": "long",
@@ -628,7 +628,7 @@
     },
     "FETUSD": {
       "richtung": "short",
-      "score": 27.8,
+      "score": 26.2,
       "urteil": "NO_TRADE"
     },
     "FHEUSD": {
@@ -778,12 +778,12 @@
     },
     "KMNOUSD": {
       "richtung": "short",
-      "score": 29.5,
+      "score": 27.7,
       "urteil": "NO_TRADE"
     },
     "KNTQUSD": {
       "richtung": "short",
-      "score": 52.2,
+      "score": 50.0,
       "urteil": "WATCH"
     },
     "KO": {
@@ -833,7 +833,7 @@
     },
     "LUNAUSD": {
       "richtung": "short",
-      "score": 36.9,
+      "score": 38.5,
       "urteil": "WATCH"
     },
     "MA": {
@@ -953,7 +953,7 @@
     },
     "ONDOUSD": {
       "richtung": "short",
-      "score": 54.4,
+      "score": 54.6,
       "urteil": "WATCH"
     },
     "OPUSD": {
@@ -974,11 +974,11 @@
     "PAXGUSD": {
       "richtung": "short",
       "score": 69.8,
-      "urteil": "B"
+      "urteil": "B_PLUS"
     },
     "PENGUUSD": {
       "richtung": "long",
-      "score": 34.4,
+      "score": 28.5,
       "urteil": "NO_TRADE"
     },
     "PEP": {
@@ -988,7 +988,7 @@
     },
     "PEPEUSD": {
       "richtung": "short",
-      "score": 39.1,
+      "score": 47.0,
       "urteil": "WATCH"
     },
     "PFE": {
@@ -1058,7 +1058,7 @@
     },
     "RAYUSD": {
       "richtung": "long",
-      "score": 31.6,
+      "score": 31.4,
       "urteil": "WATCH"
     },
     "RENDERUSD": {
@@ -1068,7 +1068,7 @@
     },
     "RIVERUSD": {
       "richtung": "long",
-      "score": 49.8,
+      "score": 31.8,
       "urteil": "WATCH"
     },
     "RTX": {
@@ -1077,9 +1077,9 @@
       "urteil": "WATCH"
     },
     "RUNEUSD": {
-      "richtung": null,
-      "score": 1.7,
-      "urteil": "NO_TRADE"
+      "richtung": "long",
+      "score": 44.5,
+      "urteil": "WATCH"
     },
     "SBUX": {
       "richtung": null,
@@ -1333,7 +1333,7 @@
     },
     "XMRUSD": {
       "richtung": "long",
-      "score": 49.4,
+      "score": 54.1,
       "urteil": "WATCH"
     },
     "XOM": {
@@ -1373,7 +1373,7 @@
     },
     "ZROUSD": {
       "richtung": "short",
-      "score": 43.8,
+      "score": 41.5,
       "urteil": "WATCH"
     },
     "ZRXUSD": {
@@ -2268,6 +2268,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "GILD",
-  "stand": "2026-12-30T05:38:22.296855+00:00",
+  "stand": "2026-12-30T05:45:15.257219+00:00",
   "stumme_klassen": []
 }
