@@ -1,5 +1,5 @@
 {
-  "stand": "2026-12-31T00:29:10.339793+00:00",
+  "stand": "2026-12-31T00:38:23.822414+00:00",
   "wachen": {
     "AAPL": {
       "aufgenommen": "2026-11-03T16:41:06.265186+00:00",
@@ -816,7 +816,7 @@
       "richtung": "short",
       "rr": 2.06,
       "rs": 59.3,
-      "schlechtestes_r": -0.97,
+      "schlechtestes_r": -1.36,
       "schutz": null,
       "score": 61.9,
       "setup": "",
@@ -828,8 +828,8 @@
       "tp3": 41634.95,
       "trigger": "",
       "umsatz_24h": 164056142.0,
-      "zuletzt": "2026-12-31T00:29:03.337430+00:00",
-      "zustand": "aktiv"
+      "zuletzt": "2026-12-31T00:38:16.956957+00:00",
+      "zustand": "stop"
     },
     "BTCUSDT": {
       "aufgenommen": "2026-12-24T19:28:28.100254+00:00",
@@ -1112,7 +1112,7 @@
       "tp3": 0.029160000000000002,
       "trigger": "Der Kurs muss unter 0,03772 bleiben. Steigt er wieder darueber, ist die Idee erledigt.",
       "umsatz_24h": 452086.0,
-      "zuletzt": "2026-12-31T00:29:03.337430+00:00",
+      "zuletzt": "2026-12-31T00:38:16.956957+00:00",
       "zustand": "aktiv"
     },
     "DE": {
@@ -1392,12 +1392,14 @@
     "ETHUSD": {
       "aufgenommen": "2026-12-30T10:12:08.111584+00:00",
       "ausstiegskurs": null,
-      "bestes_r": 0.73,
+      "bestes_r": 1.24,
       "broker": "Bybit (USDT) oder Kraken (USD)",
       "einstieg": 1566.85,
       "einstieg_art": "Ruecklauf in FVG M15",
       "einstiegskurs": 1575.94,
-      "erreicht": [],
+      "erreicht": [
+        "TP1"
+      ],
       "erwartet_pct": 3.74,
       "eurusd": 1.0676,
       "gemeldet": "",
@@ -1429,7 +1431,7 @@
       "rr": 2.37,
       "rs": 69.6,
       "schlechtestes_r": -0.84,
-      "schutz": null,
+      "schutz": 1575.94,
       "score": 66.8,
       "setup": "",
       "stop": 1532.57,
@@ -1440,7 +1442,7 @@
       "tp3": 1686.83,
       "trigger": "",
       "umsatz_24h": 46428006.0,
-      "zuletzt": "2026-12-31T00:29:03.337430+00:00",
+      "zuletzt": "2026-12-31T00:38:16.956957+00:00",
       "zustand": "aktiv"
     },
     "GOOGL": {
@@ -1558,60 +1560,6 @@
       "umsatz_24h": null,
       "zuletzt": "2026-12-18T14:47:02.477454+00:00",
       "zustand": "stop"
-    },
-    "INJUSD": {
-      "aufgenommen": "2026-12-15T10:57:59.664731+00:00",
-      "ausstiegskurs": 4.666,
-      "bestes_r": 0.13,
-      "broker": "Bybit (USDT) oder Kraken (USD)",
-      "einstieg": 4.794,
-      "einstieg_art": "sofort",
-      "einstiegskurs": 4.834,
-      "erreicht": [],
-      "erwartet_pct": 7.45,
-      "eurusd": 1.0785,
-      "gemeldet": "",
-      "instrument": "INJUSD",
-      "klasse": "krypto",
-      "kontext": {
-        "angst_gier": 5.0,
-        "atr_pct": 10.867,
-        "bewegung_atr": 1.41,
-        "bewegung_pct": 3.61,
-        "btc_funding_jahr_pct": 4.86,
-        "confidence": 0.05,
-        "makro_regime": "risk_off",
-        "n_warnungen": 9,
-        "qualitaet": "unsauber",
-        "r21": -26.5861,
-        "r63": -36.658,
-        "sektor_rang": null,
-        "sektor_von": null,
-        "termin_sperre": false,
-        "zahlen_in_tagen": null
-      },
-      "name": "Injective",
-      "note": "B+",
-      "raus": false,
-      "raus_erreicht": null,
-      "raus_kurs": null,
-      "richtung": "long",
-      "rr": 2.3,
-      "rs": 38.3,
-      "schlechtestes_r": -0.86,
-      "schutz": null,
-      "score": 43.5,
-      "setup": "Rueckeroberung nach Liquiditaetsgriff",
-      "stop": 4.561,
-      "these": "Dort lagen die Stops. Sie wurden geholt, und der Kurs kam sofort zurueck — das ist die Stelle, an der eine Bewegung oft beginnt, weil die Gegenseite gerade ausgestoppt wurde.",
-      "tor_grund": "„Rueckeroberung nach Liquiditaetsgriff“ bei Coins Long: 183 Trades, 53× Ziel 1, zusammen -14,5 R (Ø -0,08 R) — bisher Verlust, klingelt nicht, bis die Bilanz dreht",
-      "tp1": 5.151,
-      "tp2": 5.33,
-      "tp3": 5.609499999999999,
-      "trigger": "Der Kurs muss ueber 4,7760 bleiben. Faellt er wieder darunter, ist die Idee erledigt.",
-      "umsatz_24h": 1793553.0,
-      "zuletzt": "2026-12-16T18:43:38.416582+00:00",
-      "zustand": "invalidiert"
     },
     "INTU": {
       "aufgenommen": "2026-12-10T19:22:30.879995+00:00",
@@ -3137,7 +3085,7 @@
       "richtung": "short",
       "rr": 2.8,
       "rs": 52.5,
-      "schlechtestes_r": -0.22,
+      "schlechtestes_r": -0.35,
       "schutz": null,
       "score": 54.7,
       "setup": "",
@@ -3149,7 +3097,7 @@
       "tp3": 53.110000000000014,
       "trigger": "",
       "umsatz_24h": 15807832.0,
-      "zuletzt": "2026-12-31T00:29:03.337430+00:00",
+      "zuletzt": "2026-12-31T00:38:16.956957+00:00",
       "zustand": "aktiv"
     },
     "SPXUSD": {
