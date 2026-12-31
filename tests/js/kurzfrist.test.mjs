@@ -62,3 +62,12 @@ test('Kalender: Tag nach Berliner Zeit, Monat ohne Trades', () => {
 });
 
 test('ohne Daten bleibt der Coin leer', () => { assert.equal(F.lageCoin('BTC', null, null), null); assert.equal(F.coinHtml('BTC', null, null, {}), ''); });
+
+test('Test-Position: V3 vor V8, die alte V2 nur ohne V3', () => {
+  const o = (einstieg) => ({ coin: 'BTC', seite: 1, einstieg, stop_start: 90, stop: 90, einstieg_t: T0 }), s = { BTC: st() };
+  const alt = paket(s, { offen: [o(1)] }), v3 = paket(s, { offen: [o(3)] }), v8 = paket(s, { offen: [o(8)] }), leer = paket(s);
+  assert.equal(F.lageCoin('BTC', alt, leer, 100, leer).offen, null);
+  assert.equal(F.lageCoin('BTC', alt, leer, 100, v8).offen.v, 'V8');
+  assert.equal(F.lageCoin('BTC', alt, v3, 100, v8).offen.v, 'V3');
+  assert.equal(F.lageCoin('BTC', alt, null, 100).offen.v, 'V2');
+});

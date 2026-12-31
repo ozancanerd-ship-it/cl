@@ -24,7 +24,7 @@ const Uebung = (() => {
   /* Signale, ueber die Ozan jetzt entscheiden kann. "zu" nennt den Grund, warum nicht mehr. */
   function anstehend(st, KP, KP3, live, jetzt) {
     const da = new Set(st.wahl.map(w => w.key));
-    return offeneSignale(KP, KP3).filter(o => !da.has(key(o)) && jetzt - o.einstieg_t < 24 * 3600e3 && jetzt >= o.einstieg_t).map(o => {
+    return offeneSignale(KP3 ? null : KP, KP3).filter(o => !da.has(key(o)) && jetzt - o.einstieg_t < 24 * 3600e3 && jetzt >= o.einstieg_t).map(o => {
       const kurs = live && live[o.coin], R = Math.abs(o.einstieg - o.stop_start);
       let zu = null;
       if (jetzt - o.einstieg_t > FENSTER) zu = 'Das Signal ist älter als zwei Stunden.';

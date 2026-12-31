@@ -3634,7 +3634,7 @@ function aktualisiereRadarKurse(){
 const ALTES_SYSTEM_KAUFT = false;
 const KERN_KURZ = {BTCUSD: 'BTC', ETHUSD: 'ETH', SOLUSD: 'SOL'};
 function kernPlan(sym){
-  const l = Kurzfrist.lageCoin(KERN_KURZ[sym], KP, KP3);
+  const l = Kurzfrist.lageCoin(KERN_KURZ[sym], KP, KP3, null, KPS);
   if (!l) return null;
   const o = l.offen;
   if (o) return {quelle: 'vertrag', richtung: o.seite === 1 ? 'long' : 'short', einstieg: o.einstieg, stop: o.stop, schutz: o.einstand,
@@ -9242,7 +9242,7 @@ function apCharts(x, wurzel, finger){
     if (was === 'coin'){
       typ = x.typ;
       if (typ === 'kerzen'){ const c = kzReihe(x.coin, x.tf).map(q => q.c); c[c.length - 1] = p[p.length - 1].c; if (c.length >= 60) kurven = [[20, '--g3'], [50, '--g4']].map(([n, f]) => ({ w: Zeitebenen.ema(c, n).slice(-KZ_ZEIGEN), f })); }
-      const l = Kurzfrist.lageCoin(x.coin, KP, KP3, (x.live[x.coin] || {}).p);
+      const l = Kurzfrist.lageCoin(x.coin, KP, KP3, (x.live[x.coin] || {}).p, KPS);
       if (l && l.offen) linien = [{ p: l.offen.einstieg, t: 'Einstieg', f: '--accent' }, { p: l.offen.stop, t: 'Stop', f: '--bad' }];
       else if (l && l.marke) linien = [{ p: l.marke, t: 'Auslöser', f: '--accent' }, { p: l.stop, t: 'Stop dann', f: '--bad' }];
     }

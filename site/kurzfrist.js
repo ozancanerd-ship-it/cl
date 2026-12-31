@@ -61,12 +61,13 @@ const Kurzfrist = (() => {
   }
 
   /* Was fehlt einem Coin noch bis zum Test-Einstieg? Eine Rechnung fuer Anzeige und Kopfzeile. */
-  function lageCoin(coin, KP, KP3, live) {
+  function lageCoin(coin, KP, KP3, live, KPS) {
     const x = ((KP3 || KP || {}).status || {})[coin] || ((KP || {}).status || {})[coin];
     if (!x) return null;
     const kurs = live > 0 ? live : x.kurs;
     const s = x.richtung;
-    const offen = [...((KP3 && KP3.offen) || []).map(o => Object.assign({ v: 'V3' }, o)), ...((KP && KP.offen) || []).map(o => Object.assign({ v: 'V2' }, o))].find(o => o.coin === coin) || null;
+    // Nur Positionen der laufenden Teststrategien. Die alte V2 zaehlt allein, wenn V3 nicht geladen ist.
+    const offen = [['V3', KP3], ['V8', KPS], ...(KP3 ? [] : [['V2', KP]])].flatMap(([v, d]) => ((d && d.offen) || []).map(o => Object.assign({ v }, o))).find(o => o.coin === coin) || null;
     const marke = s === 1 ? x.ausbruch_oben : s === -1 ? x.ausbruch_unten : null;
     const abstand = marke ? s * (marke - kurs) / kurs * 100 : null;
     const stopAb = x.stop_abstand || 2 * x.atr_4h;

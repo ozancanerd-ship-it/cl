@@ -64,7 +64,7 @@ const App = (() => {
       ...(lf ? [{ ok: lf.koerper_atr > 0.5 && (auf ? lf.abstand_hoch : lf.abstand_tief) <= 0.3, t: 'Kräftige Kerze', w: lf.koerper_atr <= 0.5 ? 'noch zu klein' : (auf ? lf.abstand_hoch : lf.abstand_tief) <= 0.3 ? 'ja' : 'lief zurück' }] : [])];
   }
   const laufend = (x, c) => { const q = (((x.KPS || {}).status || {})[c] || {}).laufend; return q && x.jetzt >= q.start_t && x.jetzt < q.start_t + 4 * 3600e3 + 20 * 60000 ? q : null; };
-  const lage = (x, c) => F.lageCoin(c, x.KP, x.KP3, (x.live[c] || {}).p);
+  const lage = (x, c) => F.lageCoin(c, x.KP, x.KP3, (x.live[c] || {}).p, x.KPS);
 
   function coinZeile(x, c) {
     const l = lage(x, c); if (!l) return '';
@@ -88,9 +88,9 @@ const App = (() => {
   function signalKarte(x) {
     const an = x.anstehend.filter(s => !s.zu);
     if (an.length) return `<button type="button" class="hk an" data-seite="6" data-teil="signale"><small>Neues Übungssignal</small><b>${COINS[an[0].coin][0]} ${an[0].seite === 1 ? 'Long' : 'Short'}</b><span>Ansehen und entscheiden</span>${icon('rechts')}</button>`;
-    const ls = Object.keys(COINS).map(c => lage(x, c)).filter(Boolean), auf = ls.find(l => l.offen);
-    if (auf) { const o = auf.offen, r = o.seite * (auf.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start);
-      return `<button type="button" class="hk" data-coin-auf="${auf.coin}"><small>Test-Position läuft</small><b>${auf.name} ${o.seite === 1 ? 'Long' : 'Short'} <em class="${farbe(r)}">${mit(r, 2, ' R')}</em></b><span>Stop bei ${usd(o.stop)}</span>${icon('rechts')}</button>`; }
+    const ls = Object.keys(COINS).map(c => lage(x, c)).filter(Boolean), auf = ls.filter(l => l.offen);
+    if (auf.length) return auf.map(l => { const o = l.offen, r = o.seite * (l.kurs - o.einstieg) / Math.abs(o.einstieg - o.stop_start);
+      return `<button type="button" class="hk" data-coin-auf="${l.coin}"><small>Test-Position läuft</small><b>${l.name} ${o.seite === 1 ? 'Long' : 'Short'} <em class="${farbe(r)}">${mit(r, 2, ' R')}</em></b><span>Stop bei ${usd(o.stop)}${o.einstand ? ', auf Einstieg' : ''}</span>${icon('rechts')}</button>`; }).join('');
     const n = ls.filter(l => l.abstand != null).sort((a, b) => a.abstand - b.abstand)[0];
     if (!n) return `<div class="hk"><small>Nächstes Signal</small><b>Gerade keins in Sicht</b><span>Kein Coin hat eine klare Richtung.</span></div>`;
     const weg = Math.max(4, Math.min(100, 100 - n.abstand / (n.stopPct || 5) * 100));
