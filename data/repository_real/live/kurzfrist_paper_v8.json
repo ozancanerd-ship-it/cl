@@ -232,12 +232,12 @@
    "risiko_pct": 3.7212375141529836,
    "spaetestens_t": 1799024400000,
    "teil_verkauft": false,
-   "letzter_kurs": 1608.04
+   "letzter_kurs": 1585.75
   }
  ],
  "status": {
   "BTC": {
-   "kurs": 49582.5,
+   "kurs": 49104.2,
    "richtung": 1,
    "ausbruch_oben": 51674.0,
    "ausbruch_unten": 47626.5,
@@ -247,11 +247,18 @@
    "ema50": 48695.371284652065,
    "stop_abstand": 1827.1723642523061,
    "tagestrend": 1,
-   "laufend": null,
+   "laufend": {
+    "start_t": 1798732800000,
+    "bis_t": 1798736400000,
+    "vol_faktor": 0.86,
+    "koerper_atr": 0.53,
+    "abstand_hoch": 0.65,
+    "abstand_tief": 0.35
+   },
    "letzte_4h": "2026-12-31T16:00:00+00:00"
   },
   "ETH": {
-   "kurs": 1608.04,
+   "kurs": 1585.75,
    "richtung": 1,
    "ausbruch_oben": 1657.78,
    "ausbruch_unten": 1522.76,
@@ -261,11 +268,18 @@
    "ema50": 1563.3436123914735,
    "stop_abstand": 60.542941497871546,
    "tagestrend": 1,
-   "laufend": null,
+   "laufend": {
+    "start_t": 1798732800000,
+    "bis_t": 1798736400000,
+    "vol_faktor": 0.62,
+    "koerper_atr": 0.72,
+    "abstand_hoch": 0.79,
+    "abstand_tief": 0.21
+   },
    "letzte_4h": "2026-12-31T16:00:00+00:00"
   },
   "SOL": {
-   "kurs": 59.81,
+   "kurs": 59.3,
    "richtung": 1,
    "ausbruch_oben": 62.99,
    "ausbruch_unten": 58.41,
@@ -275,12 +289,19 @@
    "ema50": 59.74678004431735,
    "stop_abstand": 2.532291409333993,
    "tagestrend": 1,
-   "laufend": null,
+   "laufend": {
+    "start_t": 1798732800000,
+    "bis_t": 1798736400000,
+    "vol_faktor": 0.68,
+    "koerper_atr": 0.42,
+    "abstand_hoch": 0.65,
+    "abstand_tief": 0.35
+   },
    "letzte_4h": "2026-12-31T16:00:00+00:00"
   }
  },
  "fehler": [],
- "stand": "2026-12-31T16:00:06.976000+00:00",
+ "stand": "2026-12-31T17:00:06.316000+00:00",
  "kandidat": "V8 S1 · V3-Regel, jede volle Stunde auf der laufenden 4H-Kerze geprüft",
  "backtest": "Prüfung 2024–2026: +0,15 R je Trade mit Futures-Kosten (Kraken), von null nicht unterscheidbar",
  "hinweis": "TEST — Paper-Phase. Keine Kaufempfehlung. Der Kandidat hat den Backtest nach Kosten nicht bestanden und wird hier auf neuen Daten gemessen.",
