@@ -69,6 +69,7 @@
     "setup:AUTUSD:A_MINUS:short": "2026-12-30T12:14:02.022322+00:00",
     "setup:AUTUSD:B:short": "2026-12-31T08:13:13.723548+00:00",
     "setup:AUTUSD:B_PLUS:short": "2026-12-31T09:21:28.725255+00:00",
+    "setup:AVAXUSD:B:long": "2026-12-31T15:29:28.734185+00:00",
     "setup:AVAXUSD:B_PLUS:long": "2026-12-31T14:09:39.873441+00:00",
     "setup:AVAXUSD:B_PLUS:short": "2026-12-30T18:12:35.681783+00:00",
     "setup:AVGO:B_PLUS:long": "2026-12-30T15:09:32.786552+00:00",
@@ -281,6 +282,7 @@
     "weg:WLFIUSD:B": "2026-12-31T08:23:38.268700+00:00",
     "weg:WLFIUSD:B_PLUS": "2026-12-30T21:45:52.804281+00:00",
     "weg:WUSD:B": "2026-12-31T14:34:10.188900+00:00",
+    "weg:WUSD:B_PLUS": "2026-12-31T15:29:28.734185+00:00",
     "weg:XDCUSD:B": "2026-12-30T12:58:12.381916+00:00",
     "weg:XDCUSD:B_PLUS": "2026-12-30T13:57:52.026425+00:00",
     "weg:XMRUSD:B_PLUS": "2026-12-31T02:58:21.874904+00:00",
@@ -307,6 +309,11 @@
     "ABNB": {
       "richtung": null,
       "score": 0.6,
+      "urteil": "NO_TRADE"
+    },
+    "ACHUSD": {
+      "richtung": "short",
+      "score": 33.2,
       "urteil": "NO_TRADE"
     },
     "ACUUSD": {
@@ -396,7 +403,7 @@
     },
     "ASTERUSD": {
       "richtung": "long",
-      "score": 18.0,
+      "score": 22.2,
       "urteil": "NO_TRADE"
     },
     "ATOMUSD": {
@@ -412,12 +419,17 @@
     "AVAXUSD": {
       "richtung": "long",
       "score": 43.5,
-      "urteil": "WATCH"
+      "urteil": "B"
     },
     "AVGO": {
       "richtung": "short",
       "score": 54.9,
       "urteil": "WATCH"
+    },
+    "AVNTUSD": {
+      "richtung": "short",
+      "score": 35.0,
+      "urteil": "NO_TRADE"
     },
     "AXON": {
       "richtung": "long",
@@ -506,7 +518,7 @@
     },
     "CCUSD": {
       "richtung": "long",
-      "score": 42.2,
+      "score": 42.3,
       "urteil": "WATCH"
     },
     "CMCSA": {
@@ -586,7 +598,7 @@
     },
     "DOGEUSD": {
       "richtung": "short",
-      "score": 57.2,
+      "score": 53.0,
       "urteil": "WATCH"
     },
     "DOTUSD": {
@@ -611,7 +623,7 @@
     },
     "ENAUSD": {
       "richtung": "long",
-      "score": 30.6,
+      "score": 33.7,
       "urteil": "NO_TRADE"
     },
     "ENJUSD": {
@@ -646,7 +658,7 @@
     },
     "FETUSD": {
       "richtung": "short",
-      "score": 45.6,
+      "score": 42.1,
       "urteil": "WATCH"
     },
     "FHEUSD": {
@@ -666,7 +678,7 @@
     },
     "FLRUSD": {
       "richtung": "short",
-      "score": 41.7,
+      "score": 42.1,
       "urteil": "WATCH"
     },
     "GE": {
@@ -771,7 +783,7 @@
     },
     "JTOUSD": {
       "richtung": "long",
-      "score": 38.8,
+      "score": 38.2,
       "urteil": "WATCH"
     },
     "KASUSD": {
@@ -976,7 +988,7 @@
     },
     "OPUSD": {
       "richtung": "long",
-      "score": 23.8,
+      "score": 26.2,
       "urteil": "NO_TRADE"
     },
     "ORCL": {
@@ -1051,12 +1063,12 @@
     },
     "PONSUSD": {
       "richtung": "short",
-      "score": 37.0,
-      "urteil": "WATCH"
+      "score": 33.9,
+      "urteil": "NO_TRADE"
     },
     "POPCATUSD": {
       "richtung": "long",
-      "score": 36.7,
+      "score": 36.8,
       "urteil": "WATCH"
     },
     "PROSUSD": {
@@ -1136,7 +1148,7 @@
     },
     "SEIUSD": {
       "richtung": "long",
-      "score": 38.3,
+      "score": 40.4,
       "urteil": "WATCH"
     },
     "SHIBUSD": {
@@ -1221,8 +1233,8 @@
     },
     "SUSHIUSD": {
       "richtung": "long",
-      "score": 36.8,
-      "urteil": "WATCH"
+      "score": 33.7,
+      "urteil": "NO_TRADE"
     },
     "T": {
       "richtung": null,
@@ -1236,7 +1248,7 @@
     },
     "TELUSD": {
       "richtung": "short",
-      "score": 36.3,
+      "score": 35.3,
       "urteil": "WATCH"
     },
     "TGT": {
@@ -1262,6 +1274,11 @@
     "TONUSD": {
       "richtung": null,
       "score": 8.0,
+      "urteil": "NO_TRADE"
+    },
+    "TRACUSD": {
+      "richtung": null,
+      "score": 2.8,
       "urteil": "NO_TRADE"
     },
     "TRUMPUSD": {
@@ -1346,7 +1363,7 @@
     },
     "VVVUSD": {
       "richtung": "long",
-      "score": 66.3,
+      "score": 61.6,
       "urteil": "WATCH"
     },
     "VZ": {
@@ -1366,7 +1383,7 @@
     },
     "WLFIUSD": {
       "richtung": "short",
-      "score": 59.0,
+      "score": 53.5,
       "urteil": "WATCH"
     },
     "WMT": {
@@ -1377,7 +1394,7 @@
     "WUSD": {
       "richtung": "short",
       "score": 58.9,
-      "urteil": "B_PLUS"
+      "urteil": "WATCH"
     },
     "XCNUSD": {
       "richtung": null,
@@ -1436,7 +1453,7 @@
     },
     "ZECUSD": {
       "richtung": "long",
-      "score": 39.7,
+      "score": 57.7,
       "urteil": "WATCH"
     },
     "ZKPUSD": {
@@ -2343,6 +2360,6 @@
     "币安人生USDT": "krypto"
   },
   "rang1": "JPM",
-  "stand": "2026-12-31T15:22:01.936995+00:00",
+  "stand": "2026-12-31T15:29:28.734185+00:00",
   "stumme_klassen": []
 }
