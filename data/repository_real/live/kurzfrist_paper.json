@@ -611,10 +611,25 @@
    "verlauf_fertig": true
   }
  ],
- "offen": [],
+ "offen": [
+  {
+   "coin": "BTC",
+   "einstieg_t": 1798675200000,
+   "seite": 1,
+   "einstieg": 49947.5,
+   "stop_start": 48276.364355410646,
+   "stop": 48276.364355410646,
+   "einstand": false,
+   "ziel": null,
+   "risiko_pct": 3.345784362759606,
+   "spaetestens_t": 1799020800000,
+   "teil_verkauft": false,
+   "letzter_kurs": 49922.2
+  }
+ ],
  "status": {
   "BTC": {
-   "kurs": 49944.1,
+   "kurs": 49922.2,
    "richtung": 1,
    "ausbruch_oben": 50146.1,
    "ausbruch_unten": 47626.5,
@@ -628,7 +643,7 @@
    "letzte_4h": "2026-12-31T00:00:00+00:00"
   },
   "ETH": {
-   "kurs": 1594.31,
+   "kurs": 1595.27,
    "richtung": 1,
    "ausbruch_oben": 1601.0,
    "ausbruch_unten": 1522.76,
@@ -642,7 +657,7 @@
    "letzte_4h": "2026-12-31T00:00:00+00:00"
   },
   "SOL": {
-   "kurs": 60.35,
+   "kurs": 60.26,
    "richtung": 1,
    "ausbruch_oben": 60.86,
    "ausbruch_unten": 58.41,
@@ -657,7 +672,7 @@
   }
  },
  "fehler": [],
- "stand": "2026-12-31T00:13:42.972000+00:00",
+ "stand": "2026-12-31T00:20:28.063000+00:00",
  "kandidat": "V2 E1 · 4H-Ausbruch mit Volumen, nachgezogener Stop",
  "backtest": "Prüfung 2024–2026: −0,06 R je Trade nach Kosten (nicht bestanden)",
  "hinweis": "TEST — Paper-Phase. Keine Kaufempfehlung. Der Kandidat hat den Backtest nach Kosten nicht bestanden und wird hier auf neuen Daten gemessen.",
