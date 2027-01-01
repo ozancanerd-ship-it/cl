@@ -488,7 +488,7 @@
  "offen": [],
  "status": {
   "BTC": {
-   "kurs": 49352.3,
+   "kurs": 49329.2,
    "richtung": 1,
    "ausbruch_oben": 51674.0,
    "ausbruch_unten": 48140.1,
@@ -498,11 +498,18 @@
    "ema50": 48782.34131008594,
    "stop_abstand": 1638.1511009842284,
    "tagestrend": 1,
-   "laufend": null,
+   "laufend": {
+    "start_t": 1798790400000,
+    "bis_t": 1798794000000,
+    "vol_faktor": 0.07,
+    "koerper_atr": 0.03,
+    "abstand_hoch": 0.69,
+    "abstand_tief": 0.31
+   },
    "letzte_4h": "2027-01-01T08:00:00+00:00"
   },
   "ETH": {
-   "kurs": 1598.33,
+   "kurs": 1599.18,
    "richtung": 1,
    "ausbruch_oben": 1657.78,
    "ausbruch_unten": 1547.21,
@@ -512,11 +519,18 @@
    "ema50": 1567.924353041101,
    "stop_abstand": 57.91222647128045,
    "tagestrend": 1,
-   "laufend": null,
+   "laufend": {
+    "start_t": 1798790400000,
+    "bis_t": 1798794000000,
+    "vol_faktor": 0.04,
+    "koerper_atr": 0.03,
+    "abstand_hoch": 0.75,
+    "abstand_tief": 0.25
+   },
    "letzte_4h": "2027-01-01T08:00:00+00:00"
   },
   "SOL": {
-   "kurs": 60.1,
+   "kurs": 60.2,
    "richtung": 1,
    "ausbruch_oben": 62.99,
    "ausbruch_unten": 58.41,
@@ -526,12 +540,19 @@
    "ema50": 59.75522904437921,
    "stop_abstand": 2.306983416857252,
    "tagestrend": -1,
-   "laufend": null,
+   "laufend": {
+    "start_t": 1798790400000,
+    "bis_t": 1798794000000,
+    "vol_faktor": 0.05,
+    "koerper_atr": 0.08,
+    "abstand_hoch": 0.33,
+    "abstand_tief": 0.67
+   },
    "letzte_4h": "2027-01-01T08:00:00+00:00"
   }
  },
  "fehler": [],
- "stand": "2027-01-01T08:00:07.115000+00:00",
+ "stand": "2027-01-01T09:00:07.389000+00:00",
  "kandidat": "V8 S1 · V3-Regel, jede volle Stunde auf der laufenden 4H-Kerze geprüft",
  "backtest": "Prüfung 2024–2026: +0,15 R je Trade mit Futures-Kosten (Kraken), von null nicht unterscheidbar",
  "hinweis": "TEST — Paper-Phase. Keine Kaufempfehlung. Der Kandidat hat den Backtest nach Kosten nicht bestanden und wird hier auf neuen Daten gemessen.",
